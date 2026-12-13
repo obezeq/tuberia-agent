@@ -21,7 +21,7 @@ from tuberia_agent.ports import ClaimJudge
 from tuberia_agent.research.checking import BriefChecker
 from tuberia_agent.research.saving import BriefSaver
 from tuberia_agent.storage import FileBriefStore
-from tuberia_agent.ui.render import LibraryOverview
+from tuberia_agent.ui.overview import LibraryOverview
 
 # Longer than any bundled summary is old, so a snapshot lists everything it holds.
 WHOLE_SNAPSHOT_DAYS = 36_500

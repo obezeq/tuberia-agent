@@ -25,9 +25,6 @@ from tuberia_agent.ui.labels import (
 )
 from tuberia_agent.ui.markup import link_html, moment_html, note_html, proofs_html, source_html
 
-# Other modules take the overview from here.
-from tuberia_agent.ui.overview import LibraryOverview as LibraryOverview
-
 REVIEW_FIRST = 3
 """Claims shown again for the decision. More would repeat the document instead of pointing at it."""
 
