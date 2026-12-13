@@ -361,7 +361,7 @@ def _read(app: App, session: Session, item: Finished, brief: Brief) -> None:
                 _decide(app, item, brief)
             else:
                 st.html(decided_html(brief))
-            with st.container(horizontal=True):
+            with st.container(horizontal=True, vertical_alignment="center"):
                 approved = brief.review is not None and brief.review.approved
                 if brief.review is not None and not approved:
                     st.button("Change the request", type="primary", on_click=_open, args=(session, None))
