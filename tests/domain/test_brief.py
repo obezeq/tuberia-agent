@@ -72,3 +72,10 @@ def test_a_review_is_bound_to_the_text_and_final() -> None:
         saved.reviewed(review("other"))
     with pytest.raises(ValueError, match="already reviewed"):
         saved.reviewed(review(saved.draft.draft_id)).reviewed(review(saved.draft.draft_id))
+
+
+def test_a_text_changed_after_its_check_can_not_be_approved() -> None:
+    changed = brief(draft()).model_copy(update={"draft": draft(title="Jev, edited later")})
+
+    with pytest.raises(ValueError, match="passed the check"):
+        changed.reviewed(review(changed.draft.draft_id))

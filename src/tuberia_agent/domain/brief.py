@@ -128,6 +128,8 @@ class Brief(Frozen):
         """Attach a decision. It must be about this exact text, and it can only be taken once."""
         if review.draft_id != self.draft.draft_id:
             raise ValueError("The review is about a different version of this brief.")
+        if self.report.draft_id != self.draft.draft_id:
+            raise ValueError("This text is not the one that passed the check.")
         if self.review is not None:
             raise ValueError("This brief was already reviewed.")
         return self.model_copy(update={"review": review})
