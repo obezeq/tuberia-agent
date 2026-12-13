@@ -97,7 +97,7 @@ def test_empty_page_shows_the_library_and_the_examples(spy: Spy) -> None:
 
 def test_an_empty_request_does_not_start_a_run(spy: Spy) -> None:
     at = ask(start(), "   ")
-    assert "Write what the brief" in at.error[0].value
+    assert "Write what the brief" in page(at)
     assert spy.questions == []
 
 
@@ -113,7 +113,7 @@ def test_ask_read_and_approve(spy: Spy) -> None:
     assert "Approved on" in page(at)
     assert "Approve" not in labels(at)
     at = press(at, "Back to requests")
-    assert "Letting AI work without supervision  Karpathy and Kurzgesagt" in labels(at)
+    assert "Letting AI work without supervision: Karpathy and Kurzgesagt" in labels(at)
 
 
 def test_reject(spy: Spy) -> None:
@@ -125,14 +125,14 @@ def test_reject(spy: Spy) -> None:
 def test_a_failed_review_keeps_the_choice_open(spy: Spy) -> None:
     spy.review_fails = True
     at = press(ask(start(), OVERSIGHT), "Approve")
-    assert "not recorded" in at.error[0].value
-    assert "secret detail" not in at.error[0].value
+    assert "not recorded" in page(at)
+    assert "secret detail" not in page(at)
     assert "Approve" in labels(at)
 
 
 def test_not_covered(spy: Spy) -> None:
     at = ask(start(), "How do lithium batteries lose capacity?")
-    assert "does not cover" in at.info[0].value
+    assert "does not cover" in page(at)
     assert "What the library does not cover" in page(at)
     assert "Approve" in labels(at)
 
@@ -153,8 +153,8 @@ def test_incomplete(spy: Spy) -> None:
 
 def test_a_crash_says_so_without_details(spy: Spy) -> None:
     at = ask(start(), "crash")
-    assert "no brief came back" in at.error[0].value
-    assert "scripted failure" not in at.error[0].value
+    assert "no brief came back" in page(at)
+    assert "scripted failure" not in page(at)
     assert "Write the brief" in labels(at)
 
 
@@ -163,7 +163,7 @@ def test_three_runs_per_session(spy: Spy) -> None:
     for _ in range(3):
         at = press(ask(at, OVERSIGHT), "Back to requests")
     assert "Write the brief" not in labels(at)
-    assert "used the 3 briefs" in at.info[0].value
+    assert "used the 3 runs" in page(at)
     assert len(spy.sessions) == 1
 
 
@@ -173,7 +173,7 @@ def test_access_code(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
     assert "Write the brief" not in labels(at)
     at.text_input(key="access-code").input("wrong")
     at = press(at, "Continue")
-    assert "not right" in at.error[0].value
+    assert "not right" in page(at)
     at.text_input(key="access-code").input("señal")
     at = press(at, "Continue")
     assert "Write the brief" in labels(at)
@@ -182,7 +182,7 @@ def test_access_code(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
 def test_missing_key(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("OPENROUTER_API_KEY")
     at = start()
-    assert "OPENROUTER_API_KEY" in at.warning[0].value
+    assert "OPENROUTER_API_KEY" in page(at)
     assert "Write the brief" not in labels(at)
 
 
@@ -192,7 +192,7 @@ def test_library_failure_is_reported(spy: Spy, monkeypatch: pytest.MonkeyPatch) 
 
     monkeypatch.setattr(sys.modules["tuberia_agent.bootstrap"], "describe_library", broken)
     at = start()
-    assert "did not answer" in at.warning[0].value
+    assert "did not answer" in page(at)
     assert "Write the brief" in labels(at)
 
 

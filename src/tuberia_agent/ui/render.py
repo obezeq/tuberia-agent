@@ -111,7 +111,7 @@ def passage_kind(passage: Passage) -> str:
 
 def verdict_label(verdict: Verdict) -> str:
     sure = "" if verdict.confidence is None else f", confidence {verdict.confidence:.2f}"
-    return f"{verdict.judge}: {verdict.support.value}{sure}"
+    return f"Checked by {verdict.judge}: {verdict.support.value}{sure}"
 
 
 def check_label(brief: Brief) -> str:
@@ -246,7 +246,8 @@ def run_html(usage: Usage, trace_url: str | None) -> str:
 
 def problems_html(report: CheckReport) -> str:
     items = "".join(
-        f'<li><p class="tr-text">{esc(problem.claim)}</p><p class="tr-small">{esc(problem.reason)}</p></li>'
+        f'<li class="tr-problem"><p class="tr-text">{esc(problem.claim)}</p>'
+        f'<p class="tr-small">{esc(problem.reason)}</p></li>'
         for problem in report.problems
     )
     return f'<ul class="tr-problems">{items}</ul>' if items else ""

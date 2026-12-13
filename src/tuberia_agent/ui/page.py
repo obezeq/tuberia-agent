@@ -13,7 +13,7 @@ import streamlit as st
 from tuberia_agent.domain.brief import Brief
 from tuberia_agent.domain.run import Outcome, RunResult
 from tuberia_agent.ports import Researcher
-from tuberia_agent.ui.export import file_name, to_markdown
+from tuberia_agent.ui.export import file_name, plain, to_markdown
 from tuberia_agent.ui.render import (
     LibraryOverview,
     Step,
@@ -94,28 +94,25 @@ def _ask(app: App, session: Session) -> None:
     )
     _library(app)
     if session.crashed:
-        st.error("The run stopped because of an error, and no brief came back. You can try again.")
+        _notice("The run stopped because of an error, and no brief came back.")
     if not app.model_ready:
-        st.warning(
+        _notice(
             "This app has no model key, so it cannot write a brief. "
             "Set OPENROUTER_API_KEY in the environment or the app secrets, then restart it."
         )
     elif app.access_code and not session.unlocked:
         _unlock(app.access_code, session)
     elif session.started >= MAX_RUNS:
-        st.info(f"You have used the {MAX_RUNS} briefs of this session. The ones you made are still here.")
+        _notice(f"You have used the {MAX_RUNS} runs of this session.")
     else:
         _request_form(session)
     if session.finished:
-        st.subheader("Briefs in this session", anchor=False)
-        for index, item in enumerate(session.finished):
-            st.button(
-                _plain_label(item),
-                key=f"open-{index}",
-                type="tertiary",
-                on_click=_open,
-                args=(session, index),
-            )
+        st.html('<h2 class="tr-page tr-heading">Runs in this session</h2>')
+        with st.container(key="finished"):
+            for index, item in enumerate(session.finished):
+                st.button(
+                    _label(item), key=f"open-{index}", type="tertiary", on_click=_open, args=(session, index)
+                )
 
 
 def _library(app: App) -> None:
@@ -123,7 +120,7 @@ def _library(app: App) -> None:
         overview = app.library()
     except Exception:
         _log.exception("The library could not be read")
-        st.warning("The library did not answer, so its contents are not shown. A run may fail too.")
+        _notice("The library did not answer, so its contents are not shown. A run may fail too.")
         return
     st.html(library_html(overview))
 
@@ -136,7 +133,7 @@ def _unlock(access_code: str, session: Session) -> None:
     if hmac.compare_digest(typed.encode(), access_code.encode()):
         session.unlocked = True
         st.rerun()
-    st.error("That code is not right. Ask the person who shared this app.")
+    _notice("That code is not right. Ask the person who shared this app.")
 
 
 def _request_form(session: Session) -> None:
@@ -147,7 +144,7 @@ def _request_form(session: Session) -> None:
         left = MAX_RUNS - session.started
         asked = st.form_submit_button("Write the brief", type="primary")
         st.html(
-            f'<p class="tr-page tr-small">{count(left, "brief")} left in this session. '
+            f'<p class="tr-page tr-small">{count(left, "run")} left in this session. '
             "Each one can take a few minutes.</p>"
         )
     st.html('<p class="tr-page tr-small">Or start from an example. Choosing one fills in the box.</p>')
@@ -155,7 +152,7 @@ def _request_form(session: Session) -> None:
         for text in EXAMPLES:
             st.button(text, type="tertiary", on_click=_fill, args=(text,))
     if asked and not question.strip():
-        st.error("Write what the brief should be about first.")
+        _notice("Write what the brief should be about first.")
     elif asked:
         session.pending = question.strip()
         st.rerun()
@@ -210,7 +207,7 @@ def _read(app: App, session: Session, item: Finished) -> None:
     )
     if result.brief is not None:
         if result.outcome is Outcome.SAVED_NOT_COVERED:
-            st.info("The library does not cover this request. The draft says what is missing.")
+            _notice("The library does not cover this request. The draft says what is missing.")
         st.html(brief_html(result.brief, trace_url=result.trace_url, usage=result.usage))
         _decide(app, item, result.brief)
         st.download_button(
@@ -241,7 +238,7 @@ def _explain_no_brief(result: RunResult) -> None:
     message = f"<p>{esc(result.message)}</p>" if result.message else ""
     st.html(
         f'<header class="tr-page"><h1>{title}</h1><p class="tr-request">Request: {esc(result.question)}</p>'
-        f"<p>{reason}</p>{message}</header>"
+        f"{message}<p>{reason}</p></header>"
     )
     if result.report is not None:
         st.html(problems_html(result.report) or "<p></p>")
@@ -263,13 +260,18 @@ def _decide(app: App, item: Finished, brief: Brief) -> None:
         reviewed = app.researcher().review(brief.brief_id, approved=approve, note=note.strip())
     except Exception:
         _log.exception("The review failed")
-        st.error("Your decision was not recorded. Try again.")
+        _notice("Your decision was not recorded. Try again.")
         return
     item.result = item.result.model_copy(update={"brief": reviewed})
     st.rerun()
 
 
-def _plain_label(item: Finished) -> str:
-    """Button labels read Markdown, so keep letters, digits and plain punctuation only."""
-    text = item.result.brief.draft.title if item.result.brief else f"No brief: {item.result.question}"
-    return "".join(char if char.isalnum() or char in " ,.;¿?¡!()'-" else " " for char in text)[:100]
+def _label(item: Finished) -> str:
+    """Button labels are read as Markdown."""
+    brief = item.result.brief
+    return plain(brief.draft.title if brief else f"{item.result.question[:100]} (no brief)")
+
+
+def _notice(text: str) -> None:
+    """Our own alert: Streamlit's are blue, yellow and pink. Takes fixed text only."""
+    st.html(f'<p class="tr-page tr-alert" role="alert">{esc(text)}</p>')

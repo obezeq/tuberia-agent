@@ -78,7 +78,7 @@ _OVERSIGHT = (
             Section(
                 heading="Where they agree",
                 claims=(
-                    _claim("Both call for human oversight of AI agents today.", "E2", "E5"),
+                    _claim("Both call for human oversight of AI agents today.", "E1", "E2", "E5"),
                     _claim(
                         "Karpathy wants a person to check the work, because a model generates "
                         "faster than people can verify.",
