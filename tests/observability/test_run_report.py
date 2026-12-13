@@ -52,5 +52,9 @@ def test_output_reads_like_the_brief() -> None:
     assert "[E1] Lab, On sleep: https://www.youtube.com/watch?v=abc&t=60s" in text
 
 
+def test_a_gap_is_what_the_agent_did_not_find_not_a_fact_about_the_library() -> None:
+    assert "## The agent did not find\n- Naps are not covered." in readable_output(saved())
+
+
 def test_output_of_a_failed_check_names_the_problem() -> None:
     assert "E9 was never shown." in readable_output(failed())

@@ -63,7 +63,7 @@ def _brief_text(brief: Brief) -> str:
         lines += ["", f"## {section.heading}"]
         lines += [f"- {claim.text} [{', '.join(claim.evidence_ids)}]" for claim in section.claims]
     if brief.draft.not_covered:
-        lines += ["", "## Not covered by the library", *(f"- {gap}" for gap in brief.draft.not_covered)]
+        lines += ["", "## The agent did not find", *(f"- {gap}" for gap in brief.draft.not_covered)]
     if brief.evidence:
         lines += ["", "## Sources"]
     for piece in brief.evidence:
