@@ -1,4 +1,4 @@
-"""The tools the model sees. Each returns text for the model and one plain line for the person watching."""
+"""The tools the model sees. Each returns text for the model and a note for the person watching."""
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -10,8 +10,9 @@ from langchain_core.tools import BaseTool, StructuredTool, ToolException
 from pydantic import Field, ValidationError
 
 from tuberia_agent.agent.limits import AgentLimits
+from tuberia_agent.agent.steps import StepNote
 from tuberia_agent.domain.brief import Brief, BriefDraft, CheckReport
-from tuberia_agent.domain.evidence import LibraryInfo, Video
+from tuberia_agent.domain.evidence import Evidence, LibraryInfo, Video
 from tuberia_agent.domain.language import Language
 from tuberia_agent.ports import Library, LibraryError
 from tuberia_agent.research.checking import BriefChecker, advice_only
@@ -22,7 +23,7 @@ from tuberia_agent.research.saving import DraftNotPassed
 SaveDraft = Callable[[str], Brief]
 """Saves the checked draft with this id, or raises DraftNotPassed. The runner binds the run to it."""
 
-ToolResult = tuple[str, str]
+ToolResult = tuple[str, StepNote]
 ChannelTitle = Annotated[
     str | None, Field(description="Only this channel. Its exact title, as listed before the question.")
 ]
@@ -91,15 +92,18 @@ class ResearchTools:
         with self._lock:
             self._searches += 1
         if not result.hits:
-            return _with_warning(result.warning, "No matches. Try other words."), "No matches"
-        lines, passages = [], 0
+            return _with_warning(result.warning, "No matches. Try other words."), StepNote(line="No matches")
+        lines: list[str] = []
+        found: list[Evidence] = []
         for hit in result.hits:
             shown = self._ledger.add(hit.passages)
-            passages += len(shown)
+            found += shown
             lines += [_video_line(hit.video), *map(render_evidence, shown)]
-        detail = f"{_count(len(result.hits), 'video')}, {_count(passages, 'passage')}"
-        return _with_warning(result.warning, render_untrusted(lines)), detail + (
-            " (one of the two searches failed)" if result.warning else ""
+        line = f"{_count(len(result.hits), 'video')}, {_count(len(found), 'passage')}"
+        if result.warning:
+            line += " (one of the two searches failed)"
+        return _with_warning(result.warning, render_untrusted(lines)), StepNote(
+            line=line, evidence=tuple(found)
         )
 
     def get_summary(
@@ -127,7 +131,8 @@ class ResearchTools:
                 heading = evidence.passage.heading
                 lines.append(f"# {flatten(heading)}")
             lines.append(render_evidence(evidence))
-        return render_untrusted(lines), f"{flatten(summary.video.title)}: {_count(len(shown), 'passage')}"
+        line = f"{flatten(summary.video.title)}: {_count(len(shown), 'passage')}"
+        return render_untrusted(lines), StepNote(line=line, evidence=tuple(shown))
 
     def list_recent(
         self,
@@ -138,8 +143,8 @@ class ResearchTools:
         with self._library_errors():
             videos = self._library.latest(days=days, channel=channel)
         if not videos:
-            return f"No videos were added in the last {days} days.", "No videos"
-        return render_untrusted(map(_video_line, videos)), _count(len(videos), "video")
+            return f"No videos were added in the last {days} days.", StepNote(line="No videos")
+        return render_untrusted(map(_video_line, videos)), StepNote(line=_count(len(videos), "video"))
 
     def check_brief(self, draft: BriefDraft) -> ToolResult:
         """Check a draft: every claim against the evidence it cites. Returns a draft_id, or what to repair.
@@ -158,7 +163,7 @@ class ResearchTools:
             self.report = report = self._checker.check(draft, self._ledger, searches_made=self._searches)
         head = f"draft_id: {report.draft_id}\npassed: {str(report.passed).lower()}"
         if report.passed:
-            return f"{head}\nCall save_brief with this draft_id.", "Passed"
+            return f"{head}\nCall save_brief with this draft_id.", StepNote(line="Passed")
         left = _count(report.checks_left, "check")
         problems = "\n".join(
             f"- {flatten(problem.claim)} [{', '.join(problem.evidence_ids)}]: {advice_only(problem.reason)}"
@@ -175,7 +180,7 @@ class ResearchTools:
         head += f"\nchecks_left: {report.checks_left}\nProblems:"
         return (
             f"{head}\n{problems}\n{advice}",
-            f"{_count(len(report.problems), 'problem')} found, {left} left",
+            StepNote(line=f"{_count(len(report.problems), 'problem')} found, {left} left"),
         )
 
     def save_brief(
@@ -189,7 +194,7 @@ class ResearchTools:
                 self.brief = self._save(draft_id)
             except DraftNotPassed as error:
                 raise ToolException(str(error)) from error
-        return f"brief_id: {self.brief.brief_id}\nstatus: {self.brief.status}", "Draft saved"
+        return f"brief_id: {self.brief.brief_id}\nstatus: {self.brief.status}", StepNote(line="Draft saved")
 
     def _no_checks_left(self) -> bool:
         """Asked here, so the last report keeps the claims that failed, for the person to read."""

@@ -3,7 +3,7 @@
 from enum import StrEnum
 
 from tuberia_agent.domain.brief import Brief, CheckReport
-from tuberia_agent.domain.evidence import Frozen
+from tuberia_agent.domain.evidence import Evidence, Frozen
 
 
 class Outcome(StrEnum):
@@ -36,6 +36,8 @@ class StepFinished(Frozen):
     tool: str
     detail: str
     ok: bool = True
+    evidence: tuple[Evidence, ...] = ()
+    """The passages this step showed the agent, so a person can see where it looked."""
 
 
 class RunResult(Frozen):

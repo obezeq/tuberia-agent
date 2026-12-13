@@ -3,7 +3,18 @@
 from collections.abc import Mapping
 from typing import Any
 
+from pydantic import Field
+
+from tuberia_agent.domain.evidence import Evidence, Frozen
 from tuberia_agent.domain.run import StepFinished, StepStarted
+
+
+class StepNote(Frozen):
+    """What a tool tells the person watching. It travels beside the text for the model."""
+
+    line: str
+    evidence: tuple[Evidence, ...] = Field(default=(), exclude=True)
+    """Left out when the note is written down: the trace already has these passages in the tool's text."""
 
 
 class StepFeed:
@@ -23,12 +34,13 @@ class StepFeed:
             case "tool-finished":
                 output = event["output"]
                 ok = output.status != "error"
-                detail = output.artifact if isinstance(output.artifact, str) else ""
+                note = output.artifact if isinstance(output.artifact, StepNote) else StepNote(line="")
                 return StepFinished(
                     step_id=step_id,
                     tool=self._tools[step_id],
-                    detail=detail or ("Done" if ok else output.text),
+                    detail=note.line or ("Done" if ok else output.text),
                     ok=ok,
+                    evidence=note.evidence,
                 )
             case "tool-error":
                 return StepFinished(

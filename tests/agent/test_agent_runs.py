@@ -125,6 +125,26 @@ def test_a_comparison_reads_both_sides_and_saves_a_checked_draft() -> None:
         "Draft saved",
     ]
     assert started[1].detail == "are naps good | words: nap | in Sleep Lab"
+    assert [[e.evidence_id for e in step.evidence] for step in finished] == [
+        [],
+        ["E1", "E2"],
+        ["E1", "E2"],
+        ["E1", "E3"],
+        ["E2"],
+        [],
+        [],
+    ]
+
+
+def test_the_evidence_of_a_step_stays_out_of_the_trace() -> None:
+    """The trace records the whole tool message, and its text already holds the passages."""
+    bench = Bench(call("search_library", query="naps"), DONE)
+
+    bench.run()
+
+    (answer,) = bench.answers()
+    assert len(answer.artifact.evidence) == 2
+    assert answer.model_dump()["artifact"] == {"line": "2 videos, 2 passages"}
 
 
 def test_the_model_sees_only_our_tools_and_reads_the_skill() -> None:
