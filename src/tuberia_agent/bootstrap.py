@@ -60,8 +60,7 @@ def build_library(settings: Settings) -> McpLibrary:
     """The live account when it is configured, the bundled snapshot otherwise. Same client for both."""
     if settings.tuberia_mcp_url and settings.tuberia_api_key:
         target = live_target(settings.tuberia_mcp_url, settings.tuberia_api_key.get_secret_value())
-        today = dt.datetime.now(dt.UTC).date()
-        return McpLibrary(target, mode="live", as_of=today, search_by_meaning=settings.semantic_search)
+        return McpLibrary(target, mode="live", as_of=_today, search_by_meaning=settings.semantic_search)
     embedder = None
     if settings.semantic_search:
         embedder = LocalQueryEmbedder()
@@ -69,6 +68,10 @@ def build_library(settings: Settings) -> McpLibrary:
     server = build_snapshot_server(settings.data_dir, embedder)
     as_of = load_manifest(settings.data_dir).snapshot_date
     return McpLibrary(server, mode="snapshot", as_of=as_of, search_by_meaning=settings.semantic_search)
+
+
+def _today() -> dt.date:
+    return dt.datetime.now(dt.UTC).date()
 
 
 def describe_library(settings: Settings | None = None) -> LibraryOverview:

@@ -54,7 +54,7 @@ class McpLibrary:
         client_target: FastMCP | ClientTransport,
         *,
         mode: str,
-        as_of: dt.date,
+        as_of: dt.date | Callable[[], dt.date],
         search_by_meaning: bool = True,
         timeout_sec: float = 15,
         sleep: Callable[[float], None] = time.sleep,
@@ -62,6 +62,7 @@ class McpLibrary:
         self._target = client_target
         self._mode = mode
         self._as_of = as_of
+        """A fixed date for a library that never changes, or a function for one that does."""
         self._search_by_meaning = search_by_meaning
         self._timeout_sec = timeout_sec
         self._sleep = sleep
@@ -86,7 +87,7 @@ class McpLibrary:
         self._portal_manager = self._portal = None
 
     def info(self) -> LibraryInfo:
-        if self._channels is None:
+        if self._channels is None or callable(self._as_of):
             channels: list[Channel] = []
             cursor: str | None = None
             while True:
@@ -96,7 +97,7 @@ class McpLibrary:
                 if cursor is None:
                     break
             self._channels = tuple(channels)
-        return LibraryInfo(mode=self._mode, as_of=self._as_of.isoformat(), channels=self._channels)
+        return LibraryInfo(mode=self._mode, as_of=self._today().isoformat(), channels=self._channels)
 
     def search_moments(self, query: str, *, channel: str | None = None, limit: int = 20) -> list[SearchHit]:
         if not self._search_by_meaning:
@@ -119,7 +120,7 @@ class McpLibrary:
 
     def latest(self, *, days: int, channel: str | None = None, limit: int = 50) -> list[Video]:
         """Newest first, from the start of the day `days` before the library's date."""
-        start = dt.datetime.combine(self._as_of - dt.timedelta(days=days), dt.time(), dt.UTC)
+        start = dt.datetime.combine(self._today() - dt.timedelta(days=days), dt.time(), dt.UTC)
         # The same `since` on every page: the cursor only works with the filters it was made for.
         since = start.isoformat(timespec="milliseconds").replace("+00:00", "Z")
         videos: list[Video] = []
@@ -138,6 +139,9 @@ class McpLibrary:
             if cursor is None:
                 break
         return videos
+
+    def _today(self) -> dt.date:
+        return self._as_of() if callable(self._as_of) else self._as_of
 
     def _read[T: BaseModel](self, tool: str, shape: type[T], **arguments: object) -> T:
         """Call a tool, waiting and trying again when that can help."""
