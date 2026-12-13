@@ -58,3 +58,48 @@ def test_every_language_can_be_shown() -> None:
         "🇬🇧 English",
         "🇪🇸 Español",
     ]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Is a sauna a good idea?",
+        "Does a nap give a boost?",
+        "Can a robot do a backflip?",
+        "¿Ayuda a dormir o a adelgazar?",
+    ],
+)
+def test_one_letter_words_do_not_decide(text: str) -> None:
+    assert Language.of(text) in (None, Language.ENGLISH, Language.SPANISH)
+
+
+@pytest.mark.parametrize(
+    ("language", "text"),
+    [
+        (Language.ENGLISH, "Hiring a CTO\nA founder needs a partner.\nA strong CTO ships a product."),
+        (Language.ENGLISH, "Los Angeles housing\nNo video covers Los Angeles or Las Vegas rents."),
+        (Language.ENGLISH, 'Jev\nCarlos says "el modelo de la empresa" is cheap.'),
+        (
+            Language.SPANISH,
+            "Jev: qué es\nAyuda a decidir o a clasificar. Carlos lo llama modelo generalista.",
+        ),
+        (Language.ITALIAN, "Batterie\nUna batteria perde capacità a ogni ciclo e a ogni ricarica."),
+        (Language.PORTUGUESE, "Baterias\nOs vídeos não falam de baterias de lítio."),
+        (Language.FRENCH, "Batteries\nLes vidéos ne parlent pas de la batterie au lithium."),
+        (Language.GERMAN, "Batterien\nDie Videos sagen nichts über Batterien."),
+    ],
+)
+def test_a_good_draft_is_not_taken_for_another_language(language: Language, text: str) -> None:
+    assert language.is_contradicted_by(text) is None
+
+
+def test_a_draft_in_another_language_is_noticed() -> None:
+    spanish = (
+        "Degradación de capacidad de baterías de litio\nLa biblioteca no ofrece evidencia sobre los "
+        "mecanismos por los que las baterías pierden capacidad con el tiempo ni sobre "
+        "las condiciones que aceleran esa pérdida."
+    )
+    english = "Control\nKarpathy says that agents need a person to check the work before it is used."
+
+    assert Language.ENGLISH.is_contradicted_by(spanish) is Language.SPANISH
+    assert Language.SPANISH.is_contradicted_by(english) is Language.ENGLISH

@@ -150,8 +150,8 @@ class ResearchTools:
         """Check a draft: every claim against the evidence it cites. Returns a draft_id, or what to repair.
 
         Required before saving. Checks are few, so send a complete draft. Evidence ids look like "E12"."""
-        written = Language.of(draft.prose)
-        if written not in (None, self._language):
+        written = self._language.is_contradicted_by(draft.prose)
+        if written is not None:
             wanted = self._language.english_name
             raise ToolException(
                 f"The draft is in {written.english_name}. Write it again in {wanted}: "
