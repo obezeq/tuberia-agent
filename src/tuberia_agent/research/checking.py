@@ -10,6 +10,7 @@ from typing import Protocol
 from tuberia_agent.domain.brief import BriefDraft, CheckReport, Claim, ClaimProblem, Support, Verdict
 from tuberia_agent.domain.evidence import Evidence, PassageKind
 from tuberia_agent.ports import ClaimJudge
+from tuberia_agent.research.ledger import visible
 
 MIN_SEARCHES = 2
 MAX_PARALLEL = 4
@@ -67,7 +68,7 @@ class BriefChecker:
             asked = [(claim, tuple(cited[i] for i in claim.evidence_ids)) for claim in draft.claims]
             verdicts = self._judge_all(asked)
             problems = tuple(
-                _problem(claim.text, claim.evidence_ids, f"{self._advice(verdict)}: {_quoted(evidence)}.")
+                _problem(claim.text, claim.evidence_ids, _reason(self._advice(verdict), evidence))
                 for (claim, evidence), verdict in zip(asked, verdicts, strict=True)
                 if not self._accepts(verdict)
             )
@@ -142,16 +143,12 @@ def _code_problems(
             reason = f"{i} was never shown to you in this run, so cite an id that was or remove it."
             yield _problem(text, (i,), reason)
         elif not _inside_video(cited[i]):
-            reason = (
-                f"Cite other evidence, because the time of {i} is outside the video: {_quoted((cited[i],))}."
-            )
-            yield _problem(text, (i,), reason)
+            advice = f"Cite other evidence, because the time of {i} is outside the video"
+            yield _problem(text, (i,), _reason(advice, (cited[i],)))
     for i in draft.quotes:
         if i in cited and not _is_verified_quote(cited[i]):
-            reason = (
-                f"Take {i} out of the quotes, because it is not a verified quote: {_quoted((cited[i],))}."
-            )
-            yield _problem(f"Quote {i}", (i,), reason)
+            advice = f"Take {i} out of the quotes, because it is not a verified quote"
+            yield _problem(f"Quote {i}", (i,), _reason(advice, (cited[i],)))
 
 
 def _inside_video(item: Evidence) -> bool:
@@ -167,11 +164,20 @@ def _problem(claim: str, evidence_ids: tuple[str, ...], reason: str) -> ClaimPro
     return ClaimProblem(claim=claim, evidence_ids=evidence_ids, reason=reason)
 
 
+def advice_only(reason: str) -> str:
+    """The first line of a reason: what to do, in our words. What follows quotes the library, for a person."""
+    return reason.partition("\n")[0]
+
+
+def _reason(advice: str, evidence: tuple[Evidence, ...]) -> str:
+    return f"{advice}.\n{_quoted(evidence)}"
+
+
 def _quoted(evidence: tuple[Evidence, ...]) -> str:
     """Evidence is untrusted text: one line, shortened, and unable to close its quotation marks."""
     return ", ".join(f'{item.evidence_id} says "{_one_line(item.passage.text)}"' for item in evidence)
 
 
 def _one_line(text: str) -> str:
-    line = " ".join(text.replace('"', "'").split())
+    line = visible(text).replace('"', "'")
     return line if len(line) <= MAX_QUOTED_CHARS else f"{line[:MAX_QUOTED_CHARS].rstrip()}..."

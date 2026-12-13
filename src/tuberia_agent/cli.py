@@ -70,7 +70,7 @@ def _print_result(result: RunResult) -> None:
         typer.echo(to_markdown(result.brief, trace_url=result.trace_url))
     elif result.report:
         for problem in result.report.problems:
-            typer.echo(f"- {problem.claim}\n  {problem.reason}")
+            typer.echo(f"- {problem.claim}\n  {problem.reason.replace('\n', '\n  ')}")
     usage = result.usage
     cost = "unknown" if usage.cost_usd is None else f"${usage.cost_usd:.4f}"
     typer.echo(
