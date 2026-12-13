@@ -1,5 +1,6 @@
 """Numbers every passage the agent is shown in a run. Only a number from here can be cited."""
 
+import re
 from collections.abc import Iterable
 from threading import Lock
 
@@ -8,6 +9,13 @@ from tuberia_agent.domain.evidence import Evidence, Passage, PassageKind
 
 _UNLABELLED = {PassageKind.SUMMARY, PassageKind.CHAPTER}
 
+# Characters that can hide text from a person or show it in another order: controls, soft hyphen, zero
+# width, text direction, blank fillers, variation selectors, interlinear notes, tag letters. Not white space.
+_INVISIBLE = re.compile(
+    r"[\x00-\x08\x0e-\x1b\x7f-\x84\x86-\x9f\xad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f"
+    r"\u200b-\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb"
+    r"\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e0fff]"
+)
 _SAFE_BRACKETS = str.maketrans({"<": "\u2039", ">": "\u203a"})
 
 _Key = tuple[str, PassageKind, int | None, str]
@@ -44,9 +52,14 @@ class EvidenceLedger:
         return self._by_key[key]
 
 
+def visible(text: str) -> str:
+    """One line with only what a person would see, so nothing can hide an instruction from them."""
+    return " ".join(_INVISIBLE.sub("", text).split())
+
+
 def flatten(text: str) -> str:
-    """One line without angle brackets, so library text can not close its wrapper or pose as a new line."""
-    return " ".join(text.split()).translate(_SAFE_BRACKETS)
+    """Visible text without angle brackets, so it can not close its wrapper or pose as a new line."""
+    return visible(text).translate(_SAFE_BRACKETS)
 
 
 def clock(second: int) -> str:

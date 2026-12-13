@@ -3,6 +3,7 @@
 from typing import Literal
 
 from tuberia_agent.domain.evidence import Evidence
+from tuberia_agent.research.ledger import visible
 
 Label = Literal["supported", "partial", "unsupported"]
 
@@ -18,7 +19,7 @@ CRITERIA: dict[Label, str] = {
 
 
 def evidence_text(evidence: tuple[Evidence, ...]) -> str:
-    """One line per piece. Line breaks are removed, so a piece can not pretend to be another one."""
+    """One line per piece. Without line breaks, a piece can not pretend to be another one."""
     return "\n".join(_line(item) for item in evidence)
 
 
@@ -29,4 +30,4 @@ def _line(item: Evidence) -> str:
         source += f"; section: {passage.heading}"
     if passage.speaker:
         source += f"; speaker: {passage.speaker}"
-    return " ".join(f"[{item.evidence_id}] ({source}) {passage.text}".split())
+    return visible(f"[{item.evidence_id}] ({source}) {passage.text}")
