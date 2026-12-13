@@ -148,6 +148,16 @@ def test_times_never_cover_each_other(places: tuple[float, ...], width: int) -> 
             assert level != other_level or left >= other_right or right <= other_left
 
 
+@pytest.mark.parametrize("width", [326, 820])
+def test_two_pins_on_one_spot_cost_only_one_time(width: int) -> None:
+    """Cited seconds of a saved brief about a video of almost four hours. 3:21:33 and 3:22:04 touch."""
+    seconds = (1581, 3441, 4508, 10666, 12093, 12124, 12513, 12546)
+    labels = ("26:21", "57:21", "1:15:08", "2:57:46", "3:21:33", "3:22:04", "3:28:33", "3:29:06")
+    marks = [Mark(at / 13907, label) for at, label in zip(seconds, labels, strict=True)]
+    hidden = [mark.label for mark, slot in zip(marks, place(marks, width), strict=True) if slot is None]
+    assert hidden == ["3:22:04", "3:29:06"]
+
+
 def test_one_level_is_used_when_there_is_room() -> None:
     slots = place([Mark(0.2, "5:19"), Mark(0.8, "19:51")], 326)
     assert [slot and (slot.level, slot.shift) for slot in slots] == [(0, 0), (0, 0)]

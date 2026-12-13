@@ -11,6 +11,7 @@ LEVELS = 5
 _CHAR_PX = 9.2
 _PADDING_PX = 8.0
 _OVERHANG_PX = 6.0
+_TOUCHING_PX = 3.0
 _MAX_TRIES = 4000
 
 
@@ -45,10 +46,21 @@ class _Box:
 
 def place(marks: Sequence[Mark], bar_px: float) -> list[Slot | None]:
     """One slot for each mark, which must be in order of time. None means there is no room for that time."""
-    for levels in range(1, LEVELS + 1):
-        if boxes := _search(marks, bar_px, levels):
-            return [_slot(box) for box in boxes]
+    for tried in (marks, _apart(marks, bar_px)):
+        for levels in range(1, LEVELS + 1):
+            if boxes := _search(tried, bar_px, levels):
+                slots = {mark: _slot(box) for mark, box in zip(tried, boxes, strict=True)}
+                return [slots.get(mark) for mark in marks]
     return _as_many_as_fit(marks, bar_px)
+
+
+def _apart(marks: Sequence[Mark], bar_px: float) -> list[Mark]:
+    """Without the pins that touch the one before: no two times fit over the same spot."""
+    kept: list[Mark] = []
+    for mark in marks:
+        if not kept or (mark.at - kept[-1].at) * bar_px >= _TOUCHING_PX:
+            kept.append(mark)
+    return kept
 
 
 def _slot(box: _Box) -> Slot:
