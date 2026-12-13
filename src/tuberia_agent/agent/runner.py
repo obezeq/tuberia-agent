@@ -18,6 +18,7 @@ from tuberia_agent.agent.tools import ResearchTools
 from tuberia_agent.agent.tracing import Tracer
 from tuberia_agent.agent.usage import UsageCounter
 from tuberia_agent.domain.brief import Brief, Review
+from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Outcome, RunEvent, RunResult, StepFinished, StepStarted, Usage
 from tuberia_agent.ports import BriefStore, Library
 from tuberia_agent.research.checking import BriefChecker
@@ -57,8 +58,9 @@ class AgentResearcher:
         self._limits = limits or AgentLimits()
         self._clock = clock
 
-    def run(self, question: str, *, session_id: str) -> Iterator[RunEvent]:
+    def run(self, question: str, *, session_id: str, language: Language | None = None) -> Iterator[RunEvent]:
         run_id, started = uuid4().hex, self._clock()
+        language = language or Language.of(question) or Language.ENGLISH
         try:
             info = self._library.info()
         except Exception as error:
@@ -79,13 +81,14 @@ class AgentResearcher:
             checker,
             lambda draft_id: self._saver.save(draft_id, checker, run_id=run_id, question=question),
             self._limits,
+            language,
         )
         usage = UsageCounter()
         with self._tracer.start_run(run_id, question, session_id, info.mode) as trace:
             stopped = ""
             try:
                 callbacks = [*trace.callbacks, usage]
-                yield from self._steps(opening_message(question, info), tools, callbacks, started)
+                yield from self._steps(opening_message(question, info, language), tools, callbacks, started)
             except _TimeUp:
                 stopped = f"The time limit of {self._limits.run_seconds:.0f} seconds was reached."
             except Exception as error:

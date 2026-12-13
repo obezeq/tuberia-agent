@@ -42,6 +42,12 @@ class BriefDraft(Frozen):
         return tuple(claim for section in self.sections for claim in section.claims)
 
     @property
+    def prose(self) -> str:
+        """Everything the agent wrote, without the quotes: those keep the speaker's language."""
+        headings = [section.heading for section in self.sections]
+        return "\n".join([self.title, *headings, *(claim.text for claim in self.claims), *self.not_covered])
+
+    @property
     def draft_id(self) -> str:
         """Content hash: change one word and it is a different draft that needs its own check."""
         return hashlib.sha256(self.model_dump_json().encode()).hexdigest()[:16]

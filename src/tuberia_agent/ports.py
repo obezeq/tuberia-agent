@@ -5,6 +5,7 @@ from typing import Literal, Protocol
 
 from tuberia_agent.domain.brief import Brief, Claim, Review, Verdict
 from tuberia_agent.domain.evidence import Evidence, LibraryInfo, SearchHit, Video, VideoSummary
+from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import RunEvent
 
 
@@ -59,7 +60,9 @@ class BriefStore(Protocol):
 class Researcher(Protocol):
     """The agent as the interface sees it."""
 
-    def run(self, question: str, *, session_id: str) -> Iterator[RunEvent]: ...
+    def run(self, question: str, *, session_id: str, language: Language | None = None) -> Iterator[RunEvent]:
+        """Without a language, the brief follows the question, and is in English when that is not clear."""
+        ...
 
     def review(self, brief_id: str, *, approved: bool, note: str = "") -> Brief:
         """Record a person's decision on a saved brief, and on its trace."""

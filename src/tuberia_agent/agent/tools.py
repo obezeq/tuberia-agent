@@ -12,6 +12,7 @@ from pydantic import Field, ValidationError
 from tuberia_agent.agent.limits import AgentLimits
 from tuberia_agent.domain.brief import Brief, BriefDraft, CheckReport
 from tuberia_agent.domain.evidence import LibraryInfo, Video
+from tuberia_agent.domain.language import Language
 from tuberia_agent.ports import Library, LibraryError
 from tuberia_agent.research.checking import BriefChecker, advice_only
 from tuberia_agent.research.ledger import EvidenceLedger, clock, flatten, render_evidence, render_untrusted
@@ -31,13 +32,20 @@ class ResearchTools:
     """The tools of one run and everything they remember. Never shared between runs."""
 
     def __init__(
-        self, library: Library, info: LibraryInfo, checker: BriefChecker, save: SaveDraft, limits: AgentLimits
+        self,
+        library: Library,
+        info: LibraryInfo,
+        checker: BriefChecker,
+        save: SaveDraft,
+        limits: AgentLimits,
+        language: Language,
     ) -> None:
         self._library = library
         self._info = info
         self._checker = checker
         self._save = save
         self._limits = limits
+        self._language = language
         self._ledger = EvidenceLedger()
         self._lock = Lock()  # The model may call several tools in one turn, and they run in parallel.
         self._searches = 0
@@ -137,6 +145,13 @@ class ResearchTools:
         """Check a draft: every claim against the evidence it cites. Returns a draft_id, or what to repair.
 
         Required before saving. Checks are few, so send a complete draft. Evidence ids look like "E12"."""
+        written = Language.of(draft.prose)
+        if written not in (None, self._language):
+            wanted = self._language.english_name
+            raise ToolException(
+                f"The draft is in {written.english_name}. Write it again in {wanted}: "
+                "title, headings, claims and gaps. This did not use a check."
+            )
         with self._lock:
             if self._no_checks_left() and self._checker.passed(draft.draft_id) is None:
                 raise ToolException("No checks are left in this run. Stop without saving.")
