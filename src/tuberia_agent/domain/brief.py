@@ -26,7 +26,11 @@ class Section(Frozen):
 
 
 class BriefDraft(Frozen):
-    """Every sentence of a brief is a claim with evidence. There is no free text to hide one in."""
+    """What the agent wrote. Every claim has evidence, and only claims are judged against it.
+
+    The title, the headings and `not_covered` are short free text that no judge reads. `not_covered` is what
+    the agent did not find, not a fact about the library.
+    """
 
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
     sections: tuple[Section, ...] = ()
