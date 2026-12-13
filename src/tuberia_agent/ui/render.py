@@ -7,6 +7,7 @@ from tuberia_agent.domain.brief import Brief, CheckReport, Claim, Verdict
 from tuberia_agent.domain.evidence import Evidence, Passage
 from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Usage
+from tuberia_agent.research.checking import advice_only
 from tuberia_agent.ui.labels import (
     AI_NOTICE,
     NOT_FOUND_HEADING,
@@ -214,20 +215,25 @@ def decided_html(brief: Brief) -> str:
 
 
 def problems_html(report: CheckReport, evidence: Mapping[str, Evidence] | None = None) -> str:
-    """Each claim that failed, why, and the passages it cited, when the page saw them."""
+    """What failed, what the agent was told about it, and the passages it cited, when the page saw them."""
     known = evidence or {}
     items = []
     for problem in report.problems:
         cited = [known[key] for key in problem.evidence_ids if key in known]
+        # The rest of the reason quotes the same passages.
+        told = f"The agent was told: {advice_only(problem.reason) if cited else problem.reason}"
         items.append(
-            f'<li><p class="tr-claim">{esc(problem.claim)}</p>{note_html("bad", "", problem.reason)}'
+            f'<li><p class="tr-claim">{esc(problem.claim)}</p>{note_html("bad", "", told)}'
             f"{proofs_html(cited) if cited else ''}</li>"
         )
     if not items:
         return ""
-    total = len(report.verdicts)
-    held = f"{len(items)} of {count(total, 'claim')}" if total >= len(items) else count(len(items), "claim")
-    return f'<h2 class="tr-sub">{held} did not hold</h2><ul class="tr-fails">{"".join(items)}</ul>'
+    title = (
+        f"{len(items)} of {count(len(report.verdicts), 'claim')} did not hold"
+        if report.verdicts
+        else f"The check found {count(len(items), 'problem')}"
+    )
+    return f'<h2 class="tr-sub">{title}</h2><ul class="tr-fails">{"".join(items)}</ul>'
 
 
 def leads_html(evidence: Iterable[Evidence]) -> str:

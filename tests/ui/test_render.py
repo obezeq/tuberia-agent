@@ -165,6 +165,27 @@ def test_problems_name_each_claim_and_reason() -> None:
     assert "The summary sentence." in problems_html(report, {"E1": evidence()})
 
 
+def test_a_reason_for_the_agent_is_not_presented_as_one_for_the_reader() -> None:
+    advice = "Remove this claim or cite evidence that states it."
+    reason = f'{advice}\nE1 says "The summary sentence."'
+    problem = ClaimProblem(claim="Agents never fail.", evidence_ids=("E1",), reason=reason)
+    verdicts = brief().report.verdicts
+    report = CheckReport(draft_id="d", passed=False, problems=(problem,), verdicts=verdicts, checks_left=0)
+    html = problems_html(report, {"E1": evidence()})
+    assert f"The agent was told: {advice}" in html
+    assert html.count("The summary sentence.") == 1, "the passage stands below with its video and its time"
+    assert "The summary sentence." in problems_html(report), "the page did not see the passage"
+    assert "1 of 1 claim did not hold" in html
+
+
+def test_problems_found_before_the_judge_are_not_called_claims() -> None:
+    """The whole brief and a quote can fail too."""
+    problem = ClaimProblem(claim="The whole brief", evidence_ids=(), reason="Search at least 2 times.")
+    html = problems_html(CheckReport(draft_id="d", passed=False, problems=(problem,), checks_left=0))
+    assert "The check found 1 problem" in html
+    assert "did not hold" not in html
+
+
 def test_passages_of_one_video_name_it_once() -> None:
     cited = (evidence(1), evidence(2, start_sec=800, text="A second sentence."))
     html = brief_html(brief(cited=cited)).split("<h2>Oversight</h2>")[1].split("</details>")[0]

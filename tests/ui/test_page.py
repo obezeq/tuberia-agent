@@ -14,7 +14,7 @@ from streamlit.testing.v1 import AppTest
 from tuberia_agent.config import Settings
 from tuberia_agent.domain.brief import Brief
 from tuberia_agent.domain.language import Language
-from tuberia_agent.domain.run import RunEvent
+from tuberia_agent.domain.run import Outcome, RunEvent, RunResult
 from tuberia_agent.ui.demo import DemoResearcher
 from tuberia_agent.ui.overview import LibraryOverview
 from tuberia_agent.ui.page import EXAMPLES
@@ -211,7 +211,8 @@ def test_not_covered(spy: Spy) -> None:
 def test_check_failed_shows_the_claims_and_offers_no_decision(spy: Spy) -> None:
     at = ask(start(), "unchecked")
     assert "did not pass its check" in page(at)
-    assert "supports only part of this claim" in page(at)
+    assert "Some claims did not pass the check, so nothing was saved." in page(at)
+    assert "The agent was told: Remove the part of this claim that the evidence does not state." in page(at)
     assert "Approve brief" not in labels(at)
     assert len(at.download_button) == 0
 
@@ -220,6 +221,17 @@ def test_incomplete(spy: Spy) -> None:
     at = ask(start(), "incomplete")
     assert "The run stopped early" in page(at)
     assert "limit of 16 model calls" in page(at)
+
+
+def test_a_run_without_steps_does_not_list_them(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
+    def unreachable(question: str, **_: object) -> Iterator[RunEvent]:
+        yield RunResult(run_id="r", question=question, outcome=Outcome.INCOMPLETE, message="No library.")
+
+    monkeypatch.setattr(spy, "run", unreachable)
+    text = page(ask(start(), OVERSIGHT))
+    assert "No library. Try again in a few minutes." in text
+    assert "narrower" not in text
+    assert "What the agent did" not in text
 
 
 def test_a_crash_says_so_without_details(spy: Spy) -> None:

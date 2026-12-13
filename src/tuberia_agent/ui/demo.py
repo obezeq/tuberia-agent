@@ -75,8 +75,14 @@ class DemoResearcher:
         checked = f"{count(len(report.problems), 'problem')} found, 0 checks left" if failing else "Passed"
         yield from self._step("check", "check_brief", "Checking every claim against its evidence", checked)
         if failing:
+            message = "Some claims did not pass the check, so nothing was saved."
             yield RunResult(
-                run_id=run_id, question=question, outcome=Outcome.CHECK_FAILED, report=report, usage=usage
+                run_id=run_id,
+                question=question,
+                outcome=Outcome.CHECK_FAILED,
+                message=message,
+                report=report,
+                usage=usage,
             )
             return
         yield from self._step("save", "save_brief", "Saving the checked draft", "Draft saved")
@@ -136,7 +142,7 @@ def _report(draft: BriefDraft, *, failing: bool) -> CheckReport:
     if failing:
         claim = draft.claims[0]
         verdicts[0] = Verdict(support=Support.PARTIAL, confidence=0.71, judge=JUDGE)
-        reason = "The evidence supports only part of this claim."
+        reason = "Remove the part of this claim that the evidence does not state."
         problems = (ClaimProblem(claim=claim.text, evidence_ids=claim.evidence_ids, reason=reason),)
     return CheckReport(
         draft_id=draft.draft_id,

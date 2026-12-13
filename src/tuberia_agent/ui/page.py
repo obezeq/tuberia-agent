@@ -414,16 +414,12 @@ def _stopped(app: App, session: Session, item: Finished) -> None:
     result = item.result
     failed = result.outcome is Outcome.CHECK_FAILED
     title = "The draft did not pass its check" if failed else "The run stopped early"
-    reason = (
-        "Nothing was saved, because some claims are not backed by their evidence."
-        if failed
-        else result.message or "Nothing was saved."
-    )
+    advice = "Ask for something narrower, or try again." if item.steps else "Try again in a few minutes."
     with st.container(key="desk"):
         with st.container(key="left"):
             st.html(
                 f'<h1 class="tr-head" tabindex="-1" data-tr-focus="{esc(result.run_id)}">{title}</h1>'
-                f'<p class="tr-why">{esc(reason)} Ask for something narrower, or try again.</p>'
+                f'<p class="tr-why">{esc(result.message or "Nothing was saved.")} {advice}</p>'
                 f'<p class="tr-asked">You asked: {esc(result.question)}</p>'
             )
             with st.container(key="next", horizontal=True):
@@ -435,11 +431,14 @@ def _stopped(app: App, session: Session, item: Finished) -> None:
             else:
                 matches = seen(step for step in item.steps if step.tool == "search_library")
                 found = leads_html(matches.values())
-            st.html(
-                f'{found}<details class="tr-made"><summary>What the agent did, in '
-                f"{count(len(item.steps), 'step')}</summary>{run_html(result.usage, result.trace_url)}"
-                f"{steps_html(item.steps)}</details>"
-            )
+            if item.steps:
+                found += (
+                    '<details class="tr-made"><summary>What the agent did, in '
+                    f"{count(len(item.steps), 'step')}</summary>{run_html(result.usage, result.trace_url)}"
+                    f"{steps_html(item.steps)}</details>"
+                )
+            if found:
+                st.html(found)
         _show_library(app, item.steps)
 
 
