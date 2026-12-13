@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from html import escape as esc
 from pathlib import Path
+from typing import Literal
 from uuid import uuid4
 
 import streamlit as st
@@ -22,6 +23,7 @@ from tuberia_agent.ui.render import (
     follow,
     library_html,
     problems_html,
+    review_html,
     run_html,
     steps_html,
 )
@@ -34,6 +36,13 @@ EXAMPLES = (
     "Explain how lithium batteries lose capacity.",
 )
 
+Recording = Literal["public", "private"]
+_RECORDING_NOTICE: dict[Recording, str] = {
+    "public": "Your question and the whole run will be published: anyone with the link can read them. "
+    "Leave out anything personal or confidential.",
+    "private": "Your question and the run are recorded privately, for the people who maintain this app.",
+}
+
 _log = logging.getLogger(__name__)
 
 
@@ -45,6 +54,9 @@ class App:
     library: Callable[[], LibraryOverview]
     access_code: str | None = None
     model_ready: bool = True
+    agent_model: str | None = None
+    recording: Recording | None = None
+    """Who can read the trace of a run. None when runs are not traced."""
     demo: bool = False
 
 
@@ -89,8 +101,8 @@ def render_page(app: App) -> None:
 def _ask(app: App, session: Session) -> None:
     st.html(
         '<header class="tr-page"><h1>TuberIA Research</h1>'
-        "<p>Ask for a brief. An agent reads a library of video summaries, checks each claim "
-        "against its evidence, and leaves you a draft to approve or reject.</p></header>"
+        "<p>Ask for a brief. An AI agent reads a library of AI-written video summaries, has each claim "
+        "checked against its evidence, and leaves you a draft to approve or reject.</p></header>"
     )
     _library(app)
     if session.crashed:
@@ -105,7 +117,7 @@ def _ask(app: App, session: Session) -> None:
     elif session.started >= MAX_RUNS:
         _notice(f"You have used the {MAX_RUNS} runs of this session.")
     else:
-        _request_form(session)
+        _request_form(app, session)
     if session.finished:
         st.html('<h2 class="tr-page tr-heading">Runs in this session</h2>')
         with st.container(key="finished"):
@@ -136,11 +148,13 @@ def _unlock(access_code: str, session: Session) -> None:
     _notice("That code is not right. Ask the person who shared this app.")
 
 
-def _request_form(session: Session) -> None:
+def _request_form(app: App, session: Session) -> None:
     with st.form("request"):
         question = st.text_area(
             "What should the brief be about?", key="question", max_chars=MAX_REQUEST_CHARS, height=110
         )
+        if app.recording:
+            st.html(f'<p class="tr-page tr-recording">{_RECORDING_NOTICE[app.recording]}</p>')
         left = MAX_RUNS - session.started
         asked = st.form_submit_button("Write the brief", type="primary")
         st.html(
@@ -207,12 +221,12 @@ def _read(app: App, session: Session, item: Finished) -> None:
     )
     if result.brief is not None:
         if result.outcome is Outcome.SAVED_NOT_COVERED:
-            _notice("The library does not cover this request. The draft says what is missing.")
+            _notice("The agent did not find an answer in the library. The draft lists what is missing.")
         st.html(brief_html(result.brief, trace_url=result.trace_url, usage=result.usage))
         _decide(app, item, result.brief)
         st.download_button(
             "Download as Markdown",
-            to_markdown(result.brief, trace_url=result.trace_url, demo=app.demo),
+            to_markdown(result.brief, model=app.agent_model, trace_url=result.trace_url, demo=app.demo),
             file_name(result.brief),
             "text/markdown",
             on_click="ignore",
@@ -248,16 +262,23 @@ def _explain_no_brief(result: RunResult) -> None:
 def _decide(app: App, item: Finished, brief: Brief) -> None:
     if brief.review is not None:
         return
-    with st.form("review"):
+    if claims := review_html(brief):
+        st.html(claims)
+    # Enter would press the first button, Approve, also for someone typing why they reject.
+    with st.form("review", enter_to_submit=False):
         st.markdown("**Your decision**")
-        note = st.text_input("Note (optional)", max_chars=500, key=f"note-{brief.brief_id}")
+        typed = st.text_input("Note (to reject, say why)", max_chars=500, key=f"note-{brief.brief_id}")
         with st.container(horizontal=True):
             approve = st.form_submit_button("Approve", type="primary")
             reject = st.form_submit_button("Reject")
     if not (approve or reject):
         return
+    note = typed.strip()
+    if reject and not note:
+        _notice("Write a short reason to reject this draft.")
+        return
     try:
-        reviewed = app.researcher().review(brief.brief_id, approved=approve, note=note.strip())
+        reviewed = app.researcher().review(brief.brief_id, approved=approve, note=note)
     except Exception:
         _log.exception("The review failed")
         _notice("Your decision was not recorded. Try again.")

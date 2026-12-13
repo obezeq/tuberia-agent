@@ -7,6 +7,7 @@ Words in the request choose the ending: `unchecked`, `incomplete` and `crash` sh
 import time
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from itertools import cycle
 from uuid import uuid4
 
 from tuberia_agent.domain.brief import (
@@ -295,7 +296,10 @@ def count_videos(evidence: tuple[Evidence, ...]) -> str:
 
 
 def _report(draft: BriefDraft, *, failing: bool) -> CheckReport:
-    verdicts = [Verdict(support=Support.SUPPORTED, confidence=0.93, judge=JUDGE) for _ in draft.claims]
+    verdicts = [
+        Verdict(support=Support.SUPPORTED, confidence=confidence, judge=JUDGE)
+        for _, confidence in zip(draft.claims, cycle((0.93, 0.97, 0.84, 0.88)), strict=False)
+    ]
     problems: tuple[ClaimProblem, ...] = ()
     if failing:
         claim = draft.claims[0]

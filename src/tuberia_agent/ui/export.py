@@ -6,8 +6,10 @@ import unicodedata
 from tuberia_agent.domain.brief import Brief
 from tuberia_agent.domain.evidence import Passage
 from tuberia_agent.ui.render import (
-    SOURCES_NOTICE,
+    AI_NOTICE,
+    NOT_FOUND_HEADING,
     check_label,
+    date_label,
     moment_label,
     passage_kind,
     passage_text,
@@ -31,16 +33,24 @@ def _link(passage: Passage) -> str:
     return f"[{label}]({url})" if url else label
 
 
-def to_markdown(brief: Brief, *, trace_url: str | None = None, demo: bool = False) -> str:
+def to_markdown(
+    brief: Brief, *, model: str | None = None, trace_url: str | None = None, demo: bool = False
+) -> str:
+    """`model` is the one that wrote the brief. Leave it out when it is not known."""
     draft = brief.draft
     evidence = {item.evidence_id: item.passage for item in brief.evidence}
-    lines = [f"# {plain(draft.title)}", "", f"Request: {plain(brief.question)}", ""]
-    if demo:
-        lines += ["**Scripted demo: no model and no judge ran.**", ""]
+    by = f" by {plain(model)}" if model else ""
+    origin = (
+        "**Scripted demo: no model and no judge ran.**"
+        if demo
+        else f"**AI-generated**{by} on {date_label(brief.created_at.date())}"
+    )
+    lines = [f"# {plain(draft.title)}", "", origin, "", f"Request: {plain(brief.question)}", ""]
     lines += [f"Status: {status_label(brief)}", ""]
     if brief.review and brief.review.note:
         lines += [f"Review note: {plain(brief.review.note)}", ""]
-    lines += [f"> {SOURCES_NOTICE}", ""]
+    if not demo:
+        lines += [f"> {AI_NOTICE}", ""]
     for section in draft.sections:
         lines += [f"## {plain(section.heading)}", ""]
         for claim in section.claims:
@@ -58,7 +68,7 @@ def to_markdown(brief: Brief, *, trace_url: str | None = None, demo: bool = Fals
         lines += [f"- {plain(passage_text(q))} ({plain(passage_kind(q))}, {_link(q)})" for q in quotes]
         lines.append("")
     if draft.not_covered:
-        lines += ["## What the library does not cover", ""]
+        lines += [f"## {NOT_FOUND_HEADING}", ""]
         lines += [*(f"- {plain(gap)}" for gap in draft.not_covered), ""]
     lines += ["## How it was checked", "", plain(check_label(brief)), ""]
     if trace_url and (url := safe_url(trace_url)):

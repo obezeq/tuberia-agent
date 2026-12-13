@@ -11,10 +11,13 @@ from tuberia_agent.domain.brief import Brief, BriefStatus, CheckReport, Claim, V
 from tuberia_agent.domain.evidence import Evidence, LibraryInfo, Passage, PassageKind, Video
 from tuberia_agent.domain.run import StepFinished, StepStarted, Usage
 
-SOURCES_NOTICE = (
-    "This brief is built from summaries written by AI, not from the videos themselves. "
+AI_NOTICE = (
+    "An AI agent wrote this brief from summaries written by AI, not from the videos themselves. "
     "Open a time link and listen before you rely on a claim."
 )
+NOT_FOUND_HEADING = "What the agent did not find"
+REVIEW_FIRST = 3
+"""Claims shown again for the decision. More would repeat the document instead of pointing at it."""
 
 _UNSAFE_IN_URL = re.compile(r"[\s<>\"'()\\\x00-\x1f]")
 
@@ -75,7 +78,7 @@ def usage_label(usage: Usage) -> str:
         count(round(usage.seconds), "second"),
     ]
     if usage.cost_usd is not None:
-        parts.append(f"${usage.cost_usd:.4f}")
+        parts.append(f"${usage.cost_usd:.4f} (agent model only)")
     return ", ".join(parts)
 
 
@@ -120,7 +123,10 @@ def check_label(brief: Brief) -> str:
         return "This brief has no claims to check."
     judges = ", ".join(sorted({verdict.judge for verdict in verdicts})) or "code rules only, no judge"
     result = "passed" if brief.report.passed else "did not pass"
-    return f"{count(len(claims), 'claim')} {result} the check against the evidence. Checked by {judges}."
+    return (
+        f"{count(len(claims), 'claim')} {result} the check against the evidence. Checked by {judges}. "
+        "The title, the headings and any list of what was not found were not checked."
+    )
 
 
 def status_label(brief: Brief) -> str:
@@ -134,6 +140,13 @@ def claims_with_verdicts(brief: Brief) -> dict[int, Verdict]:
     """Verdicts by claim position. Empty when they do not line up one to one."""
     verdicts = brief.report.verdicts
     return dict(enumerate(verdicts)) if len(verdicts) == len(brief.draft.claims) else {}
+
+
+def least_certain(brief: Brief) -> list[tuple[Claim, Verdict]]:
+    """Claims from the lowest confidence up. One without a figure is the least certain of all."""
+    claims = brief.draft.claims
+    judged = [(claims[position], verdict) for position, verdict in claims_with_verdicts(brief).items()]
+    return sorted(judged, key=lambda pair: -1 if pair[1].confidence is None else pair[1].confidence)
 
 
 # HTML
@@ -160,11 +173,12 @@ def _moment_html(passage: Passage) -> str:
     )
 
 
-def _source_html(item: Evidence) -> str:
+def _source_html(item: Evidence, *, with_time: bool = False) -> str:
     passage = item.passage
+    moment = _moment_html(passage) if with_time else ""
     heading = f", in “{esc(passage.heading)}”" if passage.heading else ""
     return (
-        f'<li><p class="tr-passage">{esc(passage_text(passage))}</p>'
+        f'<li>{moment}<p class="tr-passage">{esc(passage_text(passage))}</p>'
         f'<p class="tr-small">{esc(passage_kind(passage))}. {esc(passage.video.channel)}, '
         f"{link_html(passage.link, passage.video.title)}{heading}</p></li>"
     )
@@ -181,12 +195,12 @@ def _claim_html(claim: Claim, evidence: dict[str, Evidence], verdict: Verdict | 
     )
 
 
-def _not_covered_html(gaps: Iterable[str], heading: str) -> str:
+def _not_found_html(gaps: Iterable[str]) -> str:
     items = "".join(f"<li>{esc(gap)}</li>" for gap in gaps)
     return (
-        f'<section class="tr-gaps"><h2>{heading}</h2><ul>{items}</ul>'
-        '<p class="tr-small">To answer this, add a video about it to the library, '
-        "or ask about something the library holds.</p></section>"
+        f'<section class="tr-gaps"><h2>{NOT_FOUND_HEADING}</h2><ul>{items}</ul>'
+        '<p class="tr-small">The library may still hold it in other words. Ask again in a different way, '
+        "or add a video about it.</p></section>"
         if items
         else ""
     )
@@ -205,7 +219,7 @@ def brief_html(brief: Brief, *, trace_url: str | None = None, usage: Usage | Non
     ]
     if brief.review and brief.review.note:
         parts.append(f'<p class="tr-small">Note: {esc(brief.review.note)}</p>')
-    parts.append(f'<p class="tr-notice">{SOURCES_NOTICE}</p></header>')
+    parts.append(f'<p class="tr-notice">{AI_NOTICE}</p></header>')
     position = 0
     for section in draft.sections:
         claims = []
@@ -223,12 +237,36 @@ def brief_html(brief: Brief, *, trace_url: str | None = None, usage: Usage | Non
             for quote in quotes
         ]
         parts.append("</ul></section>")
-    heading = "What the library does not cover"
-    parts.append(_not_covered_html(draft.not_covered, heading))
+    parts.append(_not_found_html(draft.not_covered))
     parts.append(f'<footer><h2>How it was checked</h2><p class="tr-small">{esc(check_label(brief))}</p>')
     parts.append(_run_html(usage, trace_url))
     parts.append("</footer></article>")
     return "".join(parts)
+
+
+def review_html(brief: Brief) -> str:
+    """Where to look before deciding. The document keeps its reading order, this does not."""
+    judged = least_certain(brief)
+    if not judged:
+        return ""
+    evidence = {item.evidence_id: item for item in brief.evidence}
+    shown = judged[:REVIEW_FIRST]
+    intro = "Compare each claim with its evidence."
+    if len(shown) < len(judged):
+        intro = f"The judge was least sure of these {len(shown)} of {len(judged)} claims. {intro}"
+    items = []
+    for claim, verdict in shown:
+        sources = (evidence[key] for key in claim.evidence_ids if key in evidence)
+        cited = "".join(_source_html(item, with_time=True) for item in sources)
+        items.append(
+            f'<li><p class="tr-text">{esc(claim.text)}</p>'
+            f'<p class="tr-small">{esc(verdict_label(verdict))}</p>'
+            f'<div class="tr-evidence"><ul>{cited}</ul></div></li>'
+        )
+    return (
+        '<section class="tr-page tr-review"><h2 class="tr-heading">Least certain claims first</h2>'
+        f'<p class="tr-small">{intro}</p><ul>{"".join(items)}</ul></section>'
+    )
 
 
 def _run_html(usage: Usage | None, trace_url: str | None) -> str:

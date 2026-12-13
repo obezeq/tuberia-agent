@@ -26,6 +26,22 @@ def test_untrusted_text_cannot_add_markup_or_links() -> None:
     assert "\n# Big" not in text
 
 
+def test_the_file_opens_by_saying_an_ai_wrote_it() -> None:
+    lines = to_markdown(brief(), model="openai/gpt-6-luna").splitlines()
+    assert lines[2] == "**AI-generated** by openai/gpt-6-luna on 13 December 2026"
+    assert "An AI agent wrote this brief" in "\n".join(lines)
+
+
+def test_an_unknown_model_is_left_out_not_guessed() -> None:
+    assert to_markdown(brief()).splitlines()[2] == "**AI-generated** on 13 December 2026"
+
+
+def test_missing_answers_are_the_agents_not_a_fact_about_the_library() -> None:
+    text = to_markdown(brief(not_covered=("Prices",)))
+    assert "## What the agent did not find" in text
+    assert "library does not cover" not in text
+
+
 def test_an_unverified_quote_has_no_quotation_marks() -> None:
     quote = evidence(2, text="the decade of agents", kind=PassageKind.QUOTE)
     text = to_markdown(brief(cited=(evidence(), quote), quotes=("E2",)))
@@ -33,7 +49,10 @@ def test_an_unverified_quote_has_no_quotation_marks() -> None:
 
 
 def test_demo_is_labelled_in_the_file() -> None:
-    assert "Scripted demo" in to_markdown(brief(), demo=True)
+    text = to_markdown(brief(), model="some-model", demo=True)
+    assert "Scripted demo" in text
+    assert "AI-generated" not in text
+    assert "An AI agent wrote" not in text
 
 
 def test_file_name_is_plain() -> None:

@@ -79,6 +79,11 @@ h2.tr-heading { font-size: 1.125rem; font-weight: 600; margin: 1rem 0 0; padding
 .tr-evidence li { margin: 0 0 1rem; padding: 0 0 0 1rem; border-left: 1px solid var(--line); }
 .tr-passage { font-size: 1rem; margin: 0; max-width: 62ch; }
 
+.tr-review ul { list-style: none; margin: 0; padding: 0; }
+.tr-review > ul > li { margin: 1.25rem 0 0; padding: 0; }
+.tr-review .tr-moment { margin-bottom: 0.25rem; }
+.tr-review .tr-channel { padding-left: 0; }
+
 ul.tr-problems { list-style: none; margin: 0; padding: 0; }
 ul.tr-problems li.tr-problem { margin: 0 0 1.25rem 0; padding: 0 0 0 1rem; border-left: 4px solid var(--red); }
 

@@ -56,3 +56,14 @@ def brief(
         report=CheckReport(draft_id=draft.draft_id, passed=True, verdicts=verdicts, checks_left=2),
         created_at=datetime(2026, 12, 13, 19, 40, tzinfo=UTC),
     )
+
+
+def brief_with_confidence(*confidences: float | None) -> Brief:
+    """One claim for each confidence, named by its position: Claim 1, Claim 2 and so on."""
+    claims = tuple(Claim(text=f"Claim {n}.", evidence_ids=("E1",)) for n in range(1, len(confidences) + 1))
+    draft = BriefDraft(title="Many claims", sections=(Section(heading="All", claims=claims),))
+    verdicts = tuple(
+        Verdict(support=Support.SUPPORTED, confidence=value, judge="test-judge") for value in confidences
+    )
+    report = CheckReport(draft_id=draft.draft_id, passed=True, verdicts=verdicts, checks_left=2)
+    return brief().model_copy(update={"draft": draft, "report": report})

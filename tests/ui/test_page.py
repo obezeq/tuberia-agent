@@ -55,7 +55,15 @@ def spy(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Spy:
     monkeypatch.setitem(sys.modules, "tuberia_agent.bootstrap", fake)
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("TUBERIA_UI_DEMO", raising=False)
-    monkeypatch.delenv("APP_ACCESS_CODE", raising=False)
+    for name in (
+        "APP_ACCESS_CODE",
+        "LANGFUSE_PUBLIC_KEY",
+        "LANGFUSE_SECRET_KEY",
+        "SHARE_TRACES",
+        "TUBERIA_MCP_URL",
+        "TUBERIA_API_KEY",
+    ):
+        monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     st.cache_resource.clear()
     return researcher
@@ -116,10 +124,65 @@ def test_ask_read_and_approve(spy: Spy) -> None:
     assert "Letting AI work without supervision: Karpathy and Kurzgesagt" in labels(at)
 
 
-def test_reject(spy: Spy) -> None:
+def test_approving_needs_no_note(spy: Spy) -> None:
+    press(ask(start(), OVERSIGHT), "Approve")
+    assert spy.decisions == [(True, "")]
+
+
+def test_rejecting_needs_a_reason(spy: Spy) -> None:
     at = press(ask(start(), OVERSIGHT), "Reject")
-    assert spy.decisions == [(False, "")]
+    assert spy.decisions == []
+    assert "Write a short reason" in page(at)
+    at.text_input[0].input("The second claim is too strong")
+    at = press(at, "Reject")
+    assert spy.decisions == [(False, "The second claim is too strong")]
     assert "Rejected on" in page(at)
+    assert "The second claim is too strong" in page(at)
+
+
+def test_the_review_shows_the_least_certain_claims_until_it_is_done(spy: Spy) -> None:
+    at = ask(start(), OVERSIGHT)
+    assert "Least certain claims first" in page(at)
+    at = press(at, "Approve")
+    assert "Least certain claims first" not in page(at)
+
+
+def trace(monkeypatch: pytest.MonkeyPatch, *, share: bool) -> None:
+    monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "test-public")
+    monkeypatch.setenv("LANGFUSE_SECRET_KEY", "test-secret")
+    monkeypatch.setenv("SHARE_TRACES", str(share))
+
+
+def test_a_shared_run_is_announced_before_asking(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
+    trace(monkeypatch, share=True)
+    text = page(start())
+    assert "will be published" in text
+    assert "recorded privately" not in text
+
+
+def test_a_private_recording_is_announced_before_asking(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
+    trace(monkeypatch, share=False)
+    text = page(start())
+    assert "recorded privately" in text
+    assert "will be published" not in text
+
+
+def test_a_live_library_is_never_announced_as_published(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
+    trace(monkeypatch, share=True)
+    monkeypatch.setenv("TUBERIA_MCP_URL", "https://library.test/mcp")
+    monkeypatch.setenv("TUBERIA_API_KEY", "test-key")
+    text = page(start())
+    assert "recorded privately" in text
+    assert "will be published" not in text
+
+
+def test_nothing_is_said_about_recording_when_tracing_is_off(
+    spy: Spy, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SHARE_TRACES", "true")
+    text = page(start())
+    assert "will be published" not in text
+    assert "recorded privately" not in text
 
 
 def test_a_failed_review_keeps_the_choice_open(spy: Spy) -> None:
@@ -132,8 +195,8 @@ def test_a_failed_review_keeps_the_choice_open(spy: Spy) -> None:
 
 def test_not_covered(spy: Spy) -> None:
     at = ask(start(), "How do lithium batteries lose capacity?")
-    assert "does not cover" in page(at)
-    assert "What the library does not cover" in page(at)
+    assert "did not find an answer" in page(at)
+    assert "What the agent did not find" in page(at)
     assert "Approve" in labels(at)
 
 
