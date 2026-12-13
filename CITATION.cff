@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this project in your work, please cite it with this metadata."
+title: "TuberIA Research"
+abstract: "An agent that researches a library of video summaries and leaves a checked, cited brief for a person to approve."
+type: software
+authors:
+  - name: "TuberIA Research contributors"
+repository-code: "https://github.com/obezeq/tuberia-agent"
+license: MIT
