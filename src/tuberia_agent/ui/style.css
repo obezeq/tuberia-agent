@@ -114,10 +114,8 @@
 [data-testid="stMain"] button[kind="tertiary"]:hover p { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: .07em; }
 [data-testid="stMain"] textarea { resize: none; padding: .875rem 1.25rem; font-size: 1.0625rem; line-height: 1.5; background: none; }
 [data-testid="stMain"] textarea::placeholder { color: var(--muted); opacity: 1; }
-/* Room for the count of characters, which would cover the last line. Ctrl+Enter sends nothing here, so it is not said. */
-[data-testid="stTextAreaRootElement"] { padding-bottom: 1.375rem; }
-[data-testid="stTextArea"] [data-testid="InputInstructions"] { color: var(--muted); }
-[data-testid="InputInstructions"] > :not(:last-child), [data-testid="InputInstructions"] > ::before { display: none; }
+/* "Press Ctrl+Enter to apply" covers the last line, and here it sends nothing. */
+[data-testid="stTextArea"] [data-testid="InputInstructions"] { display: none; }
 [data-testid="stTextAreaRootElement"], .st-key-language [role="group"] { background: var(--bg); border-color: var(--line); }
 [data-testid="stTextAreaRootElement"]:focus-within, .st-key-language [role="group"]:focus-within { border-color: var(--ink); outline: 1px solid var(--ink); outline-offset: 0; box-shadow: none; }
 [data-testid="stMain"] [data-testid="stForm"] { padding: 0; border: 0; }

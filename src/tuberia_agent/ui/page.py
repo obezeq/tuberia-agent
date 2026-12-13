@@ -39,6 +39,7 @@ from tuberia_agent.ui.tapes import (
 
 MAX_RUNS = 3
 MAX_REQUEST_CHARS = 600
+MAX_NOTE_CHARS = 500
 BACK = "Back to your runs"
 
 
@@ -247,8 +248,7 @@ def _request(app: App, session: Session) -> None:
         session.question = st.text_area(
             "Your request",
             key="question",
-            max_chars=MAX_REQUEST_CHARS,
-            height=114,
+            height=136,
             placeholder="Ask about one video, or compare several",
             label_visibility="collapsed",
         )
@@ -267,10 +267,13 @@ def _request(app: App, session: Session) -> None:
         )
         if app.recording:
             st.html(f'<p class="tr-small tr-recording">{_RECORDING_NOTICE[app.recording]}</p>')
-        if asked and not session.question.strip():
+        question = session.question.strip()
+        if len(question) > MAX_REQUEST_CHARS:
+            _too_long("request", question, MAX_REQUEST_CHARS)
+        elif asked and not question:
             _notice("Write what the brief should answer first.")
         elif asked:
-            session.pending = session.question.strip()
+            session.pending = question
             st.rerun()
     st.html('<h2 class="tr-sub">Try one of these</h2>')
     with st.container(key="examples"):
@@ -400,15 +403,16 @@ def _band(app: App, item: Finished, brief: Brief) -> str:
 def _decide(app: App, item: Finished, brief: Brief) -> None:
     # Enter would press the first button, Approve, also for someone typing why they reject.
     with st.form("review", enter_to_submit=False, border=False):
-        typed = st.text_area(
-            "Note (to reject, say why)", max_chars=500, height=68, key=f"note-{brief.brief_id}"
-        )
+        typed = st.text_area("Note (to reject, say why)", height=76, key=f"note-{brief.brief_id}")
         with st.container(horizontal=True):
             approve = st.form_submit_button("Approve brief", type="primary")
             reject = st.form_submit_button("Reject brief")
     if not (approve or reject):
         return
     note = typed.strip()
+    if len(note) > MAX_NOTE_CHARS:
+        _too_long("note", note, MAX_NOTE_CHARS)
+        return
     if reject and not note:
         _notice("Write a short reason to reject this draft.")
         return
@@ -467,6 +471,11 @@ def _label(item: Finished) -> str:
     """Button labels are read as Markdown."""
     brief = item.result.brief
     return plain(brief.draft.title if brief else f"{item.result.question[:100]} (no brief)")
+
+
+def _too_long(name: str, text: str, most: int) -> None:
+    """Not `max_chars`: the field would throw away a longer text that someone pastes, and say nothing."""
+    _notice(f"Your {name} has {len(text)} characters. Shorten it to {most}.")
 
 
 def _notice(title: str, text: str = "", *, kind: str = "bad") -> None:

@@ -121,6 +121,27 @@ def test_an_empty_request_does_not_start_a_run(spy: Spy) -> None:
     assert spy.questions == []
 
 
+def test_a_long_request_is_kept_and_not_sent(spy: Spy) -> None:
+    """Streamlit's own limit throws a longer pasted text away without a word."""
+    at = start()
+    assert at.text_area(key="question").max_chars == 0
+    at = ask(at, "a" * 601)
+    assert "Your request has 601 characters. Shorten it to 600." in page(at)
+    assert at.text_area(key="question").value == "a" * 601
+    assert spy.questions == []
+    ask(at, "a" * 600)
+    assert spy.questions == ["a" * 600]
+
+
+def test_a_long_note_is_kept_and_not_recorded(spy: Spy) -> None:
+    at = ask(start(), OVERSIGHT)
+    at.text_area[0].input("b" * 501)
+    at = press(at, "Reject brief")
+    assert "Your note has 501 characters. Shorten it to 500." in page(at)
+    assert at.text_area[0].value == "b" * 501
+    assert spy.decisions == []
+
+
 def test_ask_read_and_approve(spy: Spy) -> None:
     at = ask(start(), OVERSIGHT)
     assert spy.questions == [OVERSIGHT]
