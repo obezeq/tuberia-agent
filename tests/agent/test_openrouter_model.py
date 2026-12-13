@@ -12,6 +12,7 @@ from openrouter.errors import OpenRouterError
 from pydantic import SecretStr
 
 from tuberia_agent.agent.model import build_model, is_transient
+from tuberia_agent.deadline import TotalDeadline
 
 
 class Busy(BaseHTTPRequestHandler):
@@ -64,3 +65,9 @@ def test_only_passing_problems_are_retried(status: int, again: bool) -> None:
 def test_network_errors_are_retried_and_bugs_are_not() -> None:
     assert is_transient(httpx.ReadTimeout("slow"))
     assert not is_transient(KeyError("bug"))
+
+
+def test_every_request_has_a_total_time_limit() -> None:
+    model = build_model("some/model", SecretStr("not-a-key"), effort="low")
+
+    assert isinstance(model.client.sdk_configuration.client._transport, TotalDeadline)

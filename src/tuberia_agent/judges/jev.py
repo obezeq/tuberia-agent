@@ -5,6 +5,7 @@ from typing import Annotated
 import httpx
 from pydantic import BaseModel, Field, SecretStr, ValidationError
 
+from tuberia_agent.deadline import TotalDeadline
 from tuberia_agent.domain.brief import Claim, Verdict
 from tuberia_agent.domain.evidence import Evidence
 from tuberia_agent.judges.calls import Answer, JudgeObserver, run_judge
@@ -46,7 +47,7 @@ class JevJudge:
             base_url="https://openrouter.ai",
             headers={"Authorization": f"Bearer {api_key.get_secret_value()}"},
             timeout=timeout,
-            transport=transport,
+            transport=TotalDeadline(transport or httpx.HTTPTransport(), timeout),
         )
 
     def judge(self, claim: Claim, evidence: tuple[Evidence, ...]) -> Verdict:
