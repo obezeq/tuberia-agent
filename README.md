@@ -1,1 +1,174 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/cover-light.svg">
+  <img src="docs/assets/cover-light.svg" width="100%" alt="TuberIA Research. Ask for a brief. Get claims you can check, second by second. A question goes to three video timelines, exact seconds support each claim in a brief, and the brief waits for approval.">
+</picture>
+
 # TuberIA Research
+
+[![CI](https://github.com/obezeq/tuberia-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/obezeq/tuberia-agent/actions/workflows/ci.yml)
+[![Python 3.12 or 3.13](https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB)](pyproject.toml)
+[![Code license: MIT](https://img.shields.io/badge/code%20license-MIT-555555)](LICENSE)
+
+An agent that researches a library of video summaries, checks each claim it writes against the passages it cites, and leaves a brief that a person approves or rejects.
+
+## What it does
+
+You ask a question. The agent searches the library, reads the summaries it needs and writes a short brief. Each claim links to the moments of the videos behind it. A claim that its evidence does not support goes back to the agent, and a draft that never passes is not saved.
+
+This is part of a brief from a real run on 13 December 2026. The request was *"Prepárame un informe en español sobre Jev: precio, puntos fuertes y fallos"* (a report in Spanish on Jev, an AI model that makes decisions: price, strengths and failures). It shows 3 of its 9 claims, translated here from Spanish.
+
+> **Jev: price, strengths and limitations**<br>
+> Draft, not reviewed
+>
+> **Price**
+> - TypeSafe says that Jev can be up to 440 times cheaper than frontier models for simple decision-making tasks. [Patrick Boyle, 27:42](https://www.youtube.com/watch?v=T-oXyXwD6sE&t=1662s)
+> - According to the video, Jev charges for input tokens and not for output tokens. [Dot CSV Lab, 7:06](https://www.youtube.com/watch?v=AwYYpXfFM9k&t=426s)
+>
+> **Failures and limits**
+> - The author warns that Jev's flexibility does not guarantee that it is the best in every field: specialized classifiers can do better at the tasks they were trained for. [Dot CSV Lab, 20:52](https://www.youtube.com/watch?v=AwYYpXfFM9k&t=1252s)
+>
+> **What the agent did not find**
+> - The current commercial rate in a standard unit, such as the cost per million tokens.
+
+In that run two claims failed the first check. The agent repaired them and the second draft passed. It took 8 model calls and 27 seconds, and the agent model cost $0.0022. The calls that checked the claims are not in that price.
+
+## How it works
+
+```mermaid
+flowchart LR
+    ask(["Question"]) --> model
+    model["<b>The model decides</b><br/><br/>what to search<br/>which videos to read<br/>what to claim<br/>which evidence to cite<br/>how to repair a claim"]
+    code["<b>Code decides</b><br/><br/>what can be cited<br/>whether each claim passed<br/>what is saved<br/>when a run stops<br/>how it ended"]
+    person["<b>A person decides</b><br/><br/>whether the evidence<br/>is good enough<br/>approve or reject"]
+    model <-- "draft,<br/>claims to repair" --> code
+    code -- "checked<br/>draft" --> person
+    classDef model fill:#fde9c8,stroke:#8a5a00,color:#1f1f1f
+    classDef code fill:#e3ecf7,stroke:#2f5d8c,color:#1f1f1f
+    classDef person fill:#dff0e0,stroke:#2e6b34,color:#1f1f1f
+    class model model
+    class code code
+    class ask,person person
+```
+
+- **The model** chooses the searches, the videos and the words. It never writes a link or a time: it cites a passage by its number, and code builds the link.
+- **Code** keeps the list of passages, runs the check, limits the run and decides how it ended. The judge is a second model, [Jev](https://openrouter.ai/typesafe/jev-1.14), which only labels a claim as supported, partly supported or unsupported. If it fails or does not answer, the claim does not pass.
+- **A person** makes the final decision. The agent has no tool that approves a brief.
+
+[Architecture](docs/architecture.md) explains each part, and the [decision records](docs/decisions/README.md) say why it is built this way.
+
+## Quick start
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), Git and an [OpenRouter API key](https://openrouter.ai/settings/keys). uv installs the right Python version.
+
+```bash
+git clone https://github.com/obezeq/tuberia-agent.git
+cd tuberia-agent
+uv sync --locked
+cp .env.example .env
+```
+
+Put your key in `.env` as `OPENROUTER_API_KEY`, then ask:
+
+```bash
+uv run tuberia-agent ask "Compare what Karpathy and Kurzgesagt say about letting AI work without supervision"
+```
+
+A run calls paid models, so set a credit limit on the key. The first run also downloads a model for search by meaning (about 220 MB). Until it is ready, search uses words only.
+
+No key? Look at the web app with a scripted run, which calls no model:
+
+```bash
+TUBERIA_UI_DEMO=1 uv run streamlit run streamlit_app.py
+```
+
+### Command line
+
+| Command | What it does |
+| --- | --- |
+| `uv run tuberia-agent ask "question"` | Researches the question, shows each step and prints the brief as Markdown |
+| `uv run tuberia-agent review BRIEF_ID --approve --note "why"` | Records your decision. Use `--reject` to turn it down. It can not be changed later |
+| `uv run tuberia-agent rebuild` | Rebuilds the search data in `data/` from the source files. Needs no key |
+
+`ask` prints the brief on standard output and everything else on standard error, so `ask "question" > brief.md` keeps only the brief. Saved briefs are in `var/briefs/`.
+
+### Web app
+
+```bash
+uv run streamlit run streamlit_app.py
+```
+
+Ask, watch the steps, open each claim beside its evidence, then approve or reject the draft and download it as Markdown. [Deployment](docs/deployment.md) explains how to publish it with an access code.
+
+### Optional settings
+
+[`.env.example`](.env.example) lists the settings most people need. With [Langfuse](https://langfuse.com) keys, each run leaves a trace of its searches, model calls and verdicts: see [Observability](docs/observability.md).
+
+## Evaluation
+
+Search was measured on 52 questions over the 12 videos of the library. Each question has a known video and a known moment.
+
+| Search | Right video first | Right video in the first 5 | Right moment in the first 5 passages |
+| --- | --- | --- | --- |
+| By words | 34 of 52 | 40 of 52 | 12 of 52 |
+| By meaning | 47 of 52 | 51 of 52 | 37 of 52 |
+| Both merged, as the agent does | 46 of 52 | 51 of 52 | 34 of 52 |
+
+Finding the video works. Finding the exact moment is weaker, and for 9 of the 52 questions no passage starts within 60 seconds of the marked moment. Merging the two searches did not beat search by meaning here. It is kept because the agent still gets results when search by meaning is not available. With only 12 videos, finding the right one is easy, so these numbers say nothing about a large library.
+
+[Evaluation](docs/evaluation.md) has the method, the intervals and the limits. The numbers are in [`data/evals/results/`](data/evals/results).
+
+### Agent tasks
+
+The agent is being measured on 15 tasks, and the results will be added here.
+
+## Limits
+
+- **A summary is not the video.** The check compares a claim with summaries written by AI. It does not open the video, so it can not catch a mistake in the summary. Open the linked moment before you rely on a claim.
+- **The judge can be wrong.** It is a model, and its confidence is not the chance that it is right.
+- **Only claims are judged.** The title, the headings and the list of what was not found are not. "Did not find" is about the agent, not a fact about the library.
+- **The library is small and fixed:** 12 videos from 9 channels, dated 24 October 2026. It is small enough to fit in one prompt of many current models, so it does not prove that an agent is needed at this size.
+- **Results vary.** The same question can give a different brief.
+- **Briefs are files on one machine.** There are no user accounts and no shared history.
+
+## Relation to TuberIA
+
+TuberIA writes summaries of YouTube videos. This project is separate from it and never changes it. The agent reads the library only through the TuberIA [MCP](https://modelcontextprotocol.io) contract:
+
+- **Snapshot**, the default: a fixed copy of 12 summaries in [`data/`](data), served by an MCP server inside the same process. It needs no account.
+- **Live:** the same client can point to a TuberIA server with `TUBERIA_MCP_URL` and `TUBERIA_API_KEY`. This mode has been tested only against a local server with the same contract, not against the real service.
+
+## Project layout
+
+```text
+src/tuberia_agent/
+  domain/          evidence, briefs, checks and runs: no input or output
+  ports.py         what the application needs from outside
+  research/        evidence ledger, merged search, check, saving
+  agent/           the agent: tools, prompt, skill, limits, run loop
+  library/         MCP client, and the MCP server over the snapshot
+  judges/          models that compare a claim with its evidence
+  storage/         saved briefs
+  observability/   Langfuse traces and scores
+  ui/              web interface
+  data/            builds the snapshot
+  evals/           search, judge and agent evaluation
+  bootstrap.py     connects everything
+  cli.py           command line
+streamlit_app.py   web app entry point
+data/              the snapshot and the evaluation sets
+docs/              documentation
+tests/             offline tests: no network, no keys
+```
+
+## Documentation
+
+- [Architecture](docs/architecture.md), [decisions](docs/decisions/README.md) and [deployment](docs/deployment.md)
+- [Data](docs/data.md), [evaluation](docs/evaluation.md) and [observability](docs/observability.md)
+- [Contributing](CONTRIBUTING.md), [security policy](SECURITY.md), [support](SUPPORT.md) and [changelog](CHANGELOG.md)
+
+## License and data
+
+The code and documentation are under the [MIT License](LICENSE). The contents of `data/` are **not**: the summaries belong to TuberIA, and the videos and the words quoted from them belong to their creators. They are included so that the project can be run and evaluated. There are no transcripts in this repository. [Data](docs/data.md) says what was left out and how to ask for a removal.
+
+This is a university project.
