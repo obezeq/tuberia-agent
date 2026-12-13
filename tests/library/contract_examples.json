@@ -1,0 +1,235 @@
+{
+  "list_followed_channels": {
+    "channels": [
+      {
+        "id": "0192f1c4-0000-7000-8000-000000000101",
+        "youtubeChannelId": "UCsolarLabExample0000001",
+        "title": "Solar Lab",
+        "handle": "@solarlabexample",
+        "url": "https://www.youtube.com/channel/UCsolarLabExample0000001",
+        "muted": false,
+        "unreadCount": 3,
+        "lastVideoPublishedAt": "2026-12-11T16:00:00.000Z"
+      }
+    ],
+    "nextCursor": null
+  },
+  "get_latest_summaries": {
+    "items": [
+      {
+        "videoId": "0192f1c4-0000-7000-8000-000000000201",
+        "youtubeVideoId": "Ab3dEf6hIj9",
+        "title": "What grid batteries really cost in 2026",
+        "url": "https://www.youtube.com/watch?v=Ab3dEf6hIj9",
+        "channelTitle": "Solar Lab",
+        "publishedAt": "2026-12-11T16:00:00.000Z",
+        "durationSec": 2460,
+        "headline": "Grid battery costs fell, but connection queues now set the pace",
+        "tldr": "Cell prices dropped again this year. The host argues that permits and grid connections, not cells, now decide how fast storage is built.",
+        "keyPoints": [
+          {
+            "text": "Connection queues add two to four years to a typical project.",
+            "url": "https://www.youtube.com/watch?v=Ab3dEf6hIj9&t=754s"
+          },
+          {
+            "text": "Cells are now less than half of the total installed cost.",
+            "url": "https://www.youtube.com/watch?v=Ab3dEf6hIj9&t=312s"
+          }
+        ],
+        "topics": [
+          "grid storage",
+          "batteries",
+          "permitting"
+        ],
+        "category": "science",
+        "relevance": 0.82,
+        "read": false,
+        "aiGenerated": true
+      }
+    ],
+    "nextCursor": null
+  },
+  "search_summaries": {
+    "items": [
+      {
+        "videoId": "0192f1c4-0000-7000-8000-000000000201",
+        "youtubeVideoId": "Ab3dEf6hIj9",
+        "title": "What grid batteries really cost in 2026",
+        "url": "https://www.youtube.com/watch?v=Ab3dEf6hIj9",
+        "channelTitle": "Solar Lab",
+        "publishedAt": "2026-12-11T16:00:00.000Z",
+        "durationSec": 2460,
+        "headline": "Grid battery costs fell, but connection queues now set the pace",
+        "tldr": "Cell prices dropped again this year. The host argues that permits and grid connections, not cells, now decide how fast storage is built.",
+        "keyPoints": [
+          {
+            "text": "Connection queues add two to four years to a typical project.",
+            "url": "https://www.youtube.com/watch?v=Ab3dEf6hIj9&t=754s"
+          }
+        ],
+        "topics": [
+          "grid storage",
+          "batteries",
+          "permitting"
+        ],
+        "category": "science",
+        "relevance": 0.82,
+        "read": false,
+        "aiGenerated": true,
+        "snippet": "Connection queues add two to four years to a typical project."
+      }
+    ]
+  },
+  "search_moments": {
+    "query": "why are battery projects delayed",
+    "channel": null,
+    "hits": [
+      {
+        "moment": {
+          "videoId": "0192f1c4-0000-7000-8000-000000000201",
+          "youtubeVideoId": "Ab3dEf6hIj9",
+          "startSec": 754,
+          "label": "12:34",
+          "url": "https://www.youtube.com/watch?v=Ab3dEf6hIj9&t=754s"
+        },
+        "video": {
+          "id": "0192f1c4-0000-7000-8000-000000000201",
+          "youtubeVideoId": "Ab3dEf6hIj9",
+          "title": "What grid batteries really cost in 2026",
+          "url": "https://www.youtube.com/watch?v=Ab3dEf6hIj9",
+          "thumbnailUrl": "https://i.ytimg.com/vi/Ab3dEf6hIj9/hqdefault.jpg",
+          "publishedAt": "2026-12-11T16:00:00.000Z",
+          "durationSec": 2460,
+          "kind": "video",
+          "channel": {
+            "id": "0192f1c4-0000-7000-8000-000000000101",
+            "youtubeChannelId": "UCsolarLabExample0000001",
+            "title": "Solar Lab",
+            "handle": "@solarlabexample",
+            "thumbnailUrl": null
+          }
+        },
+        "heading": "Queues, not cells, set the pace",
+        "snippet": "Connection queues add two to four years to a typical project.",
+        "score": 1
+      }
+    ]
+  },
+  "get_summary": {
+    "video": {
+      "id": "0192f1c4-0000-7000-8000-000000000201",
+      "youtubeVideoId": "Ab3dEf6hIj9",
+      "title": "What grid batteries really cost in 2026",
+      "url": "https://www.youtube.com/watch?v=Ab3dEf6hIj9",
+      "thumbnailUrl": "https://i.ytimg.com/vi/Ab3dEf6hIj9/hqdefault.jpg",
+      "publishedAt": "2026-12-11T16:00:00.000Z",
+      "durationSec": 2460,
+      "kind": "video",
+      "channel": {
+        "id": "0192f1c4-0000-7000-8000-000000000101",
+        "youtubeChannelId": "UCsolarLabExample0000001",
+        "title": "Solar Lab",
+        "handle": "@solarlabexample",
+        "thumbnailUrl": null
+      }
+    },
+    "summaryState": "ready",
+    "summary": {
+      "id": "0192f1c4-0000-7000-8000-000000000301",
+      "videoId": "0192f1c4-0000-7000-8000-000000000201",
+      "language": "en",
+      "headline": "Grid battery costs fell, but connection queues now set the pace",
+      "tldr": "Cell prices dropped again this year. The host argues that permits and grid connections, not cells, now decide how fast storage is built.",
+      "keyPoints": [
+        {
+          "text": "Connection queues add two to four years to a typical project.",
+          "startSec": 754
+        },
+        {
+          "text": "Cells are now less than half of the total installed cost.",
+          "startSec": 312
+        },
+        {
+          "text": "Operators expect longer storage durations to pay off first in sunny regions.",
+          "startSec": 1610
+        }
+      ],
+      "quotes": [
+        {
+          "text": "The cell is no longer the expensive part.",
+          "startSec": 318,
+          "speaker": "Dana Reyes",
+          "verified": true
+        }
+      ],
+      "worthWatchingIf": null,
+      "details": "## Queues, not cells, set the pace\n\nA typical project now waits two to four years for its connection.",
+      "topics": [
+        "grid storage",
+        "batteries",
+        "permitting"
+      ],
+      "readingTimeSec": 240,
+      "createdAt": "2026-12-11T17:12:40.000Z",
+      "format": "replacement",
+      "body": {
+        "organization": "thematic",
+        "intro": "Dana Reyes, a storage engineer, walks through this year's project costs.",
+        "sections": [
+          {
+            "heading": "Queues, not cells, set the pace",
+            "startSec": 754,
+            "alsoAtSec": [
+              1890
+            ],
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "lead": null,
+                "sentences": [
+                  {
+                    "text": "A typical project now waits two to four years for its connection.",
+                    "refs": [
+                      754,
+                      790
+                    ]
+                  }
+                ],
+                "items": []
+              }
+            ]
+          }
+        ],
+        "advice": [],
+        "stories": [],
+        "disagreements": [],
+        "predictions": [
+          {
+            "speaker": "Dana Reyes",
+            "text": "Eight-hour storage becomes normal in sunny regions by 2030.",
+            "startSec": 1610
+          }
+        ],
+        "openQuestions": [],
+        "otherTopics": [],
+        "timeline": [
+          {
+            "startSec": 0,
+            "title": "Why costs changed"
+          },
+          {
+            "startSec": 754,
+            "title": "The queue problem"
+          }
+        ],
+        "mentions": [],
+        "wordCount": 780
+      },
+      "onlyInVideo": null,
+      "compactReadingTimeSec": 35,
+      "category": "science",
+      "aiGenerated": true
+    },
+    "wait": null
+  }
+}
