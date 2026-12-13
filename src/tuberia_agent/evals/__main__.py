@@ -71,6 +71,7 @@ def run_agent(
     settings = Settings()
     setup = {
         "agent model": settings.agent_model,
+        "agent effort": settings.agent_effort,
         "judge model": settings.judge_model,
         "judge threshold": str(settings.judge_threshold),
         "prompt version": PROMPT_VERSION,
