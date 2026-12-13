@@ -91,4 +91,13 @@ def real_app() -> App:
     )
 
 
-render_page(demo_app() if os.environ.get("TUBERIA_UI_DEMO") == "1" else real_app())
+def main() -> None:
+    """Community Cloud shows tracebacks to visitors whatever config.toml says, so every error stops here."""
+    try:
+        render_page(demo_app() if os.environ.get("TUBERIA_UI_DEMO") == "1" else real_app())
+    except Exception:
+        log.exception("The page could not be shown")
+        st.error("This page could not be shown. Reload it to try again.")
+
+
+main()

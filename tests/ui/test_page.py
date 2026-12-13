@@ -79,6 +79,7 @@ def spy(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Spy:
 def start() -> AppTest:
     at = AppTest.from_file(ENTRY, default_timeout=20).run()
     assert not at.exception
+    assert not at.error
     return at
 
 
@@ -90,6 +91,7 @@ def page(at: AppTest) -> str:
 def press(at: AppTest, label: str) -> AppTest:
     at = next(button for button in at.button if button.label == label).click().run()
     assert not at.exception
+    assert not at.error
     return at
 
 
@@ -308,6 +310,14 @@ def test_library_failure_is_reported(spy: Spy, monkeypatch: pytest.MonkeyPatch) 
     assert "did not answer" in page(at)
     assert "secret detail" not in page(at)
     assert "Write the brief" in labels(at)
+
+
+def test_an_unexpected_error_shows_no_traceback(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Community Cloud overrides `showErrorDetails`, so the entry point has to catch it."""
+    monkeypatch.setenv("JUDGE_THRESHOLD", "secret detail")
+    at = AppTest.from_file(ENTRY, default_timeout=20).run()
+    assert not at.exception
+    assert [item.value for item in at.error] == ["This page could not be shown. Reload it to try again."]
 
 
 def test_the_demo_is_explicit_and_labelled(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:

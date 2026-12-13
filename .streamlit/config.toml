@@ -2,7 +2,7 @@
 gatherUsageStats = false
 
 [client]
-# Visitors see a plain message, never a traceback.
+# No traceback for visitors. Community Cloud overrides this, so streamlit_app.py catches errors too.
 showErrorDetails = "none"
 toolbarMode = "minimal"
 
