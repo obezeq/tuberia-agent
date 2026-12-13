@@ -39,9 +39,9 @@ def nested_summary() -> dict[str, Any]:
             "durationSec": 600,
             "at": "2026-01-02T23:59:00.000Z",
             "model": "secret-model",
-            "strategy": "secret-strategy",
+            "extra": "secret-extra",
         },
-        "calls": [{"prompt": "secret prompt", "costUsd": 1}],
+        "notes": [{"author": "secret author", "draft": 1}],
         "output": {
             "outputLanguage": "en",
             "headline": "Arches push load into the ground",
@@ -49,12 +49,12 @@ def nested_summary() -> dict[str, Any]:
             "topics": ["bridges", "engineering"],
             "chapters": [{"startSec": 0, "title": "Arches", "gist": "Why arches hold."}],
             "body": {
-                "coveragePlan": [{"plannedIn": "secret plan"}],
+                "comments": [{"text": "secret comment"}],
                 "sections": [
                     {
                         "heading": "Arches work by compression",
                         "startSec": 10,
-                        "anchor": "secret verbatim speech",
+                        "internal": "secret note",
                         "blocks": [
                             {
                                 "kind": "paragraph",
@@ -73,7 +73,7 @@ def nested_summary() -> dict[str, Any]:
                 ],
             },
             "takeaways": [
-                {"text": "Arches turn weight into compression.", "startSec": 10, "anchor": "secret"}
+                {"text": "Arches turn weight into compression.", "startSec": 10, "internal": "secret"}
             ],
             "openQuestions": [{"text": "How long do they last? [300]", "speaker": None, "startSec": 300}],
             "disagreements": [
@@ -113,13 +113,13 @@ def flat_summary() -> dict[str, Any]:
             "headline": "Rome lasted through taxes",
             "tldr": "Taxes paid for the state.",
             "topics": ["history"],
-            "outline": [{"notes": "secret notes"}],
+            "todo": [{"text": "secret todo"}],
             "timeline": [{"startSec": 60, "title": "Taxes"}],
             "sections": [
                 {
                     "heading": "Taxes held the state together",
                     "startSec": 60,
-                    "anchor": "secret",
+                    "internal": "secret",
                     "blocks": [
                         {
                             "kind": "paragraph",
@@ -131,7 +131,7 @@ def flat_summary() -> dict[str, Any]:
                     ],
                 }
             ],
-            "takeaways": [{"text": "Taxes funded the army.", "startSec": 900, "anchor": "secret"}],
+            "takeaways": [{"text": "Taxes funded the army.", "startSec": 900, "internal": "secret"}],
             "openQuestions": [],
             "disagreements": [],
             "quotes": [],

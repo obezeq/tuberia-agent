@@ -6,7 +6,7 @@ import pytest
 from data_fakes import write_source
 from pydantic import ValidationError
 
-from tuberia_agent.data.bronze import EXCLUDED_VIDEO_IDS, export_bronze, load_bronze
+from tuberia_agent.data.bronze import export_bronze, load_bronze
 
 
 def test_export_keeps_the_allowlist_and_drops_everything_else(source_dir: Path, tmp_path: Path) -> None:
@@ -54,12 +54,6 @@ def test_a_quote_is_unverified_unless_the_source_says_otherwise(
     assert [quote.verified for quote in video.quotes] == [True, False, False]
 
 
-def test_excluded_videos_are_never_exported(nested: dict[str, Any], tmp_path: Path) -> None:
-    nested["meta"]["videoId"] = next(iter(EXCLUDED_VIDEO_IDS))
-
-    assert export_bronze(write_source(tmp_path / "s", nested), tmp_path / "bronze") == []
-
-
 def test_a_source_without_channel_fails(nested: dict[str, Any], tmp_path: Path) -> None:
     del nested["meta"]["channel"]
 
@@ -82,7 +76,7 @@ def test_load_returns_what_was_exported(source_dir: Path, tmp_path: Path) -> Non
 def test_load_rejects_a_field_outside_the_allowlist(source_dir: Path, tmp_path: Path) -> None:
     export_bronze(source_dir, tmp_path / "bronze")
     path = tmp_path / "bronze/short000001.json"
-    path.write_text(json.dumps(json.loads(path.read_text()) | {"anchor": "speech"}))
+    path.write_text(json.dumps(json.loads(path.read_text()) | {"internal": "note"}))
 
-    with pytest.raises(ValidationError, match="anchor"):
+    with pytest.raises(ValidationError, match="internal"):
         load_bronze(tmp_path / "bronze")

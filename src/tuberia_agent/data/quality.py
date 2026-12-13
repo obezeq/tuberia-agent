@@ -1,26 +1,22 @@
 """Checks on the stored files. Any failure must stop the build."""
 
-import json
-from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 import duckdb
+from pydantic import ValidationError
 
-FORBIDDEN_FIELDS = frozenset(
-    {
-        "anchor", "originaltext", "transcript", "captions", "prompt", "prompts", "calls", "cost", "costs",
-        "costusd", "totals", "model", "provider", "reasoning", "strategy", "path", "file", "outline", "plan",
-        "coverageplan",
-    }
-)  # fmt: skip
+from tuberia_agent.data.bronze import BronzeVideo
+from tuberia_agent.data.gold import CHUNK_SCHEMA
+from tuberia_agent.data.silver import PASSAGE_SCHEMA, VIDEO_SCHEMA
+
 _TABLES = {
     "videos": "silver/videos.parquet",
     "passages": "silver/passages.parquet",
     "chunks": "gold/chunks.parquet",
     "embeddings": "gold/embeddings.parquet",
 }
+_COLUMNS = {"videos": VIDEO_SCHEMA, "passages": PASSAGE_SCHEMA, "chunks": CHUNK_SCHEMA}
 # Each query returns one row per defect.
 _CHECKS = {
     "videos_duplicate_id": "SELECT video_id FROM videos GROUP BY 1 HAVING count(*) > 1",
@@ -74,17 +70,14 @@ def check_quality(data_dir: Path) -> QualityReport:
         for name, file in _TABLES.items():
             db.read_parquet(str(data_dir / file)).create_view(name)
         found = {check: len(db.execute(query).fetchall()) for check, query in _CHECKS.items()}
-        columns = {
-            row[0]
-            for name in _TABLES
-            if name != "embeddings"
+        unknown = sum(
+            row[0] not in columns
+            for name, columns in _COLUMNS.items()
             for row in db.execute(f"DESCRIBE {name}").fetchall()
-        }
+        )
         counts = {name: _count(db, f"FROM {name}") for name in ("videos", "passages", "chunks")}
         kinds = db.execute("SELECT kind, count(*) FROM chunks GROUP BY 1 ORDER BY 1").fetchall()
-    for path in sorted((data_dir / "bronze").glob("*.json")):
-        columns.update(_keys(json.loads(path.read_text(encoding="utf-8"))))
-    found["forbidden_fields"] = len({c for c in columns if c.replace("_", "").lower() in FORBIDDEN_FIELDS})
+    found["unknown_fields"] = unknown + sum(map(_is_not_bronze, (data_dir / "bronze").glob("*.json")))
     return QualityReport(
         counts=counts | {f"chunks_{kind}": count for kind, count in kinds},
         failures={check: defects for check, defects in found.items() if defects},
@@ -95,10 +88,10 @@ def _count(db: duckdb.DuckDBPyConnection, source: str) -> int:
     return len(db.execute(source).fetchall())
 
 
-def _keys(value: Any) -> Iterator[str]:
-    if isinstance(value, dict):
-        yield from value
-        value = list(value.values())
-    if isinstance(value, list):
-        for item in value:
-            yield from _keys(item)
+def _is_not_bronze(path: Path) -> bool:
+    """Bronze models accept only the fields they declare, so nothing else can slip into the library."""
+    try:
+        BronzeVideo.model_validate_json(path.read_bytes())
+    except ValidationError:
+        return True
+    return False

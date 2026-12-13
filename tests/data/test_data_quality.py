@@ -45,7 +45,7 @@ def test_a_clean_library_passes_every_check(library: Path) -> None:
         ("gold/chunks", pl.lit("same").alias("chunk_id"), "chunks_duplicate_id"),
         ("gold/chunks", pl.lit("other").alias("passage_id"), "chunks_without_passage"),
         ("gold/chunks", pl.lit("https://example.com").alias("deep_link"), "chunks_wrong_link"),
-        ("gold/chunks", pl.lit("x").alias("anchor"), "forbidden_fields"),
+        ("gold/chunks", pl.lit("x").alias("notes"), "unknown_fields"),
     ],
 )
 def test_each_defect_is_caught(library: Path, table: str, column: pl.Expr, check: str) -> None:
@@ -64,13 +64,13 @@ def test_vectors_that_are_not_unit_length_are_caught(library: Path) -> None:
     assert "embeddings_not_normalised" in check_quality(library).failures
 
 
-def test_forbidden_fields_are_found_at_any_depth_in_bronze(library: Path) -> None:
+def test_unknown_fields_are_found_at_any_depth_in_bronze(library: Path) -> None:
     path = library / "bronze/short000001.json"
     video = json.loads(path.read_text())
-    video["takeaways"][0]["anchor"] = "speech"
+    video["takeaways"][0]["notes"] = "private"
     path.write_text(json.dumps(video))
 
-    assert "forbidden_fields" in check_quality(library).failures
+    assert "unknown_fields" in check_quality(library).failures
 
 
 def test_manifest_describes_the_library(library: Path) -> None:

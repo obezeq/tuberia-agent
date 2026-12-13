@@ -11,8 +11,6 @@ from tuberia_agent.data.source import SourceBlock, SourceQuote, SourceSummary
 
 MAX_QUOTES = 3
 MAX_QUOTE_CHARS = 200
-# Left out for editorial reasons.
-EXCLUDED_VIDEO_IDS = frozenset({"excluded-1", "excluded-2"})
 
 Text = Annotated[str, Field(min_length=1)]
 Second = Annotated[int, Field(ge=0)]
@@ -100,10 +98,7 @@ def export_bronze(source_dir: Path, out_dir: Path) -> list[BronzeVideo]:
         SourceSummary.model_validate_json(path.read_text(encoding="utf-8"))
         for path in source_dir.glob("*.json")
     ]
-    videos = sorted(
-        (_to_bronze(s) for s in summaries if s.meta.video_id not in EXCLUDED_VIDEO_IDS),
-        key=lambda video: video.video_id,
-    )
+    videos = sorted(map(_to_bronze, summaries), key=lambda video: video.video_id)
     out_dir.mkdir(parents=True, exist_ok=True)
     expected = {f"{video.video_id}.json" for video in videos}
     if leftovers := sorted({path.name for path in out_dir.glob("*.json")} - expected):
