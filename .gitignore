@@ -1,0 +1,26 @@
+# Working notes: plans, agent logs and context that never leave this machine
+.scratch/
+
+# Secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+*.egg-info/
+
+# Runtime output
+/var/
+.DS_Store
+.claude/settings.local.json
