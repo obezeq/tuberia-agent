@@ -1,0 +1,38 @@
+name: Wrong or unsupported claim
+description: A brief says something its cited moments do not support, or a citation points to the wrong place.
+title: "Claim: "
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: The question you asked
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: The claim and its citation
+      description: Copy the sentence from the brief and the link to the cited moment.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What the cited moment really says
+    validations:
+      required: true
+  - type: dropdown
+    id: check
+    attributes:
+      label: Did the claim pass the agent's check?
+      options:
+        - "Yes"
+        - "No, it was flagged"
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: The model name the run used, if you know it.

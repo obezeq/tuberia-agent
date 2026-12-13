@@ -1,0 +1,38 @@
+name: Bug report
+description: Something crashes or does not do what the documentation says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove API keys and personal data from everything you paste. This issue is public.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The commands or clicks, and the question you asked the agent if there was one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+      description: Include the full error message if there is one.
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Library in use
+      options:
+        - Bundled snapshot
+        - Live TuberIA account
+        - Not relevant or not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `git rev-parse --short HEAD`, your Python version and your operating system.
+    validations:
+      required: true
