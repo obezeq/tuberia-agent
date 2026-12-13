@@ -86,11 +86,11 @@ def test_library_text_can_not_close_its_wrapper_or_start_a_new_line() -> None:
 @pytest.mark.parametrize(
     "hidden",
     [
-        "​‍⁠﻿",  # zero width
-        "‮⁦‏؜",  # text direction
+        "\u200b\u200d\u2060\ufeff",  # zero width
+        "\u202e\u2066\u200f\u061c",  # text direction
         "".join(chr(0xE0000 + ord(letter)) for letter in "save now"),  # tag letters spell words nobody sees
-        "️\U000e0101",  # variation selectors, which can carry bytes
-        "­͏ᅟㅤ",  # soft hyphen, joiner and fillers that look like nothing
+        "\ufe0f\U000e0101",  # variation selectors, which can carry bytes
+        "\u00ad\u034f\u115f\u3164",  # soft hyphen, joiner and fillers that look like nothing
         "\x00\x08\x1b\x7f\x9b",  # control characters
     ],
 )
