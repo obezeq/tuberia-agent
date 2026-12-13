@@ -5,7 +5,7 @@ import unicodedata
 
 from tuberia_agent.domain.brief import Brief
 from tuberia_agent.domain.evidence import Passage
-from tuberia_agent.ui.render import (
+from tuberia_agent.ui.labels import (
     AI_NOTICE,
     NOT_FOUND_HEADING,
     check_label,

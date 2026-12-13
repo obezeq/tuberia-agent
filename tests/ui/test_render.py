@@ -4,22 +4,11 @@ import pytest
 from ui_samples import ATTACK, brief, brief_with_confidence, evidence
 
 from tuberia_agent.domain.brief import CheckReport, ClaimProblem, Review
-from tuberia_agent.domain.evidence import Channel, LibraryInfo, PassageKind, Video
-from tuberia_agent.domain.run import StepFinished, StepStarted, Usage
-from tuberia_agent.ui.render import (
-    LibraryOverview,
-    Step,
-    brief_html,
-    date_label,
-    follow,
-    library_html,
-    problems_html,
-    review_html,
-    safe_url,
-    steps_html,
-    time_label,
-    usage_label,
-)
+from tuberia_agent.domain.evidence import PassageKind
+from tuberia_agent.domain.language import Language
+from tuberia_agent.domain.run import Usage
+from tuberia_agent.ui.labels import date_label, language_label, safe_url, time_label, usage_label
+from tuberia_agent.ui.render import brief_html, decided_html, decision_html, problems_html, review_html
 
 
 @pytest.mark.parametrize(("second", "label"), [(0, "0:00"), (754, "12:34"), (3661, "1:01:01")])
@@ -72,10 +61,18 @@ def test_everything_from_the_model_and_the_library_is_escaped() -> None:
     assert html.count("&lt;script&gt;") >= 6
 
 
+def test_the_text_says_its_language_to_a_screen_reader() -> None:
+    html = brief_html(brief(), language=Language.SPANISH)
+    assert '<span lang="es">People must verify the work.</span>' in html
+    assert "Written in 🇪🇸 Español" in html
+    assert language_label(Language.PORTUGUESE) == "🇧🇷 Português"
+
+
 def test_a_broken_video_id_never_becomes_a_link() -> None:
     html = brief_html(brief(cited=(evidence(youtube_id='x" onclick="alert(1)'),)))
     assert "onclick" not in html
-    assert "<a " not in html
+    assert "youtube.com" not in html
+    assert "_blank" not in html
 
 
 def test_quotation_marks_only_for_verified_words() -> None:
@@ -131,9 +128,7 @@ def test_review_shows_the_evidence_in_the_open_with_its_moment() -> None:
     assert "The summary sentence." in html
     assert "&amp;t=754s" in html
     assert "confidence 0.81" in html
-    assert html.count(">Y Combinator<") == 1
-    assert "Y Combinator, " not in html
-    assert "<details" not in html
+    assert "<details open>" in html, "nobody has to look for the evidence of the weakest claim"
 
 
 def test_review_escapes_and_is_empty_without_claims() -> None:
@@ -147,9 +142,16 @@ def test_brief_shows_the_decision() -> None:
     review = Review(
         approved=False, draft_id=draft.draft.draft_id, reviewed_at=draft.created_at, note="Too short <b>"
     )
-    html = brief_html(draft.reviewed(review))
+    reviewed = draft.reviewed(review)
+    html = brief_html(reviewed)
     assert "Rejected on 13 December 2026" in html
-    assert "Too short &lt;b&gt;" in html
+    assert "Go to your decision" in brief_html(draft)
+    assert "Go to your decision" not in html
+    for part in (html, decided_html(reviewed)):
+        assert "Too short &lt;b&gt;" in part
+    assert decided_html(draft) == ""
+    assert "Least certain" in decision_html(draft)
+    assert "Least certain" not in decision_html(reviewed)
 
 
 def test_problems_name_each_claim_and_reason() -> None:
@@ -159,46 +161,15 @@ def test_problems_name_each_claim_and_reason() -> None:
     assert "&lt;script&gt;" in html
     assert "<script" not in html
     assert "The judge found partial support." in html
+    assert "The summary sentence." not in html
+    assert "The summary sentence." in problems_html(report, {"E1": evidence()})
 
 
-def test_steps_are_updated_in_place() -> None:
-    steps = follow((), StepStarted(step_id="1", tool="search_library", detail="agents"))
-    assert steps == (Step("1", "search_library", "agents", None),)
-    steps = follow(steps, StepStarted(step_id="2", tool="get_summary", detail="Software"))
-    steps = follow(steps, StepFinished(step_id="1", tool="search_library", detail="4 videos", ok=True))
-    assert [step.step_id for step in steps] == ["1", "2"]
-    assert steps[0].ok is True
-    assert steps[0].detail == "agents"
-    assert steps[0].found == "4 videos"
-
-
-def test_steps_read_as_plain_words() -> None:
-    html = steps_html(
-        (
-            Step("1", "search_library", "agents", True, "4 videos"),
-            Step("2", "check_brief", "", False, "1 claim failed"),
-            Step("3", "save_brief", ATTACK, None),
-        )
-    )
-    assert "Searched the library" in html
-    assert "Checked the claims" in html
-    assert "did not go through" in html
-    assert "Saving the draft" in html
-    assert "<script" not in html
-    assert "search_library" not in html
-
-
-def test_library_says_whether_it_is_a_snapshot() -> None:
-    videos = (Video(video_id="v", youtube_id="abcdefghijk", title=ATTACK, channel="Vox"),)
-    info = LibraryInfo(mode="snapshot", as_of="2026-10-24", channels=(Channel(channel_id="c", title="Vox"),))
-    html = library_html(LibraryOverview(info, videos))
-    assert "Snapshot" in html
-    assert "24 October 2026" in html
-    assert "1 video from 1 channel" in html
-    assert "<script" not in html
-    live = library_html(LibraryOverview(info.model_copy(update={"mode": "live"}), videos))
-    assert "Live account" in live
-    assert "Snapshot" not in live
+def test_passages_of_one_video_name_it_once() -> None:
+    cited = (evidence(1), evidence(2, start_sec=800, text="A second sentence."))
+    html = brief_html(brief(cited=cited)).split("<h2>Oversight</h2>")[1].split("</details>")[0]
+    assert html.count("<strong>Software is changing</strong>") == 1
+    assert "Evidence from “Software is changing”" in html
 
 
 def test_usage_says_what_the_cost_covers_and_leaves_out_an_unknown_one() -> None:

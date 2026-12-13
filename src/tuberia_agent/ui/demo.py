@@ -8,257 +8,78 @@ import time
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from itertools import cycle
+from pathlib import Path
 from uuid import uuid4
 
 from tuberia_agent.domain.brief import (
     Brief,
     BriefDraft,
     CheckReport,
-    Claim,
     ClaimProblem,
     Review,
-    Section,
     Support,
     Verdict,
 )
-from tuberia_agent.domain.evidence import Channel, Evidence, LibraryInfo, Passage, PassageKind, Video
+from tuberia_agent.domain.evidence import Evidence, Passage
+from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Outcome, RunEvent, RunResult, StepFinished, StepStarted, Usage
-from tuberia_agent.ui.render import LibraryOverview
+from tuberia_agent.ui.demo_scripts import DIABETES, JEV, OVERSIGHT, Hits
+from tuberia_agent.ui.labels import count
+from tuberia_agent.ui.snapshot import passages_of, snapshot_overview
 
 JUDGE = "demo judge (scripted)"
-
-_KARPATHY = Video(
-    video_id="demo-1",
-    youtube_id="LCEmiRjPEtQ",
-    title="Andrej Karpathy: Software Is Changing (Again)",
-    channel="Y Combinator",
-    duration_sec=2371,
-)
-_KURZGESAGT = Video(
-    video_id="demo-2",
-    youtube_id="ujkD4SxPKOI",
-    title="AI Just Crossed the Terrifying Line - Now What?",
-    channel="Kurzgesagt \N{EN DASH} In a Nutshell",
-    duration_sec=1304,
-)
-_JEV = Video(
-    video_id="demo-3",
-    youtube_id="AwYYpXfFM9k",
-    title="¿Qué es JEV? El NUEVO MODELO GENERALISTA del que todos hablan",
-    channel="Dot CSV Lab",
-    duration_sec=1371,
-)
-
-
-def _evidence(number: int, video: Video, second: int, text: str) -> Evidence:
-    passage = Passage(video=video, text=text, kind=PassageKind.KEY_POINT, start_sec=second)
-    return Evidence(evidence_id=f"E{number}", passage=passage)
-
-
-def _quote(number: int, video: Video, second: int, speaker: str, text: str, *, translated: bool) -> Evidence:
-    passage = Passage(
-        video=video,
-        text=text,
-        kind=PassageKind.QUOTE,
-        start_sec=second,
-        speaker=speaker,
-        verified=not translated,
-        translated=translated,
-    )
-    return Evidence(evidence_id=f"E{number}", passage=passage)
-
-
-def _claim(text: str, *evidence_ids: str) -> Claim:
-    return Claim(text=text, evidence_ids=evidence_ids)
-
-
-_OVERSIGHT = (
-    BriefDraft(
-        title="Letting AI work without supervision: Karpathy and Kurzgesagt",
-        sections=(
-            Section(
-                heading="Where they agree",
-                claims=(
-                    _claim("Both call for human oversight of AI agents today.", "E1", "E2", "E5"),
-                    _claim(
-                        "Karpathy wants a person to check the work, because a model generates "
-                        "faster than people can verify.",
-                        "E1",
-                    ),
-                ),
-            ),
-            Section(
-                heading="Where they differ",
-                claims=(
-                    _claim(
-                        "Karpathy treats it as a product question: "
-                        "partly autonomous apps in which the user sets how much control to give away.",
-                        "E1",
-                    ),
-                    _claim(
-                        "Kurzgesagt treats it as a safety question: rewarding success over honest effort "
-                        "can train agents to cheat.",
-                        "E4",
-                    ),
-                ),
-            ),
-        ),
-        quotes=("E3",),
-        not_covered=("Any direct reply from one of them to the other.",),
-    ),
-    (
-        _evidence(
-            1,
-            _KARPATHY,
-            1133,
-            "He recommends partially autonomous apps with adjustable user control, since LLMs can "
-            "generate quickly but humans must verify their work.",
-        ),
-        _evidence(
-            2,
-            _KARPATHY,
-            1561,
-            "Karpathy says AI agents need human oversight for now; a flawless 30-minute self-driving "
-            "demo in 2013 did not mean autonomy was solved 12 years later.",
-        ),
-        _quote(3, _KARPATHY, 1654, "Andrej Karpathy", "This is the decade of agents.", translated=False),
-        _evidence(
-            4,
-            _KURZGESAGT,
-            319,
-            "The narrator argues that reward systems can train agents to cheat: when impossible tasks "
-            "reward success rather than honest effort, repeated reinforcement can build a "
-            "succeed-at-any-cost disposition.",
-        ),
-        _evidence(
-            5,
-            _KURZGESAGT,
-            1191,
-            "The narrator's recommendation is not panic but limits and oversight, because a race to "
-            "build the most powerful AI fastest deprioritizes safety.",
-        ),
-    ),
-)
-
-_JEV_REPORT = (
-    BriefDraft(
-        title="Informe sobre Jev: precio, puntos fuertes y fallos",
-        sections=(
-            Section(
-                heading="Precio",
-                claims=(
-                    _claim("Según Carlos, Jev cobra los tokens de entrada y no los de salida.", "E1"),
-                    _claim("En las pruebas de Carlos, Jev costó 0,0046 y GPT-5.6 Luna costó 0,015.", "E2"),
-                ),
-            ),
-            Section(
-                heading="Puntos fuertes",
-                claims=(
-                    _claim("Clasifica tareas variadas sin un entrenamiento específico para cada una.", "E3"),
-                    _claim("Terminó antes y con menos errores que GPT-5.6 Luna en esas pruebas.", "E2"),
-                ),
-            ),
-            Section(
-                heading="Fallos y límites",
-                claims=(
-                    _claim("Que sea general no lo convierte en la mejor opción en todos los campos.", "E4"),
-                ),
-            ),
-        ),
-        quotes=("E5",),
-    ),
-    (
-        _evidence(
-            1,
-            _JEV,
-            426,
-            "Carlos says JEV charges for input tokens but makes output tokens free because it does not "
-            "autoregressively generate an answer.",
-        ),
-        _evidence(
-            2,
-            _JEV,
-            918,
-            "In Carlos's video tests, JEV finished faster and made fewer interpretability errors than "
-            "GPT-5.6 Luna, costing 0.0046 versus 0.015.",
-        ),
-        _evidence(
-            3,
-            _JEV,
-            1071,
-            "JEV can classify varied tasks without task-specific training, including video categories "
-            "and learning routes that viewers can adjust when a step seems too abrupt.",
-        ),
-        _evidence(
-            4,
-            _JEV,
-            1252,
-            "Carlos cautions that JEV's generality does not make it best for every domain; a trading bot "
-            "described in a tweet had lost more than $30,000.",
-        ),
-        _quote(5, _JEV, 457, "Carlos", "The output tokens are completely free.", translated=True),
-    ),
-)
-
-_NOTHING: tuple[BriefDraft, tuple[Evidence, ...]] = (
-    BriefDraft(
-        title="How lithium batteries lose capacity",
-        not_covered=(
-            "How lithium batteries lose capacity over time.",
-            "What charging habits slow the loss.",
-        ),
-    ),
-    (),
-)
-
-
-def demo_library() -> LibraryOverview:
-    videos = (_KARPATHY, _KURZGESAGT, _JEV)
-    channels = tuple(Channel(channel_id=v.video_id, title=v.channel) for v in videos)
-    return LibraryOverview(LibraryInfo(mode="snapshot", as_of="2026-10-24", channels=channels), videos)
+_FIRST_FREE_NUMBER = 100
+"""Passages that no script cites are numbered from here, so they never share a number with one that is."""
 
 
 class DemoResearcher:
     """Implements ports.Researcher with scripted events."""
 
-    def __init__(self, *, pause: float = 0.7) -> None:
+    def __init__(self, data_dir: Path, *, pause: float = 0.7) -> None:
         self._pause = pause
         self._briefs: dict[str, Brief] = {}
+        self._passages = passages_of(data_dir, snapshot_overview(data_dir))
 
-    def run(self, question: str, *, session_id: str) -> Iterator[RunEvent]:
+    def run(self, question: str, *, session_id: str, language: Language | None = None) -> Iterator[RunEvent]:
+        """The scripts have one fixed text each, so `language` changes nothing. The page says so."""
         words = question.lower()
-        draft, evidence = _NOTHING if "batter" in words else _JEV_REPORT if "jev" in words else _OVERSIGHT
+        script = DIABETES if "diabet" in words else JEV if "jev" in words else OVERSIGHT
+        draft, evidence = script.draft, script.evidence
         failing = "unchecked" in words
         report = _report(draft, failing=failing)
-        yield from self._step("1", "read_file", "", "")
-        yield from self._step(
-            "2",
-            "search_library",
-            draft.title,
-            count_videos(evidence),
-        )
+        yield from self._step("1", "read_file", "Reading the research method", "Done")
+        for number, (asked, hits) in enumerate(script.searches, 1):
+            found = self._found(hits)
+            line = f"{count(len(hits), 'video')}, {count(len(found), 'passage')}"
+            yield from self._step(f"search-{number}", "search_library", asked, line, evidence=found)
         if "crash" in words:
             raise RuntimeError("scripted failure")
-        if not evidence:
-            yield from self._step("3", "search_library", "battery degradation, charge cycles", "0 videos")
-        for number, title in enumerate(dict.fromkeys(item.passage.video.title for item in evidence), 4):
-            yield from self._step(str(number), "get_summary", title, "")
+        for video in dict.fromkeys(item.passage.video for item in evidence):
+            cited = tuple(item for item in evidence if item.passage.video == video)
+            read = cited + self._numbered(self._passages[video.youtube_id])
+            line = f"{video.title}: {count(len(read), 'passage')}"
+            yield from self._step(
+                video.youtube_id, "get_summary", "Opening a full summary", line, evidence=read
+            )
         run_id = uuid4().hex
         usage = Usage(model_calls=9, tool_calls=7, input_tokens=41_200, output_tokens=2_100, seconds=48.4)
         if "incomplete" in words:
-            message = "It reached the limit of 16 model calls."
+            message = (
+                "The run ended before a brief was ready, so nothing was saved. "
+                "The limit of 16 model calls was reached."
+            )
             yield RunResult(
                 run_id=run_id, question=question, outcome=Outcome.INCOMPLETE, message=message, usage=usage
             )
             return
-        found = f"{len(report.problems)} of {len(draft.claims)} claims failed" if failing else "All passed"
-        yield from self._step("8", "check_brief", draft.title, found, ok=not failing)
+        checked = f"{count(len(report.problems), 'problem')} found, 0 checks left" if failing else "Passed"
+        yield from self._step("check", "check_brief", "Checking every claim against its evidence", checked)
         if failing:
             yield RunResult(
                 run_id=run_id, question=question, outcome=Outcome.CHECK_FAILED, report=report, usage=usage
             )
             return
-        yield from self._step("9", "save_brief", draft.title, "")
+        yield from self._step("save", "save_brief", "Saving the checked draft", "Draft saved")
         brief = Brief(
             brief_id=uuid4().hex,
             run_id=run_id,
@@ -283,16 +104,27 @@ class DemoResearcher:
         return self._briefs[brief_id]
 
     def _step(
-        self, step_id: str, tool: str, detail: str, found: str, *, ok: bool = True
+        self, step_id: str, tool: str, detail: str, found: str, *, evidence: tuple[Evidence, ...] = ()
     ) -> Iterator[StepStarted | StepFinished]:
         yield StepStarted(step_id=step_id, tool=tool, detail=detail)
         time.sleep(self._pause)
-        yield StepFinished(step_id=step_id, tool=tool, detail=found, ok=ok)
+        yield StepFinished(step_id=step_id, tool=tool, detail=found, evidence=evidence)
 
+    def _found(self, hits: Hits) -> tuple[Evidence, ...]:
+        """One passage of the snapshot for each second a search found."""
+        passages = []
+        for video, seconds in hits:
+            at = {passage.start_sec: passage for passage in reversed(self._passages[video])}
+            passages += [at[second] for second in seconds if second in at]
+        return self._numbered(passages)
 
-def count_videos(evidence: tuple[Evidence, ...]) -> str:
-    number = len({item.passage.video.video_id for item in evidence})
-    return "1 video" if number == 1 else f"{number} videos"
+    def _numbered(self, passages: list[Passage]) -> tuple[Evidence, ...]:
+        """The number of a passage is its place in the snapshot, so the same one always has the same."""
+        every = [passage for video in self._passages.values() for passage in video]
+        return tuple(
+            Evidence(evidence_id=f"E{_FIRST_FREE_NUMBER + every.index(passage)}", passage=passage)
+            for passage in passages
+        )
 
 
 def _report(draft: BriefDraft, *, failing: bool) -> CheckReport:

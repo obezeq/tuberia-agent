@@ -2,6 +2,7 @@
 
 import sys
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -12,27 +13,33 @@ from streamlit.testing.v1 import AppTest
 
 from tuberia_agent.config import Settings
 from tuberia_agent.domain.brief import Brief
+from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import RunEvent
-from tuberia_agent.ui.demo import DemoResearcher, demo_library
+from tuberia_agent.ui.demo import DemoResearcher
+from tuberia_agent.ui.overview import LibraryOverview
 from tuberia_agent.ui.page import EXAMPLES
-from tuberia_agent.ui.render import LibraryOverview
+from tuberia_agent.ui.snapshot import snapshot_overview
 
-ENTRY = str(Path(__file__).parents[2] / "streamlit_app.py")
+ROOT = Path(__file__).parents[2]
+ENTRY = str(ROOT / "streamlit_app.py")
+DATA = ROOT / "data"
 OVERSIGHT = "What do Karpathy and Kurzgesagt say about supervision?"
 
 
 class Spy(DemoResearcher):
     def __init__(self) -> None:
-        super().__init__(pause=0)
+        super().__init__(DATA, pause=0)
         self.questions: list[str] = []
+        self.languages: list[Language | None] = []
         self.sessions: set[str] = set()
         self.decisions: list[tuple[bool, str]] = []
         self.review_fails = False
 
-    def run(self, question: str, *, session_id: str) -> Iterator[RunEvent]:
+    def run(self, question: str, *, session_id: str, language: Language | None = None) -> Iterator[RunEvent]:
         self.questions.append(question)
+        self.languages.append(language)
         self.sessions.add(session_id)
-        yield from super().run(question, session_id=session_id)
+        yield from super().run(question, session_id=session_id, language=language)
 
     def review(self, brief_id: str, *, approved: bool, note: str = "") -> Brief:
         if self.review_fails:
@@ -47,7 +54,7 @@ def spy(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Spy:
     researcher = Spy()
 
     def describe_library(settings: Settings) -> LibraryOverview:
-        return demo_library()
+        return replace(snapshot_overview(DATA), chapters={})
 
     fake: Any = ModuleType("tuberia_agent.bootstrap")
     fake.build_researcher = lambda settings: researcher
@@ -76,7 +83,8 @@ def start() -> AppTest:
 
 
 def page(at: AppTest) -> str:
-    return "\n".join(item.value for item in at.html if not item.value.lstrip().startswith("<style"))
+    """What our own HTML says, without the style and the script."""
+    return "\n".join(item.value for item in at.html if not item.value.startswith(("<style", "<script")))
 
 
 def press(at: AppTest, label: str) -> AppTest:
@@ -98,14 +106,14 @@ def test_empty_page_shows_the_library_and_the_examples(spy: Spy) -> None:
     at = start()
     assert "Snapshot" in page(at)
     assert "24 October 2026" in page(at)
-    at = press(at, EXAMPLES[1])
-    assert at.text_area(key="question").value == EXAMPLES[1]
+    at = press(at, EXAMPLES[1].text)
+    assert at.text_area(key="question").value == EXAMPLES[1].text
     assert spy.questions == []
 
 
 def test_an_empty_request_does_not_start_a_run(spy: Spy) -> None:
     at = ask(start(), "   ")
-    assert "Write what the brief" in page(at)
+    assert "Write what the brief should answer first." in page(at)
     assert spy.questions == []
 
 
@@ -115,26 +123,26 @@ def test_ask_read_and_approve(spy: Spy) -> None:
     assert "Draft, not reviewed" in page(at)
     assert "Searched the library" in page(at)
     assert len(at.download_button) == 1
-    at.text_input[0].input("Good enough")
-    at = press(at, "Approve")
+    at.text_area[0].input("Good enough")
+    at = press(at, "Approve brief")
     assert spy.decisions == [(True, "Good enough")]
     assert "Approved on" in page(at)
-    assert "Approve" not in labels(at)
-    at = press(at, "Back to requests")
+    assert "Approve brief" not in labels(at)
+    at = press(at, "New request")
     assert "Letting AI work without supervision: Karpathy and Kurzgesagt" in labels(at)
 
 
 def test_approving_needs_no_note(spy: Spy) -> None:
-    press(ask(start(), OVERSIGHT), "Approve")
+    press(ask(start(), OVERSIGHT), "Approve brief")
     assert spy.decisions == [(True, "")]
 
 
 def test_rejecting_needs_a_reason(spy: Spy) -> None:
-    at = press(ask(start(), OVERSIGHT), "Reject")
+    at = press(ask(start(), OVERSIGHT), "Reject brief")
     assert spy.decisions == []
     assert "Write a short reason" in page(at)
-    at.text_input[0].input("The second claim is too strong")
-    at = press(at, "Reject")
+    at.text_area[0].input("The second claim is too strong")
+    at = press(at, "Reject brief")
     assert spy.decisions == [(False, "The second claim is too strong")]
     assert "Rejected on" in page(at)
     assert "The second claim is too strong" in page(at)
@@ -142,9 +150,9 @@ def test_rejecting_needs_a_reason(spy: Spy) -> None:
 
 def test_the_review_shows_the_least_certain_claims_until_it_is_done(spy: Spy) -> None:
     at = ask(start(), OVERSIGHT)
-    assert "Least certain claims first" in page(at)
-    at = press(at, "Approve")
-    assert "Least certain claims first" not in page(at)
+    assert "Least certain claims first." in page(at)
+    at = press(at, "Approve brief")
+    assert "Least certain claims first." not in page(at)
 
 
 def trace(monkeypatch: pytest.MonkeyPatch, *, share: bool) -> None:
@@ -187,30 +195,30 @@ def test_nothing_is_said_about_recording_when_tracing_is_off(
 
 def test_a_failed_review_keeps_the_choice_open(spy: Spy) -> None:
     spy.review_fails = True
-    at = press(ask(start(), OVERSIGHT), "Approve")
+    at = press(ask(start(), OVERSIGHT), "Approve brief")
     assert "not recorded" in page(at)
     assert "secret detail" not in page(at)
-    assert "Approve" in labels(at)
+    assert "Approve brief" in labels(at)
 
 
 def test_not_covered(spy: Spy) -> None:
-    at = ask(start(), "How do lithium batteries lose capacity?")
+    at = ask(start(), "What should I eat to control type 2 diabetes?")
     assert "did not find an answer" in page(at)
     assert "What the agent did not find" in page(at)
-    assert "Approve" in labels(at)
+    assert "Approve brief" in labels(at)
 
 
 def test_check_failed_shows_the_claims_and_offers_no_decision(spy: Spy) -> None:
     at = ask(start(), "unchecked")
     assert "did not pass its check" in page(at)
     assert "supports only part of this claim" in page(at)
-    assert "Approve" not in labels(at)
+    assert "Approve brief" not in labels(at)
     assert len(at.download_button) == 0
 
 
 def test_incomplete(spy: Spy) -> None:
     at = ask(start(), "incomplete")
-    assert "stopped before the brief was ready" in page(at)
+    assert "The run stopped early" in page(at)
     assert "limit of 16 model calls" in page(at)
 
 
@@ -224,7 +232,7 @@ def test_a_crash_says_so_without_details(spy: Spy) -> None:
 def test_three_runs_per_session(spy: Spy) -> None:
     at = start()
     for _ in range(3):
-        at = press(ask(at, OVERSIGHT), "Back to requests")
+        at = press(ask(at, OVERSIGHT), "New request")
     assert "Write the brief" not in labels(at)
     assert "used the 3 runs" in page(at)
     assert len(spy.sessions) == 1
@@ -256,6 +264,7 @@ def test_library_failure_is_reported(spy: Spy, monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(sys.modules["tuberia_agent.bootstrap"], "describe_library", broken)
     at = start()
     assert "did not answer" in page(at)
+    assert "secret detail" not in page(at)
     assert "Write the brief" in labels(at)
 
 
@@ -266,3 +275,98 @@ def test_the_demo_is_explicit_and_labelled(spy: Spy, monkeypatch: pytest.MonkeyP
     at = start()
     assert "Demo without a model" in page(at)
     assert "Write the brief" in labels(at)
+
+
+def test_the_brief_is_written_in_the_language_shown(spy: Spy) -> None:
+    at = start()
+    assert at.selectbox(key="language").value is Language.ENGLISH
+    assert "The brief will be written in English." in page(at)
+    at = at.selectbox(key="language").select(Language.FRENCH).run()
+    assert "The brief will be written in French." in page(at)
+    ask(at, OVERSIGHT)
+    assert spy.languages == [Language.FRENCH]
+
+
+def test_the_languages_have_a_flag_and_their_own_name(spy: Spy) -> None:
+    assert start().selectbox(key="language").options == [
+        "🇬🇧 English",
+        "🇪🇸 Español",
+        "🇧🇷 Português",
+        "🇫🇷 Français",
+        "🇩🇪 Deutsch",
+        "🇮🇹 Italiano",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("locale", "language"),
+    [("es-MX", Language.SPANISH), ("pt-PT", Language.PORTUGUESE), ("ja-JP", Language.ENGLISH)],
+)
+def test_the_language_starts_as_the_browser_speaks(
+    spy: Spy, monkeypatch: pytest.MonkeyPatch, locale: str, language: Language
+) -> None:
+    monkeypatch.setattr(type(st.context), "locale", property(lambda self: locale))
+    assert start().selectbox(key="language").value is language
+
+
+def test_an_example_sets_its_language_and_the_choice_is_remembered(spy: Spy) -> None:
+    at = press(start(), EXAMPLES[1].text)
+    assert at.selectbox(key="language").value is Language.SPANISH
+    at = press(at, "Write the brief")
+    assert spy.languages == [Language.SPANISH]
+    assert "Written in 🇪🇸 Español" in page(at)
+    at = press(at, "New request")
+    assert at.selectbox(key="language").value is Language.SPANISH
+    assert at.text_area(key="question").value == ""
+
+
+def test_the_result_says_the_language_of_its_text(spy: Spy) -> None:
+    """The scripted brief is in English whatever was asked, so the page must not repeat the request."""
+    at = start().selectbox(key="language").select(Language.GERMAN).run()
+    assert "Written in 🇬🇧 English" in page(ask(at, OVERSIGHT))
+
+
+def test_a_crash_keeps_the_request_and_its_language(spy: Spy) -> None:
+    at = start().selectbox(key="language").select(Language.ITALIAN).run()
+    at = ask(at, "crash")
+    assert at.text_area(key="question").value == "crash"
+    assert at.selectbox(key="language").value is Language.ITALIAN
+
+
+def test_a_failed_claim_is_shown_with_the_passages_it_cites(spy: Spy) -> None:
+    text = page(ask(start(), "unchecked"))
+    assert "1 of 4 claims did not hold" in text
+    assert "adjustable user control" in text
+    assert "&amp;t=1133s" in text
+
+
+def test_a_stopped_run_can_be_changed_or_run_again(spy: Spy) -> None:
+    at = press(ask(start(), "incomplete"), "Run it again")
+    assert spy.questions == ["incomplete", "incomplete"]
+    at = press(at, "Change the request")
+    assert at.text_area(key="question").value == "incomplete"
+    at = press(at, "Write the brief")
+    assert "Run it again" not in labels(at), "three runs are used"
+
+
+def test_a_brief_shows_where_it_is_said_and_one_without_claims_what_was_searched(spy: Spy) -> None:
+    cited = page(ask(start(), OVERSIGHT))
+    assert "Where it is said" in cited
+    assert 'href="#claim-1"' in cited
+    searched = page(ask(start(), "diabetes"))
+    assert "What was searched" in searched
+    assert "tr-rest" not in searched
+
+
+def test_the_bars_are_cut_where_chapters_change(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert "cut where its chapters change" not in page(start()), "there are no files in this folder"
+    st.cache_resource.clear()
+    monkeypatch.setenv("DATA_DIR", str(DATA))
+    assert "cut where its chapters change" in page(start())
+
+
+def test_the_only_script_is_the_fixed_file(spy: Spy) -> None:
+    at = ask(start(), "<script>alert(1)</script>")
+    scripts = [item.value for item in at.html if "<script" in item.value]
+    fixed = (ROOT / "src/tuberia_agent/ui/page.js").read_text(encoding="utf-8")
+    assert scripts == [f"<script>{fixed}</script>"]

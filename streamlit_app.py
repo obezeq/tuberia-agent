@@ -1,21 +1,38 @@
 """Entry point of the web app: `streamlit run streamlit_app.py`."""
 
+import logging
 import os
+from dataclasses import replace
 from importlib import import_module
+from pathlib import Path
 from types import ModuleType
 
 import streamlit as st
 
+from tuberia_agent.agent.limits import AgentLimits
 from tuberia_agent.config import Settings
 from tuberia_agent.ports import Researcher
-from tuberia_agent.ui.demo import DemoResearcher, demo_library
+from tuberia_agent.ui.demo import DemoResearcher
+from tuberia_agent.ui.overview import LibraryOverview
 from tuberia_agent.ui.page import App, Recording, render_page
-from tuberia_agent.ui.render import LibraryOverview
+from tuberia_agent.ui.snapshot import chapter_starts, snapshot_overview
+
+log = logging.getLogger(__name__)
 
 
 @st.cache_resource(show_spinner=False)
 def demo_researcher() -> DemoResearcher:
-    return DemoResearcher()
+    return DemoResearcher(bundled_data())
+
+
+@st.cache_resource(show_spinner=False)
+def demo_library() -> LibraryOverview:
+    return snapshot_overview(bundled_data())
+
+
+def bundled_data() -> Path:
+    """Beside this file, so the demo starts from any folder."""
+    return Path(__file__).parent / "data"
 
 
 def demo_app() -> App:
@@ -46,7 +63,13 @@ def researcher() -> Researcher:
 @st.cache_resource(show_spinner=False, ttl=3600)
 def library() -> LibraryOverview:
     overview: LibraryOverview = bootstrap().describe_library(settings())
-    return overview
+    if settings().live:
+        return overview
+    try:
+        return replace(overview, chapters=chapter_starts(settings().data_dir))
+    except OSError as error:
+        log.warning("The bars are drawn without chapters (%s).", type(error).__name__)
+        return overview
 
 
 def bootstrap() -> ModuleType:
@@ -64,6 +87,7 @@ def real_app() -> App:
         model_ready=current.openrouter_api_key is not None,
         agent_model=current.agent_model,
         recording=recording(current),
+        run_seconds=round(AgentLimits().run_seconds),
     )
 
 
