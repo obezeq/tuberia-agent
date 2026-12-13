@@ -41,7 +41,7 @@ _WORDS = {
     "search_library": ("Searching the library", "Searched the library"),
     "get_summary": ("Reading a summary", "Read a summary"),
     "list_recent": ("Looking at the newest videos", "Looked at the newest videos"),
-    "check_brief": ("Checking the claims against the evidence", "Checked the claims against the evidence"),
+    "check_brief": ("Checking the draft against its evidence", "Checked the draft against its evidence"),
     "save_brief": ("Saving the draft", "Saved the draft"),
     "read_file": ("Reading the research method", "Read the research method"),
 }
