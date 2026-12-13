@@ -1,0 +1,28 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+# Visitors see a plain message, never a traceback.
+showErrorDetails = "none"
+toolbarMode = "minimal"
+
+[theme]
+# Bundled with Streamlit, so no font is downloaded.
+font = "sans-serif"
+headingFont = "sans-serif"
+baseRadius = "4px"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#CB1D23"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F5F7"
+textColor = "#1D2127"
+borderColor = "#8A919C"
+
+[theme.dark]
+primaryColor = "#CB1D23"
+backgroundColor = "#15181D"
+secondaryBackgroundColor = "#20242B"
+textColor = "#ECEEF1"
+borderColor = "#79818D"
