@@ -176,10 +176,11 @@ def _moment_html(passage: Passage) -> str:
 def _source_html(item: Evidence, *, with_time: bool = False) -> str:
     passage = item.passage
     moment = _moment_html(passage) if with_time else ""
+    channel = "" if with_time else f"{esc(passage.video.channel)}, "
     heading = f", in “{esc(passage.heading)}”" if passage.heading else ""
     return (
         f'<li>{moment}<p class="tr-passage">{esc(passage_text(passage))}</p>'
-        f'<p class="tr-small">{esc(passage_kind(passage))}. {esc(passage.video.channel)}, '
+        f'<p class="tr-small">{esc(passage_kind(passage))}. {channel}'
         f"{link_html(passage.link, passage.video.title)}{heading}</p></li>"
     )
 

@@ -131,6 +131,8 @@ def test_review_shows_the_evidence_in_the_open_with_its_moment() -> None:
     assert "The summary sentence." in html
     assert "&amp;t=754s" in html
     assert "confidence 0.81" in html
+    assert html.count(">Y Combinator<") == 1
+    assert "Y Combinator, " not in html
     assert "<details" not in html
 
 
