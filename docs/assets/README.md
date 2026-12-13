@@ -17,3 +17,5 @@ Embed the cover from the README in the repository root:
 ```
 
 The question and the timecodes in the pictures are illustrative, not output from a real run. The letters are outlines of Schibsted Grotesk and Newsreader, both under the SIL Open Font License, so they look the same on every system.
+
+`app-working.png` and `app-brief.png` are screenshots of a real run on 13 December 2026, with `openai/gpt-6-luna` and the bundled library.

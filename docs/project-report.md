@@ -143,6 +143,17 @@ Orange: a model decides. Blue: code decides. Green: a person decides. Grey: stor
 | Interface | Streamlit: ask, watch the steps, read, open evidence, approve or reject, download. Prepared for Streamlit Community Cloud, and not deployed yet on the date of this report |
 | Quality | Python 3.12, strict types, and tests that need no network and no keys |
 
+### The interface
+
+Screenshots of a real run on 13 December 2026, in the local web app. Here the agent has read its method and is making its
+first two searches. When a search ends, the page marks the passages found on the bar of each video.
+
+![The request and the first steps of the agent on the left, and the 12 videos of the library as bars on the right](assets/app-working.png)
+
+The finished brief marks in red the moments it cites, and puts the evidence beside each claim.
+
+![A finished brief with two video timelines, a claim and the passage that supports it](assets/app-brief.png)
+
 ## 6. What stays with a person
 
 | Decision | Why the agent does not take it |

@@ -32,5 +32,8 @@ the "Software":
 - The videos they describe, and the words quoted from them, belong to their
   creators.
 
+The two font families in static/ have their own license, the SIL Open Font
+License 1.1. Its text is next to each one.
+
 The data is included so that the project can be run and evaluated. This file
 gives no permission to reuse it for anything else.
