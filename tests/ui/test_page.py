@@ -243,11 +243,41 @@ def test_a_crash_says_so_without_details(spy: Spy) -> None:
 
 def test_three_runs_per_session(spy: Spy) -> None:
     at = start()
-    for _ in range(3):
-        at = press(ask(at, OVERSIGHT), "New request")
+    for back in ("New request", "New request", "Back to your runs"):
+        at = press(ask(at, OVERSIGHT), back)
     assert "Write the brief" not in labels(at)
     assert "used the 3 runs" in page(at)
     assert len(spy.sessions) == 1
+
+
+def test_nothing_offers_a_request_when_the_runs_are_used(spy: Spy) -> None:
+    at = press(ask(start(), "incomplete"), "Run it again")
+    at = press(at, "Run it again")
+    assert "Change the request" not in labels(at)
+    assert "narrower" not in page(at)
+    at = press(at, "Back to your runs")
+    assert "used the 3 runs" in page(at)
+
+
+def test_a_used_up_brief_leads_back_to_the_runs(spy: Spy) -> None:
+    at = start()
+    for _ in range(2):
+        at = press(ask(at, OVERSIGHT), "New request")
+    at = press(ask(at, OVERSIGHT), "Reject brief")
+    assert "New request" not in labels(at)
+    at.text_area[0].input("Too short")
+    at = press(at, "Reject brief")
+    assert "Change the request" not in labels(at)
+    at = press(at, "Back to your runs")
+    assert "Letting AI work without supervision: Karpathy and Kurzgesagt" in labels(at)
+    assert "Reloading or closing this page clears this list" in page(at)
+
+
+def test_a_crash_in_the_last_run_does_not_offer_to_send_it_again(spy: Spy) -> None:
+    at = ask(ask(ask(start(), "crash"), "crash"), "crash")
+    assert "no brief came back" in page(at)
+    assert "send it again" not in page(at)
+    assert "used the 3 runs" in page(at)
 
 
 def test_access_code(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:

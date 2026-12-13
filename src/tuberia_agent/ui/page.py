@@ -39,6 +39,7 @@ from tuberia_agent.ui.tapes import (
 
 MAX_RUNS = 3
 MAX_REQUEST_CHARS = 600
+BACK = "Back to your runs"
 
 
 @dataclass(frozen=True)
@@ -117,6 +118,10 @@ class Session:
     finished: list[Finished] = field(default_factory=list)
     opened: int | None = None
 
+    @property
+    def runs_left(self) -> int:
+        return max(MAX_RUNS - self.started, 0)
+
 
 def render_page(app: App) -> None:
     st.set_page_config(page_title="TuberIA Research", page_icon=":material/play_circle:", layout="wide")
@@ -181,7 +186,7 @@ def _ask(app: App, session: Session) -> None:
             if session.crashed:
                 _notice(
                     "The run stopped because of an error, and no brief came back.",
-                    "Your request is still here, so you can send it again.",
+                    "Your request is still here, so you can send it again." if session.runs_left else "",
                 )
             _ask_or_say_why_not(app, session)
             if session.finished:
@@ -197,7 +202,7 @@ def _ask_or_say_why_not(app: App, session: Session) -> None:
         )
     elif app.access_code and not session.unlocked:
         _unlock(app.access_code, session)
-    elif session.started >= MAX_RUNS:
+    elif not session.runs_left:
         _notice(f"You have used the {MAX_RUNS} runs of this session.", kind="plain")
     else:
         _request(app, session)
@@ -210,6 +215,10 @@ def _finished_runs(session: Session) -> None:
             st.button(
                 _label(item), key=f"open-{index}", type="tertiary", on_click=_open, args=(session, index)
             )
+    st.html(
+        '<p class="tr-small tr-quiet">Reloading or closing this page clears this list. '
+        "Download what you want to keep.</p>"
+    )
 
 
 def _unlock(access_code: str, session: Session) -> None:
@@ -246,11 +255,10 @@ def _request(app: App, session: Session) -> None:
         session.language = language
         fixed = "This demo has fixed texts, so the language does not change them."
         spoken = f"The brief will be written in {language.english_name}."
-        left = MAX_RUNS - session.started
         st.html(
             f'<p class="tr-tongue">{fixed if app.demo else spoken}</p>'
             '<p class="tr-small tr-quiet">It takes a minute or two. You approve or reject the result. '
-            f"{count(left, 'run')} left in this session.</p>"
+            f"{count(session.runs_left, 'run')} left in this session.</p>"
         )
         if app.recording:
             st.html(f'<p class="tr-small tr-recording">{_RECORDING_NOTICE[app.recording]}</p>')
@@ -342,7 +350,8 @@ def _run(app: App, session: Session, question: str) -> None:
 
 def _read(app: App, session: Session, item: Finished, brief: Brief) -> None:
     with st.container(key="back"):
-        st.button("New request", type="tertiary", on_click=_new, args=(session,), key="new")
+        back = "New request" if session.runs_left else BACK
+        st.button(back, type="tertiary", on_click=_new, args=(session,), key="new")
     result, language = item.result, item.written_in
     st.html(
         brief_html(
@@ -363,7 +372,7 @@ def _read(app: App, session: Session, item: Finished, brief: Brief) -> None:
                 st.html(decided_html(brief))
             with st.container(horizontal=True, vertical_alignment="center"):
                 approved = brief.review is not None and brief.review.approved
-                if brief.review is not None and not approved:
+                if brief.review is not None and not approved and session.runs_left:
                     st.button("Change the request", type="primary", on_click=_open, args=(session, None))
                 st.download_button(
                     "Download as Markdown" if approved else "Download the draft as Markdown",
@@ -414,7 +423,12 @@ def _stopped(app: App, session: Session, item: Finished) -> None:
     result = item.result
     failed = result.outcome is Outcome.CHECK_FAILED
     title = "The draft did not pass its check" if failed else "The run stopped early"
-    advice = "Ask for something narrower, or try again." if item.steps else "Try again in a few minutes."
+    if not session.runs_left:
+        advice = ""
+    elif item.steps:
+        advice = "Ask for something narrower, or try again."
+    else:
+        advice = "Try again in a few minutes."
     with st.container(key="desk"):
         with st.container(key="left"):
             st.html(
@@ -423,8 +437,9 @@ def _stopped(app: App, session: Session, item: Finished) -> None:
                 f'<p class="tr-asked">You asked: {esc(result.question)}</p>'
             )
             with st.container(key="next", horizontal=True):
-                st.button("Change the request", type="primary", on_click=_open, args=(session, None))
-                if session.started < MAX_RUNS:
+                back = "Change the request" if session.runs_left else BACK
+                st.button(back, type="primary", on_click=_open, args=(session, None))
+                if session.runs_left:
                     st.button("Run it again", on_click=_again, args=(session, result.question))
             if result.report is not None:
                 found = problems_html(result.report, seen(item.steps))
