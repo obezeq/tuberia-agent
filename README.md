@@ -120,7 +120,18 @@ Finding the video works. Finding the exact moment is weaker, and for 9 of the 52
 
 ### Agent tasks
 
-The agent is being measured on 15 tasks, and the results will be added here.
+Each task ran twice with a real model, and code graded the result: how the run ended, which videos the brief cites, its
+language, and whether it admits what it did not find.
+
+| | Attempts that pass every check |
+|---|---|
+| 15 tasks, before the fixes | 26 of 30 |
+| The same tasks, after the fixes | 30 of 30 |
+| 10 tasks held out, never used to improve the agent | 19 of 20 |
+
+The held-out row is the fair one, because the fixes came from failures on the first 15 tasks. The checks do not say whether
+a brief is useful: a person has to read it. The judge accepted no wrong claim in 31 labelled pairs, which the project
+wrote and labelled itself. Method and limits are in [docs/evaluation.md](docs/evaluation.md).
 
 ## Limits
 

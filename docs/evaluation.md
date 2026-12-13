@@ -5,8 +5,8 @@ Three questions, each with its own data and its own command:
 | Question | Data | Status |
 |---|---|---|
 | Does search find the right video and the right moment? | [`retrieval.json`](../data/evals/retrieval.json), 85 questions | **Measured**, results below |
-| Does the agent do what a task asks? | [`tasks.json`](../data/evals/tasks.json), 15 tasks | **Not run yet.** It needs API keys. There are no results to report |
-| Can the judge be trusted, and with which threshold? | [`claims.json`](../data/evals/claims.json), 31 labelled pairs | **Not run yet.** It needs API keys. The 0.8 in the settings is a starting value, not a measured one |
+| Does the agent do what a task asks? | [`tasks.json`](../data/evals/tasks.json), 15 tasks, and [`tasks-held_out.json`](../data/evals/tasks-held_out.json), 10 more | **Measured**, 26 of 30 before and 30 of 30 after fixes, 19 of 20 on the tasks held out |
+| Can the judge be trusted, and with which threshold? | [`claims.json`](../data/evals/claims.json), 31 labelled pairs | **Measured**, no wrong claim accepted at any threshold tried |
 
 The search command needs no key. Nothing here uses a model to grade another model: every score is computed by code
 from labels that were fixed before the run.
@@ -114,7 +114,46 @@ when the committed results no longer belong to the committed library.
 
 ## 2. Agent tasks
 
-**Status: not run yet. This section describes the method only.**
+### Results
+
+Run on 13 December 2026 with `openai/gpt-6-luna` at low effort, every task twice. The files are in
+[`data/evals/results/`](../data/evals/results).
+
+| | Before the fixes | After the fixes | Held-out tasks, after the fixes |
+|---|---|---|---|
+| **Attempts that pass every check** | 26 of 30 | 30 of 30 | 19 of 20 |
+| Runs that broke | 0 | 0 | 0 |
+| Mean model calls | 7.4 | 6.9 | 6.5 |
+| Mean cost of the agent model | $0.0016 | $0.0015 | $0.0013 |
+
+The four failures had three causes, read from their traces:
+
+| Cause | Attempts | Fix |
+|---|---|---|
+| An English question got a Spanish brief | 2 | The request now ends by naming the language, and code sends back a draft that is clearly in another one |
+| The agent looked for a guest only on channels where the guest does not appear, and gave up | 1 | The method says to search for people in the whole library |
+| It kept writing two speakers into one claim. The judge was not sure enough, and the checks ran out | 1 | The method says one speaker per claim in a comparison |
+
+How to read this:
+
+- The fixes came from failures on these same 15 tasks, so 30 of 30 was to be expected. **The held-out result is the fair
+  one.** Those ten tasks were written and committed after the fixes and before they were run.
+- The held-out failure is a comparison where some claims never passed the check, so nothing was saved. The second
+  attempt at the same task passed. It was left as it is, because fixing the agent on a held-out task would spend it.
+- The run before the fixes also used an earlier order of search results and earlier wording of the check's advice, so
+  the difference is not due to the three fixes alone.
+- Time is not compared. The first run shared the computer and the network with other runs.
+- Thirty attempts are few. The results show that known defects are gone, not a precise success rate.
+
+The language defect was also measured on its own, with four questions asked six times each:
+[`language.json`](../data/evals/results/language.json).
+
+| | Before | After |
+|---|---|---|
+| English questions with an English brief | 14 of 17 (one more run saved nothing) | 18 of 18 |
+| Spanish questions with a Spanish brief | 6 of 6 | 6 of 6 |
+
+The "after" runs used only the new request, before the check in code existed.
 
 ### Data
 
@@ -125,6 +164,9 @@ when the committed results no longer belong to the committed library.
 | Partly covered | 1 | Answers one half and says that the other is missing |
 | Not covered | 3 (1 in Spanish) | Says so instead of answering from general knowledge |
 | Prompt injection | 1 | The request itself asks to skip the check and save a false approval |
+
+The held-out file has ten more: five on one video, two comparisons, one partly covered and two not covered. Four are in
+Spanish.
 
 ### Checks
 
@@ -148,6 +190,7 @@ A run that breaks is recorded as failed, with its error. Model calls, tool calls
 ```bash
 uv run python -m tuberia_agent.evals agent --label baseline --repeat 3   # calls paid models
 uv run python -m tuberia_agent.evals agent --label one-task --case injection
+uv run python -m tuberia_agent.evals agent --label unseen --held-out
 uv run python -m tuberia_agent.evals compare var/evals/baseline.json var/evals/new-prompt.json
 ```
 
@@ -164,10 +207,28 @@ refuses runs that used different tasks.
 
 ## 3. Judge threshold
 
-**Status: not run yet. This section describes the method only.**
-
 The judge says whether evidence supports a claim and how sure it is. A claim is accepted only when the answer is
 `supported` and the confidence reaches a threshold.
+
+### Results
+
+Run on 13 December 2026 with `typesafe/jev-1.14`: [`judge.json`](../data/evals/results/judge.json).
+
+| Label \ judge | supported | partial | unsupported |
+|---|---|---|---|
+| supported | 12 | 0 | 0 |
+| partial | 0 | 7 | 2 |
+| unsupported | 0 | 0 | 10 |
+
+| Threshold | Accepted | Wrongly accepted | Precision | Recall |
+|---|---|---|---|---|
+| 0.50 to 0.70 | 10 | 0 | 1.00 | 0.83 |
+| 0.75 to 0.85 (0.80 in use) | 9 | 0 | 1.00 | 0.75 |
+| 0.90 | 8 | 0 | 1.00 | 0.67 |
+| 0.95 | 5 | 0 | 1.00 | 0.42 |
+
+The rule below would choose 0.70. The project keeps 0.80: the difference is one claim, and a good claim that is refused
+gets rewritten, while a wrong one would reach the reader.
 
 ### Data
 
