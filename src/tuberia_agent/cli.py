@@ -1,0 +1,85 @@
+"""The command line: ask for a brief, review one, rebuild the snapshot."""
+
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from tuberia_agent.config import Settings
+from tuberia_agent.domain.run import RunResult, StepFinished, StepStarted
+from tuberia_agent.ui.export import to_markdown
+
+app = typer.Typer(no_args_is_help=True, add_completion=False, help="TuberIA Research on the command line.")
+
+
+@app.command()
+def ask(
+    question: str,
+    share: Annotated[bool, typer.Option(help="Give the trace a public link. Snapshot only.")] = False,
+) -> None:
+    """Research a question and print the brief it leaves. Calls paid models."""
+    from tuberia_agent.bootstrap import MissingKey, build_researcher  # loads the agent, so only when asked
+
+    settings = Settings()
+    try:
+        researcher = build_researcher(settings.model_copy(update={"share_traces": share}))
+    except MissingKey as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(2) from None
+    for event in researcher.run(question, session_id="cli"):
+        match event:
+            case StepStarted():
+                typer.echo(f"  {event.tool}: {event.detail}", err=True)
+            case StepFinished():
+                typer.echo(f"    {'ok' if event.ok else 'failed'}: {event.detail}", err=True)
+            case RunResult():
+                _print_result(event)
+                if event.brief is None:
+                    raise typer.Exit(1)
+
+
+@app.command()
+def review(
+    brief_id: str,
+    approve: Annotated[bool, typer.Option("--approve/--reject", help="Your decision. It is final.")],
+    note: str = "",
+) -> None:
+    """Record your decision on a saved brief."""
+    from tuberia_agent.bootstrap import build_researcher
+
+    try:
+        brief = build_researcher().review(brief_id, approved=approve, note=note)
+    except (LookupError, ValueError) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from None
+    typer.echo(f"{brief.brief_id}: {brief.status.value}")
+
+
+@app.command()
+def rebuild(data_dir: Path = Path("data")) -> None:
+    """Rebuild silver, gold and the manifest from the bronze files. Needs no key."""
+    from tuberia_agent.data.embedding import FastEmbedEmbedder
+    from tuberia_agent.data.pipeline import build_library
+
+    manifest = build_library(data_dir, FastEmbedEmbedder())
+    typer.echo(", ".join(f"{count} {name}" for name, count in manifest.counts.items()))
+
+
+def _print_result(result: RunResult) -> None:
+    if result.brief:
+        typer.echo(to_markdown(result.brief, trace_url=result.trace_url))
+    elif result.report:
+        for problem in result.report.problems:
+            typer.echo(f"- {problem.claim}\n  {problem.reason}")
+    usage = result.usage
+    cost = "unknown" if usage.cost_usd is None else f"${usage.cost_usd:.4f}"
+    typer.echo(
+        f"\n{result.outcome.value}: {result.message}\n"
+        f"{usage.model_calls} model calls, {usage.tool_calls} tool calls, {usage.seconds:.0f} s, "
+        f"agent model cost {cost}",
+        err=True,
+    )
+    if result.brief:
+        typer.echo(f"Brief id: {result.brief.brief_id}", err=True)
+    if result.trace_url:
+        typer.echo(f"Trace: {result.trace_url}", err=True)
