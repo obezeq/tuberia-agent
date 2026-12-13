@@ -28,9 +28,9 @@ Each question has the video that answers it and the second, or seconds, where it
 Every question is in one of two fixed groups: **tuning** (33), used to make choices, and **held out** (52), used only
 to report. Questions about the same moment are always in the same group.
 
-Two choices were made on the tuning group. The first is about keywords. The agent picks up to three keywords for word search, and this evaluation
-has no agent, so a rule picks them: names first, then the longest words. The other rule tried, only the longest
-words, found the right video first in 55% of the tuning questions, against 67%.
+Two choices were made on the tuning group. The first is about keywords. The agent picks up to three for word search,
+and this evaluation has no agent, so a rule picks them: names first, then the longest words. The other rule tried,
+only the longest words, found the right video first in 55% of the tuning questions, against 67%.
 
 The second is the order of the passages that merged search shows for a video. The first version took turns between
 the two searches. Now the passages found by meaning come first, and word matches fill the places that are left:
