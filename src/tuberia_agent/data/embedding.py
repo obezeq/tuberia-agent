@@ -39,7 +39,10 @@ class FastEmbedEmbedder:
         from fastembed import TextEmbedding  # slow to import, and only needed here
         from tokenizers import Tokenizer
 
-        self._model = TextEmbedding(self.model_name, cache_dir=cache_dir, threads=threads)
+        # Without the arena the process stays under 1 GB, which the free hosting plan needs.
+        self._model = TextEmbedding(
+            self.model_name, cache_dir=cache_dir, threads=threads, enable_cpu_mem_arena=False
+        )
         # fastembed counts tokens after cutting at the limit, which would hide texts that are too long.
         model: Any = self._model.model  # the tokenizer is missing from fastembed's type hints
         self._full_tokenizer = Tokenizer.from_str(model.tokenizer.to_str())
