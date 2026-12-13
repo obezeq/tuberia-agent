@@ -3,6 +3,8 @@ name = "tuberia-agent"
 version = "0.1.0"
 description = "TuberIA Research: an agent that researches a library of video summaries and leaves a checked, cited brief for a person to approve."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.14"
 dependencies = [
   "deepagents>=0.7.49,<0.8",
@@ -20,13 +22,30 @@ dependencies = [
   "fastembed>=0.7,<1",
   "streamlit>=1.50,<2",
   "typer>=0.16,<1",
+  "mcp>=2.3,<3",
+  "mcp-types>=2.3,<3",
+  "httpx2>=2.18,<3",
+  "anyio>=4.16,<5",
+  "openrouter>=1.3,<2",
+  "langchain-core>=1.9,<2",
+  "opentelemetry-api>=1.46,<2",
+  "opentelemetry-sdk>=1.46,<2",
 ]
 
 [project.scripts]
 tuberia-agent = "tuberia_agent.cli:app"
 
 [dependency-groups]
-dev = ["pytest>=8.4", "pytest-cov>=6", "ruff>=0.12", "mypy>=1.16", "pre-commit>=4"]
+dev = [
+    "pytest>=8.4",
+    "pytest-cov>=6",
+    "ruff>=0.12",
+    "mypy>=1.16",
+    "pre-commit>=4",
+    "uvicorn>=0.56.0",
+    "starlette>=1.10.0",
+    "jsonschema>=4.26.0",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -45,7 +64,7 @@ ignore = ["S101"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["src"]
+files = ["src", "streamlit_app.py"]
 plugins = ["pydantic.mypy"]
 [[tool.mypy.overrides]]
 module = ["fastembed.*", "streamlit.*", "duckdb.*"]
