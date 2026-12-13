@@ -15,6 +15,7 @@ from tuberia_agent.config import Settings
 from tuberia_agent.data import embedding, pipeline
 from tuberia_agent.domain.brief import Brief, BriefDraft, CheckReport, Claim, ClaimProblem, Review, Section
 from tuberia_agent.domain.evidence import Evidence, Passage, PassageKind, Video
+from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Outcome, RunEvent, RunResult, StepFinished, StepStarted, Usage
 
 VIDEO = Video(video_id="v1", youtube_id="abcdefghijk", title="On naps", channel="Sleep Lab")
@@ -57,10 +58,12 @@ class FakeResearcher:
     def __init__(self, result: RunResult) -> None:
         self.result = result
         self.asked: list[str] = []
+        self.languages: list[Language | None] = []
         self.reviews: list[tuple[str, bool, str]] = []
 
-    def run(self, question: str, **_: Any) -> Iterator[RunEvent]:
+    def run(self, question: str, *, session_id: str, language: Language | None = None) -> Iterator[RunEvent]:
         self.asked.append(question)
+        self.languages.append(language)
         yield StepStarted(step_id="1", tool="search_library", detail="naps")
         yield StepFinished(step_id="1", tool="search_library", detail="1 video, 1 passage")
         yield StepFinished(step_id="2", tool="get_summary", detail="No such video", ok=False)
@@ -104,6 +107,7 @@ def test_ask_prints_the_brief_apart_from_the_progress(monkeypatch: pytest.Monkey
     assert result.exit_code == 0
     assert researcher.asked == ["Do naps help?"]
     assert "Short naps help." in result.stdout
+    assert Settings().agent_model in result.stdout
     assert "https://www.youtube.com/watch?v=abcdefghijk&t=60s" in result.stdout
     assert "search_library" not in result.stdout
     assert "  search_library: naps\n    ok: 1 video, 1 passage\n    failed: No such video" in result.stderr
@@ -112,6 +116,25 @@ def test_ask_prints_the_brief_apart_from_the_progress(monkeypatch: pytest.Monkey
     assert "Brief id: b1" in result.stderr
     assert "Trace: https://trace.test/1" in result.stderr
     assert not given[0].share_traces
+
+
+def test_the_language_can_be_chosen(monkeypatch: pytest.MonkeyPatch) -> None:
+    researcher, _ = use(monkeypatch)
+
+    run("ask", "Do naps help?")
+    run("ask", "Do naps help?", "--language", "pt-BR")
+
+    assert researcher.languages == [None, Language.PORTUGUESE]
+
+
+def test_a_rejection_needs_a_reason(monkeypatch: pytest.MonkeyPatch) -> None:
+    researcher, _ = use(monkeypatch)
+
+    result = run("review", "b1", "--reject")
+
+    assert result.exit_code == 2
+    assert "Say why" in result.stderr
+    assert researcher.reviews == []
 
 
 def test_a_trace_is_public_only_when_asked_for(monkeypatch: pytest.MonkeyPatch) -> None:

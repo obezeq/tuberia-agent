@@ -6,6 +6,7 @@ from typing import Annotated
 import typer
 
 from tuberia_agent.config import Settings
+from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import RunResult, StepFinished, StepStarted
 from tuberia_agent.ports import Researcher
 from tuberia_agent.ui.export import to_markdown
@@ -16,18 +17,21 @@ app = typer.Typer(no_args_is_help=True, add_completion=False, help="TuberIA Rese
 @app.command()
 def ask(
     question: str,
+    language: Annotated[
+        Language | None, typer.Option(help="Write the brief in this language. Default: the question's.")
+    ] = None,
     share: Annotated[bool, typer.Option(help="Give the trace a public link. Snapshot only.")] = False,
 ) -> None:
     """Research a question and print the brief it leaves. Calls paid models."""
-    researcher = _researcher(Settings().model_copy(update={"share_traces": share}))
-    for event in researcher.run(question, session_id="cli"):
+    settings = Settings().model_copy(update={"share_traces": share})
+    for event in _researcher(settings).run(question, session_id="cli", language=language):
         match event:
             case StepStarted():
                 typer.echo(f"  {event.tool}: {event.detail}", err=True)
             case StepFinished():
                 typer.echo(f"    {'ok' if event.ok else 'failed'}: {event.detail}", err=True)
             case RunResult():
-                _print_result(event)
+                _print_result(event, settings.agent_model)
                 if event.brief is None:
                     raise typer.Exit(1)
 
@@ -38,7 +42,10 @@ def review(
     approve: Annotated[bool, typer.Option("--approve/--reject", help="Your decision. It is final.")],
     note: str = "",
 ) -> None:
-    """Record your decision on a saved brief."""
+    """Record your decision on a saved brief. A rejection needs a reason in --note."""
+    if not approve and not note.strip():
+        typer.echo("Say why you reject it, with --note.", err=True)
+        raise typer.Exit(2)
     researcher = _researcher(Settings())
     try:
         brief = researcher.review(brief_id, approved=approve, note=note)
@@ -68,9 +75,9 @@ def _researcher(settings: Settings) -> Researcher:
         raise typer.Exit(2) from None
 
 
-def _print_result(result: RunResult) -> None:
+def _print_result(result: RunResult, model: str) -> None:
     if result.brief:
-        typer.echo(to_markdown(result.brief, trace_url=result.trace_url))
+        typer.echo(to_markdown(result.brief, trace_url=result.trace_url, model=model))
     elif result.report:
         for problem in result.report.problems:
             typer.echo(f"- {problem.claim}\n  {problem.reason.replace('\n', '\n  ')}")
