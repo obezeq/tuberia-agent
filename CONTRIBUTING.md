@@ -64,15 +64,29 @@ Tools read by default. A tool that writes needs a reason and a check enforced in
 
 ## Evals
 
-Tests check the code. Evals check the agent: whether it finds the right videos, whether its claims match the cited moments, and whether it says so when the library has no answer.
+Tests check the code. Evals check the agent and its parts. There are three, and [Evaluation](docs/evaluation.md) explains their data, checks and limits.
 
-They call a real model, so they need `OPENROUTER_API_KEY`, they cost money and their results vary between runs. They never run in CI. Run them by hand when you change a prompt, a tool or the model, and report:
+| Command | What it measures | Cost |
+| --- | --- | --- |
+| `uv run python -m tuberia_agent.evals retrieval --split tuning` | Whether search finds the right video and moment | Free, no key |
+| `uv run python -m tuberia_agent.evals agent --label my-change` | Whether the agent does what 15 tasks ask | Calls paid models |
+| `uv run python -m tuberia_agent.evals judge` | Whether the judge agrees with 31 labelled claims | Calls a paid model |
 
-- the commit, the model and the number of runs;
+The paid ones need `OPENROUTER_API_KEY`, and their results vary between runs. They never run in CI. Results go to `var/evals/`, which Git ignores, and an existing file is never replaced.
+
+Run the one that fits your change: `retrieval` for search or data, `agent` for the prompt, the skill, a tool or the model, and `judge` for the judge or its question. When you edit the prompt or the skill, also change `PROMPT_VERSION` in `src/tuberia_agent/agent/prompt.py`. Use `--repeat 3` before you trust a difference, and compare two runs with:
+
+```bash
+uv run python -m tuberia_agent.evals compare var/evals/before.json var/evals/after.json
+```
+
+In the pull request, report:
+
+- the commit, the model, the prompt version and the number of attempts;
 - the results before and after, including what got worse;
-- a trace of one failure, with keys and personal data removed.
+- a trace of one failure, without keys or personal data.
 
-Do not publish a number you did not measure. If you could not run the evals, say so in the pull request.
+Make choices on the `tuning` questions, and use the held-out ones only to report. Do not publish a number you did not measure. If you could not run the evals, say so in the pull request.
 
 ## Data
 
