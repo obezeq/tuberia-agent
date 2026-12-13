@@ -6,12 +6,15 @@ from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
 from typing import Any
 
+import httpx
 import pytest
+from pydantic import SecretStr
 
 from tuberia_agent.config import Settings
 from tuberia_agent.domain.brief import Claim, Support, Verdict
 from tuberia_agent.domain.evidence import Evidence
-from tuberia_agent.observability.judge import TracedJudge
+from tuberia_agent.judges import JevJudge
+from tuberia_agent.observability.judge import TracedJudge, report_judge_call
 from tuberia_agent.observability.tracer import LangfuseTracer, NullTracer, create_tracer
 
 from .builders import evidence, saved, verdict
@@ -150,6 +153,55 @@ def test_judge_calls_are_evaluators_inside_the_run(tracer: LangfuseTracer, recor
     assert call.parent is not None
     assert root.context is not None
     assert call.parent.span_id == root.context.span_id
+
+
+def test_each_judge_call_carries_its_own_price(tracer: LangfuseTracer, recorder: Recorder) -> None:
+    def price_by_claim(request: httpx.Request) -> httpx.Response:
+        tokens = len(json.loads(request.content)["state"]["claim"])
+        usage = {"input_tokens": tokens, "output_tokens": 3, "cost": tokens / 1000}
+        return httpx.Response(
+            200,
+            json={
+                "answers": {"support": {"type": "choice", "choice": "supported", "confidence": 1}},
+                "usage": usage,
+            },
+        )
+
+    jev = JevJudge(SecretStr("k"), transport=httpx.MockTransport(price_by_claim), observer=report_judge_call)
+    judge = TracedJudge(jev, tracer)
+    claims = [Claim(text="x" * length, evidence_ids=("E1",)) for length in (5, 7, 11)]
+    with tracer.start_run("r", "q", "s", "snapshot"), ThreadPoolExecutor(3) as pool:
+        calls = [pool.submit(copy_context().run, judge.judge, one, (evidence(1),)) for one in claims]
+        assert all(call.result().support is Support.SUPPORTED for call in calls)
+
+    recorder.flush()
+    spans = recorder.exporter.get_finished_spans()
+    claim_of = {
+        span.context.span_id: json.loads(str((span.attributes or {})["langfuse.observation.input"]))["claim"]
+        for span in spans
+        if span.name == "judge-claim" and span.context
+    }
+    priced = {}
+    for span in spans:
+        if span.name == "judge-model" and span.parent:
+            attributes = dict(span.attributes or {})
+            assert attributes["langfuse.observation.type"] == "generation"
+            assert attributes["langfuse.observation.model.name"] == "typesafe/jev-1.14"
+            usage = json.loads(str(attributes["langfuse.observation.usage_details"]))
+            cost = json.loads(str(attributes["langfuse.observation.cost_details"]))
+            priced[claim_of[span.parent.span_id]] = (usage, cost)
+    assert priced == {
+        one.text: ({"input": len(one.text), "output": 3}, {"total": len(one.text) / 1000}) for one in claims
+    }
+
+
+def test_a_price_reported_outside_a_run_goes_nowhere(tracer: LangfuseTracer, recorder: Recorder) -> None:
+    refuse = httpx.MockTransport(lambda request: httpx.Response(500))
+    jev = JevJudge(SecretStr("k"), transport=refuse, observer=report_judge_call)
+    assert TracedJudge(jev, tracer).judge(CLAIM, (evidence(1),)).support is Support.UNANSWERED
+    with tracer.start_run("r", "q", "s", "snapshot"):
+        TracedJudge(jev, tracer).judge(CLAIM, (evidence(1),))
+    assert "langfuse.observation.cost_details" not in (recorder.spans["judge-model"].attributes or {})
 
 
 def test_an_unanswered_judge_call_stands_out(tracer: LangfuseTracer, recorder: Recorder) -> None:

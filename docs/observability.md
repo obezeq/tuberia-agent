@@ -25,6 +25,7 @@ One run is one trace, named `research-run`. The trace id is derived from the run
 | Tool calls, such as `search_library` | tool | Arguments, result, duration, and the error if it failed |
 | Library calls, named `tools/call ...` | tool | Which MCP tool was called and how long it took |
 | `judge-claim` | evaluator | The claim, the evidence sent to the judge, the verdict, its confidence and the judge's name |
+| `judge-model`, inside `judge-claim` | generation | The judge model, its tokens, and the cost in USD that OpenRouter returned |
 
 The trace also carries the session id, the prompt version, and two tags: the library mode (`snapshot` or `live`) and the model.
 
@@ -63,7 +64,7 @@ How to read them:
 2. Follow the tool calls in order. A normal run searches, reads summaries, checks the draft and saves it.
 3. If `outcome` is `check_failed`, open the last `check_brief`. Its `judge-claim` children show each claim beside the evidence the judge saw.
 4. If `outcome` is `incomplete`, look at the last span. A root marked as a warning means the run was interrupted.
-5. For cost, use the total of the trace. It covers the agent's model calls. Judge calls are **not** included, because a verdict does not carry its price.
+5. For cost, use the total of the trace. It is meant to cover the agent's model calls and the judge's. For one of them alone, filter by model. A call that OpenRouter returned no price for, such as a judge call that failed, adds nothing. The cost printed by the command line and shown on the page is the **agent model only**, so it is lower than the total of the trace.
 
 Filter by tag to compare models or modes, by version to compare prompts, and by session to see the runs of one visit.
 

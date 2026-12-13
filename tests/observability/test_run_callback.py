@@ -80,6 +80,7 @@ def test_only_model_tool_and_judge_spans_under_one_root(tracer: LangfuseTracer, 
         "ScriptedModel",
         "check_brief",
         "judge-claim",
+        "judge-model",
         "research-question",
     ]
     names = {span.context.span_id: span.name for span in spans if span.context}
@@ -92,6 +93,7 @@ def test_only_model_tool_and_judge_spans_under_one_root(tracer: LangfuseTracer, 
         "ScriptedModel": "research-question",
         "check_brief": "research-question",
         "judge-claim": "check_brief",
+        "judge-model": "judge-claim",
     }
     assert all((span.attributes or {})["session.id"] == "s" for span in spans)
 

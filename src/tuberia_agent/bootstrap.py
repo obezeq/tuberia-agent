@@ -15,7 +15,7 @@ from tuberia_agent.judges import JevJudge
 from tuberia_agent.library.client import McpLibrary, live_target
 from tuberia_agent.library.meaning import LocalQueryEmbedder
 from tuberia_agent.library.server import build_snapshot_server
-from tuberia_agent.observability.judge import TracedJudge
+from tuberia_agent.observability.judge import TracedJudge, report_judge_call
 from tuberia_agent.observability.tracer import create_tracer
 from tuberia_agent.ports import ClaimJudge
 from tuberia_agent.research.checking import BriefChecker
@@ -80,7 +80,7 @@ def describe_library(settings: Settings | None = None) -> LibraryOverview:
 
 
 def _judge(settings: Settings, key: SecretStr) -> ClaimJudge:
-    return JevJudge(key, model=settings.judge_model)
+    return JevJudge(key, model=settings.judge_model, observer=report_judge_call)
 
 
 def _openrouter_key(settings: Settings) -> SecretStr:
