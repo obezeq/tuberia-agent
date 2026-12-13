@@ -1,0 +1,173 @@
+{
+  "video_id": "AwYYpXfFM9k",
+  "title": "¿Qué es JEV? El NUEVO MODELO GENERALISTA del que todos hablan",
+  "channel": "Dot CSV Lab",
+  "url": "https://www.youtube.com/watch?v=AwYYpXfFM9k",
+  "duration_sec": 1371,
+  "language": "en",
+  "summary_date": "2026-10-21",
+  "headline": "JEV classified Carlos’s videos faster and at lower cost than GPT-5.6 Luna",
+  "tldr": "Carlos presents JEV as a general decision model that classifies directly, making many choices faster and cheaper than language models. In his channel-video tests, it outpaced GPT-5.6 Luna and cost 0.0046 versus 0.015, but he warns that generality does not guarantee domain expertise.",
+  "topics": [
+    "artificial intelligence",
+    "classification",
+    "decision models",
+    "language models",
+    "computer control"
+  ],
+  "chapters": [
+    {
+      "title": "JEV as a decision model",
+      "gist": "Carlos contrasts language models that generate tokens with JEV, which directly classifies inputs into decisions.",
+      "start_sec": 0
+    },
+    {
+      "title": "Why speed and price matter",
+      "gist": "JEV's architecture makes classification cheaper and faster, even though the underlying idea is not new.",
+      "start_sec": 272
+    },
+    {
+      "title": "Applications beyond text",
+      "gist": "Examples include Doom, outfit selection, procedural game assets, ad audiences, and browser control.",
+      "start_sec": 520
+    },
+    {
+      "title": "A channel-video classification test",
+      "gist": "Carlos compares JEV with GPT-5.6 Luna on video categorization and demonstrates dynamically assigned classes.",
+      "start_sec": 795
+    },
+    {
+      "title": "Learning routes and limitations",
+      "gist": "JEV can construct learning paths, but a trading-bot loss illustrates why its generality does not guarantee domain expertise.",
+      "start_sec": 1132
+    },
+    {
+      "title": "Open alternatives",
+      "gist": "Carlos names an open model with multimodal vision as an emerging alternative to JEV.",
+      "start_sec": 1313
+    }
+  ],
+  "sections": [
+    {
+      "heading": "JEV skips token-by-token output to make decisions",
+      "start_sec": 30,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Carlos describes a language model as taking context and predicting the next token repeatedly, which lets it produce text and perform tasks such as classifying reviews as positive, neutral, or negative [61] [91]. JEV, presented by Type Safe, keeps the ability to understand varied inputs and tasks but outputs a classification directly instead of generating a verbal answer token by token [181] [211].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Carlos calls JEV a general-purpose decision model: it can be asked to handle different classification tasks without being retrained for each one, and he says its main advantage over language models is speed and cost [241]. He concedes that the broad classification idea is not new; he argues that the cheaper, faster implementation still makes JEV useful, invoking the Jevons paradox: cheaper technology can become accessible and therefore get used more [272] [303] [333].",
+          "moments": []
+        },
+        {
+          "heading": "Pricing",
+          "text": "Carlos says JEV charges for input tokens but makes output tokens free because it does not autoregressively generate an answer; he characterizes it as a single inference pass [426] [457]. He says frontier language models may make better decisions, but argues that not every decision needs that level of intelligence and describes JEV as an order of magnitude cheaper than GPT-5.6 Luna, with a comparison against Terra and Sonnet 5 also showing a price gap of nearly two orders of magnitude [364] [396] [426].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Fast classification suits many interactive tasks",
+      "start_sec": 520,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "In a Doom example, JEV chooses movements from the game’s internal state rather than seeing screen pixels; Carlos says it plays reasonably well without specific training, although a purpose-trained AI could play much better [520] [550]. Other demonstrations use it to select outfits from a catalog in response to a user’s request, choose game assets based on a character’s jump, and classify which audiences different ads might reach [580] [610] [640]. Carlos notes that these tasks could also be handled with conventional programming, and says the point is how readily the general classifier can be applied [610] [671].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Carlos argues that computer control is a particularly suitable use: an agent needs to make quick, inexpensive choices about actions such as clicking buttons and filling forms [671] [702]. In a Google Flights demonstration, JEV acts on browser state rather than interpreting the screen, and the possible elements and information to use must be specified in advance [733]. Carlos predicts that major labs will adopt similar models alongside language models, not replace them, to speed up decisions in agent workflows [764] [795].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Carlos’s tests show speed and classification differences",
+      "start_sec": 795,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Carlos builds a tool over his channel’s video metadata and transcripts, then asks JEV to identify videos about model interpretability. He describes the task as a yes-or-no classification with a score that can be compared against a chosen threshold [826] [857] [887]. In his comparison, JEV finishes first and makes fewer errors than GPT-5.6 Luna; he reports costs of 0.0046 for JEV and 0.015 for GPT-5.6 Luna, which he estimates as about three times more expensive [918] [949].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "He then sends batches of 20 videos and asks for AI-fundamentals classifications. Carlos says GPT-5.6 Luna is slower and marks nearly all videos as fundamentals, while JEV selects examples such as supervised and unsupervised learning, machine learning, neural networks, convolutional neural networks, Transformers, and attention [979] [1010]. For programming tutorials, he says GPT-5.6 Luna includes an AlphaCode video that is not really a programming tutorial, while JEV excludes it and costs a quarter as much [1040] [1071]. He also demonstrates creating new categories without training, including robotics and generative AI [1071] [1101].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Learning paths are useful, but generality has limits",
+      "start_sec": 1132,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Carlos proposes using JEV to build viewer-specific learning routes through his channel’s videos. His example route starts with machine learning and neural networks, then can be adjusted when a jump to Transformers’ attention seems too abrupt: the viewer can insert gradient descent, its programming tutorial, and overfitting before continuing [1132] [1162] [1192]. A second route organizes videos about the chronological development of language models, including GPT-2, GPT-3, and ChatGPT [1222].",
+          "moments": []
+        },
+        {
+          "heading": "Caveat",
+          "text": "Carlos recounts a tweet about a real-time trading bot built in a morning and an afternoon that had already lost more than $30,000; he uses it to warn that cheap, fast, general decision-making does not make JEV the best decision-maker for every domain [1252]. He says specialized classifiers can be better for their trained tasks, while JEV trades some task-specific performance for flexibility and low cost; he presents it as a tool for experimentation, not something to entrust with every decision [1252] [1283].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Carlos says open-source developers are producing alternatives, including Diffusion Gemma as JEV, which he describes as open and multimodal, with vision that lets it make decisions based on what it sees [1313].",
+          "moments": []
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    {
+      "text": "Carlos’s central claim is that JEV classifies directly rather than generating token by token, giving it a flexible way to make decisions at lower cost and higher speed.",
+      "start_sec": 181
+    },
+    {
+      "text": "In Carlos’s video tests, JEV finished faster and made fewer interpretability errors than GPT-5.6 Luna, costing 0.0046 versus 0.015.",
+      "start_sec": 918
+    },
+    {
+      "text": "Carlos cautions that JEV’s generality does not make it best for every domain; a trading bot described in a tweet had lost more than $30,000.",
+      "start_sec": 1252
+    },
+    {
+      "text": "JEV can classify varied tasks without task-specific training, including video categories and learning routes that viewers can adjust when a step seems too abrupt.",
+      "start_sec": 1071
+    },
+    {
+      "text": "Carlos says JEV’s computer-control examples use browser state, not screen vision, and require possible interactions to be specified in advance.",
+      "start_sec": 733
+    }
+  ],
+  "open_questions": [],
+  "disagreements": [],
+  "quotes": [
+    {
+      "text": "Ultimately, what you want is for the model to classify, not verbalize the result of that classification.",
+      "speaker": "Carlos",
+      "start_sec": 211,
+      "verbatim": false,
+      "verified": true
+    },
+    {
+      "text": "The output tokens are completely free.",
+      "speaker": "Carlos",
+      "start_sec": 457,
+      "verbatim": false,
+      "verified": true
+    },
+    {
+      "text": "Because it is general, because it is so versatile, it will never be as good as a classifier we have trained directly for those tasks.",
+      "speaker": "Carlos",
+      "start_sec": 1283,
+      "verbatim": false,
+      "verified": true
+    }
+  ]
+}

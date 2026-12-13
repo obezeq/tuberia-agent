@@ -1,0 +1,165 @@
+{
+  "video_id": "bHIhgxav9LY",
+  "title": "The Big Misconception About Electricity",
+  "channel": "Veritasium",
+  "url": "https://www.youtube.com/watch?v=bHIhgxav9LY",
+  "duration_sec": 888,
+  "language": "en",
+  "summary_date": "2026-10-21",
+  "headline": "Electromagnetic fields, not electrons, deliver power from wires to devices",
+  "tldr": "Electromagnetic fields around wires carry power; electrons mainly oscillate or drift locally rather than transporting energy from plant to home. Poynting's vector traces the flow from source into a device, and predicts a bulb one meter away lights in roughly 1/c seconds.",
+  "topics": [
+    "electricity",
+    "electromagnetic fields",
+    "poynting vector",
+    "alternating current",
+    "submarine cables"
+  ],
+  "chapters": [
+    {
+      "title": "The long-wire bulb question",
+      "gist": "A bulb one meter from a battery is connected by wires 300,000 kilometers long; the narrator asks how quickly it lights.",
+      "start_sec": 0
+    },
+    {
+      "title": "Why the electron story fails",
+      "gist": "The familiar account of electrons carrying power from a power plant fails at transformer gaps and cannot explain one-way energy flow.",
+      "start_sec": 62
+    },
+    {
+      "title": "Fields carry electromagnetic energy",
+      "gist": "Maxwell's equations and Poynting's vector describe energy moving through electromagnetic fields.",
+      "start_sec": 185
+    },
+    {
+      "title": "Energy flows around the circuit",
+      "gist": "Surface charges and current create surrounding fields that direct energy from a battery into a bulb.",
+      "start_sec": 339
+    },
+    {
+      "title": "AC, cables, and the answer",
+      "gist": "The field account explains AC power and submarine cable failures; the nearby bulb lights in roughly 1/c seconds.",
+      "start_sec": 555
+    }
+  ],
+  "sections": [
+    {
+      "heading": "The nearby bulb lights almost immediately",
+      "start_sec": 0,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "The narrator asks how soon a bulb will light when a battery and switch are connected to it by two wires, each 300,000 kilometers long, even though the bulb is only one meter away [0]. Assuming zero wire resistance and a bulb that lights as soon as current passes, the answer given later is roughly 1/c seconds—not a second for a signal to travel along the wire [30] [711]. The electric and magnetic fields can reach the bulb through the nearby space in a few nanoseconds, setting the delay; the bulb initially receives only a fraction of the battery's voltage, depending on the line and bulb impedances [711] [744].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "The electron story cannot explain power delivery",
+      "start_sec": 62,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "The usual teaching analogy treats power lines as tubing: a power station pushes and pulls electrons, and electrons passing through a toaster's resistance release heat [93]. The narrator says this account is wrong: grid electricity is AC, so electrons oscillate rather than traveling from the power plant to the home, and transformers contain separate coils with gaps that electrons cannot cross [62] [123]. It also leaves unexplained why electrons moving back toward the source would not carry energy back with them; the narrator rejects the claims that electrons themselves carry the energy through a continuous loop and dissipate it in the device [154] [185].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Poynting's vector tracks energy in fields",
+      "start_sec": 185,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Maxwell described light as oscillating electric and magnetic fields, and his equations govern their behavior [185]. In 1883, John Henry Poynting derived a way to track local energy flow: the Poynting vector S equals 1/μ₀ times E × B, the cross product of the electric and magnetic fields [216] [247] [277]. For light, the vector points in the direction energy travels; the narrator says the same calculation applies whenever electric and magnetic fields coincide, not only to light [308] [339].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Fields deliver energy around the circuit",
+      "start_sec": 369,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "When a battery joins a circuit, its electric field extends through it at light speed, shifting electrons and creating surface charges on the conductors [369]. Those charges establish an electric field inside the wires; electrons drift at about a tenth of a millimeter per second, while the charges and current also create electric and magnetic fields outside the wires [399]. Applying the Poynting vector, the narrator traces energy outward from the battery, along the wire-surrounding fields, and inward from all around the bulb; the fields, not the slowly drifting electrons, carry it [430] [463] [493] [525].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "AC and cables confirm the field account",
+      "start_sec": 555,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "With AC, current reverses every half-cycle, but electric and magnetic fields reverse together, so the Poynting vector still points from source to bulb [555]. The narrator connects this account to the first Trans Atlantic cable, laid in 1858, which worked for about a month and suffered severe signal distortion that made dots and dashes hard to distinguish [618]. William Thomson thought signals moved like water through a rubber tube; Heaviside and Fitzgerald argued that fields around the wires carried energy and information, a view the narrator says proved correct [650]. The cable's iron sheath increased capacitance and interfered with field propagation; the narrator adds that power lines are generally suspended high to leave an insulating air gap from the ground [650] [680].",
+          "moments": []
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    {
+      "text": "The narrator's central claim is that electromagnetic fields carry electrical energy around conductors; electrons in the wires do not transport it from source to device.",
+      "start_sec": 185
+    },
+    {
+      "text": "In the giant-wire thought experiment, the bulb lights in roughly 1/c seconds because fields reach the bulb one meter away in a few nanoseconds.",
+      "start_sec": 711
+    },
+    {
+      "text": "Poynting's vector, S = 1/μ₀ E × B, gives the energy-flow direction; in the circuit, it points from the battery through surrounding fields into the bulb.",
+      "start_sec": 277
+    },
+    {
+      "text": "For AC, both fields reverse together each half-cycle, leaving the energy flux directed from the power source toward the bulb.",
+      "start_sec": 555
+    },
+    {
+      "text": "The narrator says the 1858 Trans Atlantic cable's iron sheath impeded field propagation by increasing capacitance, while field-based explanations of signal transmission prevailed.",
+      "start_sec": 618
+    }
+  ],
+  "open_questions": [],
+  "disagreements": [
+    {
+      "topic": "How signals travel through submarine cables",
+      "positions": [
+        {
+          "speaker": "William Thomson",
+          "position": "He thought electrical signals moved through submarine cables like water flowing through a rubber tube [650]."
+        },
+        {
+          "speaker": "Heaviside and Fitzgerald",
+          "position": "They argued that fields around the wires carried energy and information; the narrator says their view proved correct [650]."
+        }
+      ],
+      "resolved": "yes",
+      "start_sec": 650
+    }
+  ],
+  "quotes": [
+    {
+      "text": "My claim in this video is that all of that is false.",
+      "speaker": "Veritasium narrator",
+      "start_sec": 185,
+      "verbatim": true,
+      "verified": true
+    },
+    {
+      "text": "the energy is flowing through the space around the conductor",
+      "speaker": "Unnamed interviewee",
+      "start_sec": 493,
+      "verbatim": true,
+      "verified": true
+    },
+    {
+      "text": "it's not really what's happening in the wires that matters, it's what happens around the wires.",
+      "speaker": "Veritasium narrator",
+      "start_sec": 711,
+      "verbatim": true,
+      "verified": true
+    }
+  ]
+}

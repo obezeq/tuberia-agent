@@ -1,0 +1,183 @@
+{
+  "video_id": "wr6PMD06hP0",
+  "title": "Why You're Getting Zero Replies To Your Cold Emails",
+  "channel": "Y Combinator",
+  "url": "https://www.youtube.com/watch?v=wr6PMD06hP0",
+  "duration_sec": 762,
+  "language": "en",
+  "summary_date": "2026-10-21",
+  "headline": "The presenter recommends 100 hand-written outreaches before automating",
+  "tldr": "The presenter recommends at least 100 hand-written outreaches before automating, so founders can learn whether targeting, copy, or deliverability is failing. Target buyers with a clear need, write short messages, follow up, and use customer feedback to improve.",
+  "topics": [
+    "cold email",
+    "sales outreach",
+    "customer targeting",
+    "linkedin",
+    "founder sales"
+  ],
+  "chapters": [
+    {
+      "title": "Start manually and target carefully",
+      "gist": "The presenter recommends testing 100 hand-written outreaches and prioritizing buyers and companies with the relevant pain.",
+      "start_sec": 1
+    },
+    {
+      "title": "Write a concise, relevant email",
+      "gist": "A strong message explains the buyer's problem, establishes credibility, and makes a specific next step easy.",
+      "start_sec": 252
+    },
+    {
+      "title": "Improve LinkedIn and debug replies",
+      "gist": "The presenter gives profile advice and an ordered checklist for diagnosing low reply rates.",
+      "start_sec": 440
+    },
+    {
+      "title": "Follow up and schedule outbound",
+      "gist": "Follow up several times, respond quickly, and reserve accountable calendar time for outreach.",
+      "start_sec": 568
+    },
+    {
+      "title": "Borrow customer language",
+      "gist": "Ask customers what caught their attention and reuse their own words in future messages.",
+      "start_sec": 661
+    }
+  ],
+  "sections": [
+    {
+      "heading": "Manual outreach reveals what automated campaigns cannot",
+      "start_sec": 32,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Before automating, the presenter recommends doing at least 100 outreaches by hand; a founder who blasts 1,000 automated emails and gets no replies cannot tell whether the problem is messaging, targeting, prospect selection, deliverability, or the subject line [32]. For each prospect, research the person and company, consider that person's specific problem, and work out what might capture their attention; the presenter says this homework generates the strongest outbound ideas [65].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Targeting matters more than polishing copy: a winter-batch company selling infrastructure to senior engineering leaders was instead emailing developer-relations managers, go-to-market managers, and even a customer-success manager [95]. Those mismatched job titles were unlikely to buy regardless of the email, so start with existing customers: identify who pushed the deal forward, signed, or paid, then find similar profiles; also study who has replied to outreach [126]. If there are no customers or replies yet, target the person in an organization with the most to gain—for employee-device security, the presenter contrasts a chief security officer who risks being fired after a breach with an engineering manager who may not want monitoring [159].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Check that each company is actually a fit rather than trusting a list-building search: LinkedIn Sales Navigator results for tech companies can include IT implementation consultancies [189]. Look for intent signals such as job postings or company growth; for compensation-planning software, companies below 100 employees may not have employee levels, while companies above 500 may already have compensation bands, making growth around 100 employees a possible buying signal [221]. For first customers, start with the warm network and ask friends, family, investors, former college roommates, and other acquaintances for interest [252].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "A short email should sell the buyer's outcome",
+      "start_sec": 252,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "The presenter says the most important part of an email is a crisp explanation of how the sender can help with the buyer's problem. Focus on what keeps that buyer up at night, what could get them fired or promoted, and why they should trust the sender; executives care about hitting quarterly targets, not technical details such as fast uploads or a database built in Rust [252]. Keep the product explanation to one sentence, establish credibility with relevant customers or background, and end with a specific request such as a 20-minute call this week; a calendar link or available times can make scheduling easier [285].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Keep emails to roughly five to eight sentences and LinkedIn messages to two to five, cutting filler because prospects skim [345]. In an example email from the founder of Aptton, the presenter praises the informal, jargon-free tone, the founder's prior software-engineering work at Tesla using SMS to convert website visitors into car buyers, and a clear proposal to experiment with AI to reactivate leads [345]. The email also refers to phone numbers collected on the prospect's website and spends little space explaining the product itself [375]. Test subject lines and the first 20 to 30 body characters shown in Gmail's preview; a company selling an openclaw-style agent product got better performance with “broken agents” than the more descriptive “better agents for every workflow” [409].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Profiles and reply rates help locate the bottleneck",
+      "start_sec": 440,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Treat a LinkedIn profile as the platform's equivalent of an email subject line: prospects use it when deciding whether to accept a connection or reply [440]. Use a profile photo, make the banner a clear, jargon-free explanation of the company, rewrite the one-line description and About section concisely, and foreground experience a buyer would value while removing irrelevant material [470]. Build relevant mutual connections, which the presenter calls the strongest predictor of whether someone accepts a connection request, and make adding them a daily habit by using the connection allowance [502].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Two to three replies per 100 emails gives a baseline to improve, according to the presenter [536]. Debug in this order: check whether the person is right, whether the company is right, whether the subject line works, and only then revise the message; next inspect the website and LinkedIn profile, and finally check deliverability [536]. If all six areas seem reasonable and replies remain at zero, the presenter says the problem may be deeper product-market fit [568].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Follow-up and calendar discipline keep deals moving",
+      "start_sec": 568,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Do not stop after one email: the prospect may simply have missed it. The presenter recommends two to four follow-ups spaced a couple of days apart, with a final “breakup message” that gives the prospect an easy, low-pressure way to say the product is not a priority [568]. The presenter says these final messages often get replies, and that accumulated “nos” help improve future targeting; once someone does reply, respond quickly and pursue a calendar booking because, as the presenter puts it, time kills deals [599].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Because founders face competing demands and often avoid outbound, decide how many messages to send each day, how long each usually takes, and when to send them; put the schedule on the calendar or ask a co-founder to hold you accountable [630]. The presenter says follow-through on committed activity is the main difference between founders who succeed and those who do not [661].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Customers provide the language that converts",
+      "start_sec": 661,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "The presenter recommends getting messaging feedback from customers, not friends, advisers, or co-founders [661]. Early in a sales call, ask what caught the customer's attention in the message, then reuse the particular lines they identify; the question also invites them to describe their problems [694]. Ask existing customers what single thing persuaded them to buy and use their phrasing in future outreach, because the presenter says customers write better copy than founders [694].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "The presenter says thousands of personal outbound emails taught him that founder-led outreach becomes easier as customer knowledge accumulates: eventually, a job posting can signal a company's pain, and the founder can learn which pain point resonates with smaller companies [725]. He argues that a salesperson or agency cannot learn a founder's customers as well as the founder can [725].",
+          "moments": []
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    {
+      "text": "The presenter recommends at least 100 hand-written outreaches before automation because a zero-reply automated campaign does not reveal whether targeting, copy, subject line, or deliverability failed.",
+      "start_sec": 32
+    },
+    {
+      "text": "Choose prospects by their buying role and company signals: the presenter says mismatched job titles will not buy regardless of email quality, while job postings and growth can indicate need.",
+      "start_sec": 95
+    },
+    {
+      "text": "The presenter advises a five-to-eight-sentence email that states the buyer's problem, establishes credibility, and asks for a specific next step.",
+      "start_sec": 285
+    },
+    {
+      "text": "Two to three replies per 100 emails is a usable starting baseline; diagnose person, company, subject, message, sales materials, and deliverability in that order.",
+      "start_sec": 536
+    },
+    {
+      "text": "Follow up two to four times a couple of days apart, make the final message easy to decline, and respond quickly when a prospect replies.",
+      "start_sec": 568
+    },
+    {
+      "text": "The presenter says founders should schedule outbound and reuse wording customers identify as persuasive, because customer knowledge compounds through direct sales work.",
+      "start_sec": 661
+    }
+  ],
+  "open_questions": [],
+  "disagreements": [],
+  "quotes": [
+    {
+      "text": "If you get zero replies from a campaign that you didn't give any thought to in the first place, then at the end when you have zero replies, you've learned nothing.",
+      "speaker": "Presenter",
+      "start_sec": 32,
+      "verbatim": true,
+      "verified": true
+    },
+    {
+      "text": "Those wrong job titles were never going to buy, no matter how good your email was.",
+      "speaker": "Presenter",
+      "start_sec": 126,
+      "verbatim": true,
+      "verified": true
+    },
+    {
+      "text": "A real no is actually very useful to you.",
+      "speaker": "Presenter",
+      "start_sec": 599,
+      "verbatim": true,
+      "verified": true
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "video_id": "yslXlV2BP_Y",
+  "title": "The State of Startups in 2026",
+  "channel": "Y Combinator",
+  "url": "https://www.youtube.com/watch?v=yslXlV2BP_Y",
+  "duration_sec": 2189,
+  "language": "en",
+  "summary_date": "2026-10-21",
+  "headline": "YC's hard-tech share rose from 8% to 20% of accepted companies",
+  "tldr": "Diana reports hard-tech companies rose from 8% to 20% of YC's accepted companies, while median end-of-batch monthly revenue reached $20,000. The presenters attribute the shifts to AI-enabled building, demand for physical infrastructure and agents that complete whole workflows. They also report a sharp rise in solo founders.",
+  "topics": [
+    "startups",
+    "hard tech",
+    "artificial intelligence",
+    "robotics",
+    "founders"
+  ],
+  "chapters": [
+    {
+      "title": "YC batch trends",
+      "gist": "Diana reports rising hard-tech representation and median revenue growth among companies accepted into YC.",
+      "start_sec": 0
+    },
+    {
+      "title": "Hard tech expands",
+      "gist": "The presenters connect growth in robotics, manufacturing, defense, compute and power to AI and new demand.",
+      "start_sec": 128
+    },
+    {
+      "title": "Space and defense",
+      "gist": "They give examples of space and defense startups and describe demand for faster domestic manufacturing.",
+      "start_sec": 318
+    },
+    {
+      "title": "Compute and robotics",
+      "gist": "AI data-center demand is driving hardware and infrastructure startups, while robotics still awaits a major breakthrough.",
+      "start_sec": 601
+    },
+    {
+      "title": "Software changes shape",
+      "gist": "The panel argues software persists as agents take on whole workflows, but system-of-record companies may need to become harnesses.",
+      "start_sec": 823
+    },
+    {
+      "title": "Data businesses grow",
+      "gist": "YC-backed firms sell training data and RL environments to labs, while speakers consider custom models for specific uses.",
+      "start_sec": 1370
+    },
+    {
+      "title": "Solo and experienced founders",
+      "gist": "The panel reports more solo founders and argues AI tools make experience and product judgment especially valuable.",
+      "start_sec": 1754
+    },
+    {
+      "title": "Start building now",
+      "gist": "A presenter advises people to start prompting and describes newly capable agents solving previously stuck coding problems.",
+      "start_sec": 2079
+    }
+  ],
+  "sections": [
+    {
+      "heading": "Hard tech is returning to YC batches",
+      "start_sec": 61,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Diana says hard-tech companies rose from 8% to 20% of YC's accepted companies over the period she analyzed. The median company entered pre-product and with zero revenue; by the end of the batch, median monthly revenue had risen from about $8K in the past to $20,000 now [61] [95]. She defines hard tech as work that “actually touch atoms and not just bits” [128].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "The reported shares rose across several physical industries: robotics from 1% to about 6–7% of the batch, industrial manufacturing from about 4% to 10%, defense from about 1.5% to about 5%, semiconductors and photonics from about 1% to close to 4%, and power infrastructure from about 1% to close to 3% [128] [158]. In the current summer batch, one in six founders has a PhD; the presenters connect that to research-heavy work such as silicon photonics [225].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "The panel's explanation is that AI coding tools reduce the need to hire large software teams, while models may also speed scientific research and help startups reach research breakthroughs earlier [256] [286]. They cite demand for space projects after SpaceX's successful IPO: Exosat is building a sovereign Starlink solution, while Beyond Reach Labs is developing solar panels for satellites [318] [349]. Defense examples include Icarus, whose solar-powered U-2 spy-plane concept provides overwatch and communications and has reached seven-figure contracts with the Department of War, and Nine Mothers, whose anti-drone defense is a computer-vision-guided shotgun turret bought by special forces [382] [413].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Knox Metals is rebuilding metal manufacturing in Detroit, where the presenter says empty factories are available; new defense startups need suppliers that can match their pace, unlike the older suppliers the panel describes as unable to keep up [510] [540]. One presenter says VC interest in hard tech returned quickly as software stocks fell, while another notes that Salesforce and Snowflake subsequently performed well; the panel leaves room for both software and physical startups to benefit [885] [917].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Compute and robotics need physical infrastructure",
+      "start_sec": 601,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "The presenters say AI demand is pushing up the price of Nvidia A100 GPU-hours, despite the hardware being older, because compute supply is insufficient [601]. Startup opportunities span data-center construction, planning software, power and batteries, and alternative silicon; Lamb Labs is building processors, while bot is developing custom hardware using ternary representation for models [632] [662]. Dipole Labs is making an optical switch to connect GPUs, aiming to address the electronic switches the presenters say are becoming data-center bottlenecks [693] [726].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Robotics may be approaching a major AI breakthrough, but the presenters say the industry has not reached its ChatGPT moment yet; they cite a benchmark where Fable was around 10% and Astra was showing 60–70% of tasks [759] [792]. One presenter recalls that, before the recent resurgence, YC could fund rockets, planes, chips and data centers but startups struggled to attract the later investors needed for capital-intensive buildouts [823] [855].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Agents are changing software, not eliminating it",
+      "start_sec": 948,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "The panel argues that software remains valuable when agents can use it, and that systems of record may need to become “harnesses”: places where users and agents both access data and do the work, rather than merely read and write records [948] [1015]. One presenter warns that releasing an interface such as MCP without becoming the work environment could make a system's data easier to move elsewhere; the panel says Slack could benefit from combining collaboration records with an AI harness [1015] [981].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Diana says the share of YC companies doing full-stack, end-to-end tasks rose from 10% to over 25% of the batch. Their claim is that customers pay for a job to be done, rather than a point solution that still requires a person to operate it; the presenters cite insurance brokerage, clinical intake and medical billing as examples [1081] [1148]. They acknowledge some revenue may reflect AI enthusiasm, but argue that automating the whole job can create more value and justify larger enterprise payments [1179] [1209].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Juicebox began as an AI people-search tool, then added an agent that contacts candidates and schedules interviews; a presenter expects this to double or triple revenue per account [1241] [1273]. The panel says recruiters still contribute human judgment, including assessing culture fit, while agents can take over repetitive outreach [1273] [1306]. Diana adds that some companies have gone from zero to seven figures in revenue during a three-month batch, compared with about 18 months or more previously, attributing the pace partly to solving real problems and building more mature products with coding agents [1306] [1340].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Training data and custom models are becoming businesses",
+      "start_sec": 1401,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "The presenters say YC funded more than a dozen companies in the last two years that each make more than $10 million a year selling data or RL environments to AI labs; some, they say, make hundreds of millions of dollars [1401]. They name After Corey and DataCurve, and argue that data is one part of improving models, while specialized RL environments can be built for tasks such as finance [1432] [1464]. A presenter reports that big labs are spending about a billion dollars on this area, and says labs are also paying eight- and nine-figure deals for real-world data to train AI for physical tasks [1496] [1531].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Examples of physical-world data businesses include Practis Robotics, which collects data from industrial sites, Deep Reach, which works with local entrepreneurs in different parts of the world, and Human Archive [1531] [1562]. A presenter predicts that systems of record may train their own models from proprietary data, naming River AI and Tinker as tools that could become more relevant [1562] [1593].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "One presenter explicitly calls the robotics-model argument a hypothesis: robots may need vertical-specific training because they must interpret physical 3D space and react in real time [1626]. Boost Robotic builds data-center cable-handling robots, and the presenter argues that custom training data could make them work in that environment; another says YC companies using Physical Intelligence models fine-tune them for their particular tasks [1626] [1657] [1689]. Ultra is cited as having thousands of hours of footage of putting objects in boxes. The panel compares this data advantage with using coding transcripts to improve coding models or viewing and clicking data to make videos more compelling [1721].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "AI makes experience and product judgment more valuable",
+      "start_sec": 1754,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Diana says solo founders rose from about 5% of accepted companies a year earlier to over 18–19%, almost one-fifth of the batch [1788]. The panel argues that AI tools lower the bar for building, making it more feasible for one person to combine product judgment, selling and technical execution; in the summer batch, one in six founders has a PhD, though that statistic is distinct from the solo-founder figure [1819] [225].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "The presenters say co-founders remain valuable and may join after a solo founder has traction, rather than necessarily being present at the start [1885] [1917] [1947]. They point to examples of founders who began alone, including the presenters' references to Instacart, Coinbase and Parker Conrad, while cautioning that the examples are not evidence that co-founders cease to matter [1851] [1885].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "A presenter calls Peter Steinberger a canonical experienced founder: after working as a development manager and on startups, he became deeply engaged with AI tools, tried many things and knew what to build [1979]. The panel argues that experience helps founders recognize risks and exercise taste, and suggests that managing coding agents may suit people who have managed engineering teams [2013] [2046].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Start building with agents now",
+      "start_sec": 2079,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Asked what an aspiring founder should do, a presenter answers: start prompting. They describe asking an agent to revisit a list of bugs it previously could not solve, using earlier chats as context, and say a newer model handled those problems [2079] [2114]. The closing observation is that problems that seemed unsolvable a month earlier may begin working after wiring up a new model; the presenter is unsure how long that pace of progress will continue, estimating only that it may last 18, 24 or 36 months [2146].",
+          "moments": []
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    {
+      "text": "Diana reports hard-tech companies rose from 8% to 20% of YC's accepted companies, alongside median end-of-batch monthly revenue rising from about $8K to $20,000.",
+      "start_sec": 61
+    },
+    {
+      "text": "The presenters argue agents are shifting software toward full job completion; YC companies doing end-to-end tasks rose from 10% to over 25% of the batch.",
+      "start_sec": 1081
+    },
+    {
+      "text": "YC funded more than a dozen data or RL-environment companies in two years, each making over $10 million a year, according to the presenters.",
+      "start_sec": 1401
+    },
+    {
+      "text": "Diana says solo founders grew from about 5% to over 18–19% of accepted companies as AI tools made building alone more feasible.",
+      "start_sec": 1788
+    },
+    {
+      "text": "Some YC companies reached seven figures in revenue from zero during a three-month batch, compared with about 18 months or more previously.",
+      "start_sec": 1306
+    },
+    {
+      "text": "The presenters say rising AI-compute demand is increasing A100 GPU-hour prices and creating opportunities in data centers, power, chips and interconnects.",
+      "start_sec": 601
+    },
+    {
+      "text": "A presenter advises would-be founders to start prompting and retry tasks agents could not solve before, since newer models may now handle them.",
+      "start_sec": 2079
+    }
+  ],
+  "open_questions": [
+    {
+      "text": "The presenters say robotics may be nearing a major breakthrough, but they do not know when it will reach its ChatGPT moment [759] [792].",
+      "speaker": "YC presenter",
+      "start_sec": 759
+    },
+    {
+      "text": "A presenter says it is uncertain how long the sudden improvement in coding agents will continue, offering 18, 24 or 36 months as possibilities [2146].",
+      "speaker": "YC presenter",
+      "start_sec": 2146
+    }
+  ],
+  "disagreements": [
+    {
+      "topic": "Whether software is losing value",
+      "positions": [
+        {
+          "speaker": "YC presenter",
+          "position": "One presenter says the hard-tech resurgence appeared as software stocks fell, but acknowledges that Salesforce and Snowflake later performed strongly [885] [917]."
+        },
+        {
+          "speaker": "YC presenter",
+          "position": "Another argues software is changing rather than dying: systems of record and software agents can remain valuable if agents use them to do work [917] [948]."
+        }
+      ],
+      "resolved": "unclear",
+      "start_sec": 885
+    }
+  ],
+  "quotes": [
+    {
+      "text": "things that actually touch atoms and not just bits.",
+      "speaker": "YC presenter",
+      "start_sec": 128,
+      "verbatim": true,
+      "verified": true
+    },
+    {
+      "text": "people want their job just be done and are willing to buy software that just gets the job done.",
+      "speaker": "YC presenter",
+      "start_sec": 1179,
+      "verbatim": true,
+      "verified": true
+    },
+    {
+      "text": "you wake up in the morning, wire up a new model, and things that a month ago you wondered why they were not working just start working.",
+      "speaker": "YC presenter",
+      "start_sec": 2114,
+      "verbatim": false,
+      "verified": true
+    }
+  ]
+}

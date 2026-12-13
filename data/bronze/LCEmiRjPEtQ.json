@@ -1,0 +1,220 @@
+{
+  "video_id": "LCEmiRjPEtQ",
+  "title": "Andrej Karpathy: Software Is Changing (Again)",
+  "channel": "Y Combinator",
+  "url": "https://www.youtube.com/watch?v=LCEmiRjPEtQ",
+  "duration_sec": 2371,
+  "language": "en",
+  "summary_date": "2026-10-21",
+  "headline": "Karpathy says prompts are a third kind of software—and agents need human oversight",
+  "tldr": "Karpathy calls English prompts software 3.0 and says LLMs are a new computing platform. Because these systems are fallible, he favors partially autonomous apps with interfaces that let people verify their work. He expects agent autonomy to grow over the next decade.",
+  "topics": [
+    "software development",
+    "large language models",
+    "ai agents",
+    "human oversight",
+    "vibe coding"
+  ],
+  "chapters": [
+    {
+      "title": "Three generations of software",
+      "gist": "Karpathy defines software 1.0 as code, 2.0 as neural-network weights, and 3.0 as natural-language prompts for LLMs.",
+      "start_sec": 1
+    },
+    {
+      "title": "LLMs as a new computing platform",
+      "gist": "He compares LLM services to utilities, fabs, and especially operating systems, while describing their limits and humanlike faults.",
+      "start_sec": 369
+    },
+    {
+      "title": "Apps should keep humans in control",
+      "gist": "Karpathy argues for partially autonomous apps with task-specific interfaces that let people inspect and constrain AI work.",
+      "start_sec": 1102
+    },
+    {
+      "title": "Autonomy needs supervision",
+      "gist": "He uses education and self-driving cars to argue that reliable autonomy takes time and should retain human oversight.",
+      "start_sec": 1500
+    },
+    {
+      "title": "Natural language opens coding",
+      "gist": "Karpathy presents vibe coding as a way for non-programmers to build custom software, while recounting the hard work of deployment.",
+      "start_sec": 1746
+    },
+    {
+      "title": "Build digital infrastructure for agents",
+      "gist": "He proposes machine-readable documentation, agent-friendly commands, and tools that make websites and code repositories easier for LLMs to use.",
+      "start_sec": 1997
+    }
+  ],
+  "sections": [
+    {
+      "heading": "Software has shifted from code to prompts",
+      "start_sec": 62,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Karpathy frames the current moment as a major software transition: software changed little at a fundamental level for roughly 70 years, then shifted rapidly twice in recent years, leaving much software to write and rewrite [62]. He distinguishes software 1.0, explicit code written for computers, from software 2.0, neural-network weights produced by tuning datasets and running an optimizer [93]. Hugging Face, in his analogy, is a GitHub-like home for this second kind of software, where tuning a model can create a new image generator [123] [154].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "He names a third category, software 3.0: large language models are programmable, and prompts written in ordinary English act as programs [185]. His Tesla Autopilot example shows how software 2.0 can absorb work once done by software 1.0: neural networks took over stitching information across camera views and time, allowing the team to delete C++ code [277] [308]. He advises new developers to become fluent in all three paradigms and choose between explicit code, trained networks, and prompts according to the task [339].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "LLMs resemble a new operating system",
+      "start_sec": 401,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Karpathy first compares LLMs to utilities: labs pay the large training cost, then serve intelligence through metered APIs, with users expecting low latency, high uptime, and consistent quality [401]. OpenRouter resembles a transfer switch between providers, and outages can feel like an “intelligence brownout” that leaves people unable to work [432] [462]. He also compares the research investment to semiconductor fabs, but says the operating-system analogy fits best: LLMs are complex software ecosystems, with closed providers and an open-source alternative such as Llama [492] [555] [585].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "In this analogy, the model is like a CPU and its context window like memory; apps such as Cursor can work across different model providers [615] [646]. Because compute remains expensive, use is centralized in the cloud and shared, like 1960s computing, rather than being fully personal; Karpathy says it is not yet clear what personal AI computing will become [678] [708]. He also argues that LLM adoption reverses the usual path of new technologies: consumers are using them for everyday tasks such as boiling an egg while corporations and governments lag [769] [800].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Karpathy describes LLMs as stochastic simulations of people, trained on human text, with exceptional recall but significant cognitive limitations [890] [920]. They can hallucinate, make basic errors, and display “jagged intelligence,” performing extremely well in some areas while failing at things people find simple [951] [981]. They also do not naturally accumulate organizational knowledge over time: their context is working memory that must be managed, and it can be wiped between interactions [1011] [1042]. Their gullibility creates risks such as prompt injection and data leakage, so useful applications must work around these limits [1072].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Useful AI apps make autonomy adjustable",
+      "start_sec": 1102,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Karpathy favors partially autonomous applications over asking a general chatbot to do everything. Cursor illustrates the pattern: a familiar interface remains available for manual work, while the AI manages context and coordinates different models for tasks such as searching files, chatting, and applying code changes [1102] [1133] [1163]. A task-specific graphical interface lets users inspect diffs and accept or reject changes, which is easier to audit than a wall of text [1193].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "The user should control an “autonomy slider”: Cursor can suggest a completion, change selected code, edit a whole file, or operate across a repository [1223]. Perplexity similarly packages information, coordinates models, cites sources for inspection, and offers levels from quick search to deep research [1253]. Karpathy says product builders should ask whether an AI can see what a human sees, take the same actions, and remain supervised [1284].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Since AI generates and humans verify, he wants the verification loop to move quickly. Visual interfaces help people audit outputs, while keeping the model on a leash prevents a person from having to inspect a 10,000-line diff for bugs, security problems, and correctness [1314] [1344] [1376]. Karpathy says he works in small, incremental chunks rather than accepting huge changes; he also recommends writing concrete prompts, because vague instructions make successful verification less likely and can cause repeated rework [1438] [1468].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Autonomy should advance with human oversight",
+      "start_sec": 1500,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "For AI-assisted education, Karpathy doubts that asking a chatbot to “teach me physics” will reliably work: it may get lost. He proposes separate applications to create courses and deliver them to students, with an auditable course and syllabus providing structure and constraints [1500] [1531]. His Tesla Autopilot experience offers a caution about timelines: he recalls a flawless 30-minute self-driving ride around Palo Alto in 2013, which made autonomy seem imminent, but says that 12 years later the problem was still not solved and human involvement remained [1561] [1591] [1623].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "On that basis, Karpathy rejects the idea that 2025 is simply “the year of agents,” predicting instead that this is the decade of agents and that progress will take time [1654]. He uses the Iron Man suit to distinguish augmentation from autonomous agency: for now, he favors products that help a person act while keeping the user in control, rather than flashy autonomous-agent demos [1684] [1715]. His proposal is to build task-specific interfaces that speed human verification and let products become more autonomous over time [1715].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Natural language makes custom software accessible",
+      "start_sec": 1746,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Karpathy argues that natural-language programming lets many more people make software, instead of requiring five to 10 years of study before starting [1746]. He recalls that his “vibe coding” tweet unexpectedly became a meme, and says he sees children coding with AI as a possible gateway into software development [1777] [1808] [1842]. He tried it himself, building a basic iOS app in a day despite not knowing Swift [1842] [1872].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "A restaurant-menu app, Menu Genen, began as a tool to photograph a menu and generate pictures of the dishes; he says the coding was the easy part, while making it a live service with authentication, payments, a domain, and deployment took another week [1904] [1936] [1967]. He was frustrated that setting up integrations required him to follow instructions and click through browser interfaces, prompting the question of whether agents could do this work themselves [1997].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Digital infrastructure should serve agents directly",
+      "start_sec": 2028,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Karpathy says agents are a new kind of consumer and operator of digital information: unlike humans using graphical interfaces or computers using APIs, agents need infrastructure that accommodates their humanlike interaction with software [2028]. He suggests an lm.txt file, modeled on robots.txt, to describe a website in straightforward Markdown rather than making an LLM infer its meaning from error-prone HTML [2058]. He points to Vercel and Stripe offering Markdown documentation, and says instructions written around “click this” need alternatives an agent can execute, such as equivalent curl commands [2091] [2155].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "As an example of documentation that worked for him, Karpathy fed the Manim library’s extensive documentation to an LLM, described the animation he wanted, and got an animation that worked without reading the documentation himself [2123]. He also describes tools that turn GitHub repositories into text an LLM can ingest, or analyze a repository and produce dedicated documentation [2186] [2217]. The Model Context Protocol is another way to connect agents to digital information [2155]. Karpathy says these formats are worth building even though agents may eventually navigate websites directly, because direct interaction remains costly and difficult [2249] [2280].",
+          "moments": []
+        },
+        {
+          "heading": null,
+          "text": "Karpathy’s closing position is that software must be rewritten for both people working with LLMs and agents using digital infrastructure directly [2280] [2310]. He expects the autonomy slider to move further toward automation over roughly the next decade, while the practical path begins with products that keep humans involved [2340].",
+          "moments": []
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    {
+      "text": "Karpathy calls prompts software 3.0: English-language instructions program LLMs, alongside explicit code and neural-network weights.",
+      "start_sec": 185
+    },
+    {
+      "text": "He recommends partially autonomous apps with adjustable user control, since LLMs can generate quickly but humans must verify their work.",
+      "start_sec": 1133
+    },
+    {
+      "text": "Karpathy says AI agents need human oversight for now; a flawless 30-minute self-driving demo in 2013 did not mean autonomy was solved 12 years later.",
+      "start_sec": 1561
+    },
+    {
+      "text": "He says natural-language coding lowers the barrier to making custom software, but deploying a usable service can take much longer than generating its code.",
+      "start_sec": 1746
+    },
+    {
+      "text": "Karpathy argues that websites should serve agents with machine-readable documentation and executable alternatives to instructions such as “click this.”",
+      "start_sec": 2058
+    },
+    {
+      "text": "He compares LLMs to operating systems shared through cloud computing, with expensive compute keeping personal AI computing from being established.",
+      "start_sec": 615
+    }
+  ],
+  "open_questions": [
+    {
+      "text": "Karpathy says it is not clear what personal computing with LLMs will look like or what form it should take.",
+      "speaker": "Andrej Karpathy",
+      "start_sec": 708
+    }
+  ],
+  "disagreements": [],
+  "quotes": [
+    {
+      "text": "Your prompts are now programs that program the LLM.",
+      "speaker": "Andrej Karpathy",
+      "start_sec": 185,
+      "verbatim": true,
+      "verified": true
+    },
+    {
+      "text": "The planet just gets dumber the more reliance we have on these models.",
+      "speaker": "Andrej Karpathy",
+      "start_sec": 462,
+      "verbatim": true,
+      "verified": true
+    },
+    {
+      "text": "This is the decade of agents.",
+      "speaker": "Andrej Karpathy",
+      "start_sec": 1654,
+      "verbatim": true,
+      "verified": true
+    }
+  ]
+}

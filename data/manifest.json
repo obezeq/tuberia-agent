@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "snapshot_date": "2026-10-24",
+  "counts": {
+    "videos": 12,
+    "passages": 580,
+    "chunks": 605,
+    "chunks_chapter": 51,
+    "chunks_disagreement": 12,
+    "chunks_open_question": 18,
+    "chunks_quote": 35,
+    "chunks_section": 412,
+    "chunks_takeaway": 77
+  },
+  "embedding": {
+    "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "dimensions": 384,
+    "max_tokens": 128,
+    "normalised": true
+  },
+  "files": {
+    "bronze/1M3Vdl6DRkU.json": "7d23b31042f3f75799f6b14c5551ab75734be633c654b7bae6d4868f9e0af5ee",
+    "bronze/2oqBvTRYcv0.json": "eb027f9d49f28504e79a9984293e0fe3597f75bd2dbc7b0ec0e774558b75a4c8",
+    "bronze/4gEoh3sk2AE.json": "3f0e17a7902df7d466d9166eb3237498e3a2c11d86a1cdab3a77458cc47a07c4",
+    "bronze/AwYYpXfFM9k.json": "26cf3fb08ef78998415823d392110b9c98863aba4db95b98ffaa15c036e078b0",
+    "bronze/LCEmiRjPEtQ.json": "355e1833a0490f57377f990fa9d6961c8c21448a53e418e7be646b648ef8b39d",
+    "bronze/T-oXyXwD6sE.json": "5961917ba4e561e67a284b96135b9b834d86d83cc1375b270d375454f7a626c2",
+    "bronze/bHIhgxav9LY.json": "95208e8b2a43e1763e584e75871be90e8760a9eac1546eea61a7196f5344fe39",
+    "bronze/bqWwV3xk9Qk.json": "720993e7d4162477ffd7f5b7cdf4c94d9411f079639347b2b4c85c7a96f8363b",
+    "bronze/pv1TUJSEM2k.json": "01a67ba2f95da28259a5ffd22b5895f652cc1cd437e91417ab7e4f9d47eb4a8d",
+    "bronze/ujkD4SxPKOI.json": "cc7d0e0f6a96321bff5ef5beb568b2b6368d65b1c29210b85a54cf7bfb93fcb6",
+    "bronze/wr6PMD06hP0.json": "f88887a5ac837400f2a2b0959195499f5575146a43a4247ba0b0d250e844cc1b",
+    "bronze/yslXlV2BP_Y.json": "41b8588110e9e08a9cd9e49110f52a2c8057884026cab01767b88a5321f36cd9",
+    "gold/chunks.parquet": "07b4c3324953588213a76a6cfc7a33b6d41a87aba6d0fe949bba82aa5cad0194",
+    "gold/embeddings.parquet": "2470a1c1bbb3d0a8a87c597f662fda9c5afec2b5c905b4f92cbea44fee6d3483",
+    "silver/passages.parquet": "80c0e154ab3aa07c93a4643bb26dd0ae3a173ed01351c1b589902ed180e028c6",
+    "silver/videos.parquet": "7acd021b040af6ee1349b36dc20ed1fab8b471a97dace2d193c0f1befed5ac8b"
+  }
+}

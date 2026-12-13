@@ -1,0 +1,121 @@
+{
+  "video_id": "bqWwV3xk9Qk",
+  "title": "Why US elections only give you two choices",
+  "channel": "Vox",
+  "url": "https://www.youtube.com/watch?v=bqWwV3xk9Qk",
+  "duration_sec": 587,
+  "language": "en",
+  "summary_date": "2026-10-21",
+  "headline": "New England Republicans won 36% of the 2022 vote but no House seats",
+  "tldr": "New England Republicans received 36% of the 2022 vote but won none of the region's 21 House seats under winner-take-all rules. The narrator argues proportional representation would translate votes into seats and proposes multi-winner congressional districts.",
+  "topics": [
+    "us elections",
+    "proportional representation",
+    "winner take all",
+    "ranked choice voting"
+  ],
+  "chapters": [
+    {
+      "title": "Winner-take-all excludes voters",
+      "gist": "The narrator argues that winner-take-all elections leave large groups without representation, even when they win substantial vote shares.",
+      "start_sec": 0
+    },
+    {
+      "title": "Proportional systems offer alternatives",
+      "gist": "The narrator compares party lists, Germany's mixed-member system, and ranked-choice voting with multiple winners.",
+      "start_sec": 187
+    },
+    {
+      "title": "Multi-winner elections could reshape Congress",
+      "gist": "The narrator proposes electing several representatives per district and explains the legal and political obstacles.",
+      "start_sec": 371
+    },
+    {
+      "title": "States and cities can experiment",
+      "gist": "The narrator urges local experiments with proportional representation and ends with a contributor appeal.",
+      "start_sec": 495
+    }
+  ],
+  "sections": [
+    {
+      "heading": "Winner-take-all leaves minorities unrepresented",
+      "start_sec": 0,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "The narrator argues that US elections often offer voters more than two candidates, but winner-take-all rules make third-party votes feel futile because the candidate with the most votes takes the seat [30]. In New England, 36% of voters chose Republicans in the 2022 Congressional elections, yet none of the region's 21 Representatives were Republicans; Oklahoma's five districts were one third Democratic, but had no Democratic Representatives [65] [96]. The narrator says this exclusion is not simply a matter of district maps: independent mapmakers found that every Massachusetts district plan they tried would still yield a 9-0 Democratic delegation [126]. Even a popular third party winning 25% in every House district could get zero seats under the current system [157].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Proportional systems match seats to votes",
+      "start_sec": 187,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Proportional representation gives parties a share of seats corresponding to their share of votes. In 2021, Germany's Free Democratic Party won about 90 parliamentary seats despite winning none of roughly 300 single-member constituency races, because Germany combines those races with party-vote seat allocation [187]. Spain's closed-list system lets voters choose a party, with seats filled from its list; open-list systems such as Finland, Belgium, and Denmark let voters choose candidates while their votes also contribute to the party's total [218] [249]. Germany's mixed-member proportional system uses two votes, one for a district candidate and one for a party; additional seats are allocated so the overall result is proportional to the party vote [280]. Ranked-choice voting lets voters rank candidates and transfers a voter's next choice when a preferred candidate is unpopular, but it does not by itself make small candidates much more likely to win a single-winner race; multiple winners and a lower victory threshold can produce a more proportional result [310] [341].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "Multi-winner elections could change Congress",
+      "start_sec": 371,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "The narrator proposes replacing single-winner congressional races with multi-winner elections that choose perhaps 3 to 5 representatives for a district [402]. Oklahoma could combine its five districts into one district electing five people, giving Democrats representation while remaining mostly Republican; alternatively, current districts could elect more Representatives and Congress could grow [432]. The narrator says a more representative, less polarized Congress could enable more coalitions for passing laws, although presidential elections would remain single-winner contests [371] [402]. Federal law currently bars a congressional district from electing more than one Representative, so Congress would have to change the rule itself [432] [463].",
+          "moments": []
+        }
+      ]
+    },
+    {
+      "heading": "States and cities can start experimenting",
+      "start_sec": 495,
+      "blocks": [
+        {
+          "heading": null,
+          "text": "Because states decide how to elect their legislatures and cities decide how to elect their councils, the narrator says those governments face lower hurdles to trying proportional representation [495]. The narrator favors more experiments, arguing that the apparent simplicity of the current rule conceals problems and that the US should update its system [495] [526].",
+          "moments": []
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    {
+      "text": "The narrator argues winner-take-all elections can erase substantial political minorities: New England Republicans received 36% of the 2022 vote but won none of its 21 House seats.",
+      "start_sec": 65
+    },
+    {
+      "text": "Proportional representation links votes to seats; Germany's Free Democratic Party won about 90 seats in 2021 despite winning none of roughly 300 constituency races.",
+      "start_sec": 187
+    },
+    {
+      "text": "The narrator proposes electing 3 to 5 Representatives per district, which would require Congress to repeal the federal one-representative-per-district rule.",
+      "start_sec": 402
+    },
+    {
+      "text": "States and cities can test proportional systems more easily than Congress can change federal elections, so the narrator urges local experimentation.",
+      "start_sec": 495
+    }
+  ],
+  "open_questions": [],
+  "disagreements": [],
+  "quotes": [
+    {
+      "text": "All of these systems have different formulas for turning votes into representation.",
+      "speaker": "Vox narrator",
+      "start_sec": 341,
+      "verbatim": true,
+      "verified": true
+    },
+    {
+      "text": "This rule feels really simple. But that simplicity, it hides a lot of problems.",
+      "speaker": "Vox narrator",
+      "start_sec": 495,
+      "verbatim": true,
+      "verified": true
+    }
+  ]
+}
