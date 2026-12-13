@@ -43,6 +43,17 @@ def test_quotes_are_few_short_and_say_if_the_words_are_exact(source_dir: Path, t
     ]
 
 
+def test_a_quote_is_unverified_unless_the_source_says_otherwise(
+    nested: dict[str, Any], tmp_path: Path
+) -> None:
+    first = next(quote for quote in nested["output"]["quotes"] if quote["text"] == "So it holds.")
+    first["verified"] = True
+
+    [video] = export_bronze(write_source(tmp_path / "s", nested), tmp_path / "bronze")
+
+    assert [quote.verified for quote in video.quotes] == [True, False, False]
+
+
 def test_excluded_videos_are_never_exported(nested: dict[str, Any], tmp_path: Path) -> None:
     nested["meta"]["videoId"] = next(iter(EXCLUDED_VIDEO_IDS))
 

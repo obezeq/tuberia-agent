@@ -12,7 +12,7 @@ from tuberia_agent.data.source import SourceBlock, SourceQuote, SourceSummary
 MAX_QUOTES = 3
 MAX_QUOTE_CHARS = 200
 # Left out for editorial reasons.
-EXCLUDED_VIDEO_IDS = frozenset({"excluded-1"})
+EXCLUDED_VIDEO_IDS = frozenset({"excluded-1", "excluded-2"})
 
 Text = Annotated[str, Field(min_length=1)]
 Second = Annotated[int, Field(ge=0)]
@@ -70,6 +70,8 @@ class BronzeQuote(_Bronze):
     start_sec: Second
     verbatim: bool
     """False when the quote was translated into the summary language or lightly cleaned."""
+    verified: bool
+    """The original words were matched against the video when the summary was written."""
 
 
 class BronzeVideo(_Bronze):
@@ -164,6 +166,7 @@ def _quotes(quotes: list[SourceQuote]) -> list[BronzeQuote]:
             speaker=quote.speaker,
             start_sec=quote.start_sec,
             verbatim=_words(quote.text) == _words(quote.original_text),
+            verified=quote.verified,
         )
         for quote in short[:MAX_QUOTES]
     ]

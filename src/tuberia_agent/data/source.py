@@ -76,6 +76,7 @@ class SourceQuote(_Source):
     original_text: str
     speaker: str
     start_sec: int
+    verified: bool = False
 
 
 class SourceOutput(_Source):
