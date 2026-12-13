@@ -248,7 +248,7 @@ def _request(app: App, session: Session) -> None:
             "Your request",
             key="question",
             max_chars=MAX_REQUEST_CHARS,
-            height=136,
+            height=114,
             placeholder="Ask about one video, or compare several",
             label_visibility="collapsed",
         )
@@ -401,7 +401,7 @@ def _decide(app: App, item: Finished, brief: Brief) -> None:
     # Enter would press the first button, Approve, also for someone typing why they reject.
     with st.form("review", enter_to_submit=False, border=False):
         typed = st.text_area(
-            "Note (to reject, say why)", max_chars=500, height=76, key=f"note-{brief.brief_id}"
+            "Note (to reject, say why)", max_chars=500, height=68, key=f"note-{brief.brief_id}"
         )
         with st.container(horizontal=True):
             approve = st.form_submit_button("Approve brief", type="primary")
