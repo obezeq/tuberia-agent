@@ -14,7 +14,7 @@ An agent that researches a library of video summaries, checks each claim it writ
 
 ## What it does
 
-You ask a question. The agent searches the library, reads the summaries it needs and writes a short brief. Each claim links to the moments of the videos behind it. A claim that its evidence does not support goes back to the agent, and a draft that never passes is not saved.
+You ask a question. The agent searches the library, reads the summaries it needs and writes a short brief. Each claim links to the moments of the videos behind it, or to the whole video when it rests on the overview. A claim that its evidence does not support goes back to the agent, and a draft that never passes is not saved.
 
 This is part of a brief from a real run on 13 December 2026. The request was *"Prepárame un informe en español sobre Jev: precio, puntos fuertes y fallos"* (a report in Spanish on Jev, an AI model that makes decisions: price, strengths and failures). It shows 3 of its 9 claims, translated here from Spanish.
 
@@ -86,7 +86,7 @@ TUBERIA_UI_DEMO=1 uv run streamlit run streamlit_app.py
 
 | Command | What it does |
 | --- | --- |
-| `uv run tuberia-agent ask "question"` | Researches the question, shows each step and prints the brief as Markdown |
+| `uv run tuberia-agent ask "question"` | Researches the question, shows each step and prints the brief as Markdown. `--language es` chooses the language, `--share` gives the trace a public link |
 | `uv run tuberia-agent review BRIEF_ID --approve --note "why"` | Records your decision. Use `--reject` to turn it down. It can not be changed later |
 | `uv run tuberia-agent rebuild` | Rebuilds the search data in `data/` from the source files. Needs no key |
 

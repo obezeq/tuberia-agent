@@ -255,7 +255,10 @@ To use the chosen value, set `JUDGE_THRESHOLD`.
 
 ### Limits
 
+- None of the 19 partial or unsupported pairs was accepted. With 19 cases, the real error rate could still be as high as
+  about 15%. The pairs are not claims that the agent wrote.
 - With 12 supported pairs, one pair moves recall by 8 points. The threshold is a sensible choice, not a precise one.
 - The threshold is chosen and scored on the same pairs, so the reported precision will be optimistic.
-- One person's labels, with no second opinion. The line between partial and unsupported is sometimes a matter of
+- The pairs and their labels were written for this project, with an AI assistant. No independent person has reviewed
+  them. The line between partial and unsupported is sometimes a matter of
   taste, but both are rejected, so it does not change the threshold.

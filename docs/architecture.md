@@ -116,7 +116,7 @@ sequenceDiagram
 
 The draft passes when every claim passes. Its id is a hash of its content, so changing one word makes a different draft that needs its own check. `save_brief` takes only the id and saves the text that the checker kept. The model can not change the text between the check and the save.
 
-Before both steps, the `check_brief` tool compares the language of the draft with the language of the run. That is the language of the question, or English when it is not clear. A draft in another language goes back without using a check. The language is recognised by common words, so a very short or mixed text can get through.
+Before both steps, the `check_brief` tool compares the language of the draft with the language of the run. That is the one the person chose. Without a choice, it is the language of the question, or English when that is not clear. A draft in another language goes back without using a check. The language is recognised by common words, so a very short or mixed text can get through.
 
 Clear verdicts are remembered during the run, so a repaired draft pays only for the claims that changed. The check proves that a *summary* supports a claim, not that the video does. The title, the headings and the list of what was not found are not judged.
 

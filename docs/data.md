@@ -53,7 +53,7 @@ flowchart LR
   cited moment inside the video, and the heading it came under.
 - **Gold** is what search reads. Each chunk has a link that opens the video at its first moment.
 
-`anchor`-style fields and other unlisted source fields never reach bronze, because
+Source fields that are not listed never reach bronze, because
 [`source.py`](../src/tuberia_agent/data/source.py) only declares the allowed ones.
 
 ## What is excluded, and why
@@ -63,7 +63,7 @@ flowchart LR
 | Transcripts and verbatim speech, except the quotes below | It is the creators' work, and the agent does not need it |
 | Quotes beyond 3 per video or longer than 200 characters | Keeps quotation short. Longer quotes are dropped, not cut |
 | Prompts, costs, model and provider details, file paths | Internal to TuberIA |
-| One episode of an interview podcast (`excluded-1`) | It makes serious claims about people who are not there to answer. The export skips its id |
+| Two videos | Editorial reasons: the topics were not suitable for a public demo |
 
 ## Reading the moments
 
@@ -87,8 +87,8 @@ ignores the rest, so the limit matters.
 
 Measured on this library with the model's own tokenizer:
 
-- The 200 source paragraphs have a median of 108 tokens, and the longest has 254. Whole paragraphs would be cut.
-- Split at each citation, they become 361 passages with a median of 54 tokens. The longest still has 173.
+- The 191 source paragraphs have a median of 108 tokens, and the longest has 254. Whole paragraphs would be cut.
+- Split at each citation, they become 351 passages with a median of 53 tokens. The longest still has 160.
 
 So a chunk is **one cited statement**, split at sentence ends when it is over **400 characters**. Short statements
 are not joined, because that would mix moments. The model reads the heading (or the video title) plus the text.
@@ -103,7 +103,8 @@ These were the options:
 | none | 544 | 0 | 181 | 31 |
 
 The limit is in characters so that chunks can be rebuilt without downloading the model. `build_gold` counts real
-tokens and fails if any input is over the model's limit. Retrieval quality has not been measured here.
+tokens and fails if any input is over the model's limit. The effect of
+the chunk size on search has not been measured. [evaluation.md](evaluation.md) measures search with this size.
 
 ## Quality checks
 
@@ -147,7 +148,7 @@ sha256 of every file. The tests compare it with the files, and rebuild silver an
 
 - The videos, their titles and the quoted words belong to their creators. The summaries were written by TuberIA
   and are included here for this university project. No video, audio or transcript is included.
-- To ask for an entry to be removed, open an issue.
+- To ask for an entry to be removed, send a [private report](https://github.com/obezeq/tuberia-agent/security/advisories/new).
 - **A summary is not the video.** Summaries are written by a language model and can be wrong. The library records
   what a speaker said, not whether it is true. Open the cited moment before relying on a claim.
 - The sample is small and hand-picked. It leans towards technology, science and business in English. It does not

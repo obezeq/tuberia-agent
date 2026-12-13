@@ -1,4 +1,4 @@
-"""How often the judge is right on pairs a person labelled, and which threshold to accept."""
+"""How often the judge is right on labelled pairs, and which threshold to accept."""
 
 from collections import Counter
 from collections.abc import Sequence

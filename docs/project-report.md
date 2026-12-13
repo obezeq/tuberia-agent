@@ -34,18 +34,20 @@ should be used for each method, because the second attempt at the same question 
 
 | Step | Task and technique | Why it needs language processing | Where | How it was measured |
 |---|---|---|---|---|
-| 1. Tokenization | Word search: lowercase words, without accents or plural endings. Embeddings: the model's own subword tokenizer | "Movies" and "movie" must match. The embedding model reads 128 tokens and silently ignores the rest | `library/words.py`, `data/embedding.py` | Texts are split at 400 characters. The longest input has 124 tokens, and none is cut |
-| 2. Embeddings | Each of 605 text pieces becomes a vector of 384 numbers with a multilingual sentence model | Two sentences can mean the same without sharing a word | `data/embedding.py`, `data/gold.py` | Through step 3 |
-| 3. Cross-lingual semantic search | Cosine similarity between question and pieces | A Spanish question must find an English summary | `library/meaning.py` | Right video first for 15 of 17 Spanish questions. Word search: 7 of 17 |
-| 4. Lexical ranking | BM25: rare words count more, long texts count less | Names and exact terms, and a fallback if the embedding model does not load | `library/words.py` | Right video first for 34 of 52 questions |
-| 5. Query writing | The language model splits the request into facts and writes searches in English | "Compare these two" is not a search. It must become several | `agent/skills/`, `agent/tools.py` | Not on its own. Only through the agent tasks |
-| 6. Multi-document synthesis | The model joins passages of several videos into short claims, grouped by side or topic | The same idea has different words in each video | `agent/skills/` | The task suite checks that each expected video is cited. It does not judge usefulness |
-| 7. Grounded generation | The model fills a fixed form. Each claim must carry one to three evidence numbers | Writes in the reader's language from English sources | `domain/brief.py`, `research/ledger.py` | Code rejects a number that was not shown in this run |
-| 8. Claim verification | Classification of a pair (claim, evidence) as `supported`, `partial` or `unsupported`, with a probability for each | Comparing meaning, often across languages. No word rule can do it | `research/checking.py`, `judges/jev.py` | 31 labelled pairs, section 7 |
+| 1. Tokenization | Split text into units: words for the word search, subwords for the embedding model | Both searches need units to count or to encode. The embedding model reads 128 tokens and silently ignores the rest | `library/words.py`, `data/embedding.py` | Texts are split at 400 characters. The longest input has 124 tokens, and none is cut |
+| 2. Normalization and light stemming | Lowercase, remove accents and plural endings | "Movies" must match "movie" in the word search | `library/words.py` | Through the word search |
+| 3. Language identification | Count very common words of six languages, with no model | The brief must be in the language the person chose, and the writer model sometimes ignored it | `domain/language.py` | No good draft refused among the 128 saved during development |
+| 4. Embeddings | Each of 605 text pieces becomes a vector of 384 numbers with a multilingual sentence model | Two sentences can mean the same without sharing a word | `data/embedding.py`, `data/gold.py` | Through step 5 |
+| 5. Cross-lingual semantic search | Cosine similarity between question and pieces | A Spanish question must find an English summary | `library/meaning.py` | Right video first for 15 of 17 Spanish questions. Word search: 7 of 17 |
+| 6. Lexical ranking | BM25: rare words count more, long texts count less | Names and exact terms, and a fallback if the embedding model does not load | `library/words.py` | Right video first for 34 of 52 questions |
+| 7. Query writing | The language model splits the request into facts and writes searches in English | "Compare these two" is not a search. It must become several | `agent/skills/`, `agent/tools.py` | Not on its own. Only through the agent tasks |
+| 8. Multi-document synthesis | The model joins passages of several videos into short claims, grouped by side or topic | The same idea has different words in each video | `agent/skills/` | The task suite checks that each expected video is cited. It does not judge usefulness |
+| 9. Grounded generation | The model fills a fixed form. Each claim must carry one to three evidence numbers | Writes in the reader's language from English sources | `domain/brief.py`, `research/ledger.py` | Code rejects a number that was not shown in this run |
+| 10. Claim verification | Classification of a pair (claim, evidence) as `supported`, `partial` or `unsupported`, with a probability for each | Comparing meaning, often across languages. No word rule can do it | `research/checking.py`, `judges/jev.py` | 31 labelled pairs, section 7 |
 
 All paths are inside `src/tuberia_agent/`.
 
-**Step 8 is close to textual entailment**, the classic task of deciding whether a text implies a sentence.
+**Step 10 is close to textual entailment**, the classic task of deciding whether a text implies a sentence.
 `supported` is entailment. `unsupported` joins "not stated" and "contradicted". `partial` is added because the usual
 mistake of a language model is to write a little more than the source says. The judge is Jev, a decision model: it
 returns a probability for each label instead of writing text. Its *confidence* summarises how concentrated those
@@ -68,7 +70,8 @@ tokens (140,313 characters, at four per token). That fits in one prompt, and Ant
 below 200,000 tokens [1]. For these twelve summaries, size is not a reason to use retrieval. The reasons are:
 
 - **The library grows.** A person who follows channels adds videos every week, and a pasted prompt does not scale.
-- **Evidence.** Each claim points to a numbered passage and a moment that can be opened. Code builds those links.
+- **Evidence.** Each claim points to numbered passages. Almost all of them open the video at the moment, and code builds
+  those links. A claim that rests on a video's overview opens the video at the start.
 - **Checking.** A second model with a different job reviews each claim, and code refuses to save a draft that fails.
 - **A document with a status.** The result is a draft that a person approves or rejects, not a message in a chat.
 
@@ -179,7 +182,8 @@ facts in one sentence. The agent's instructions ask for one fact per claim, so i
 **One repair, word for word.** In a later run the agent wrote, in Spanish, that Jev cost 0.0046 against 0.015 for another
 model *and* that the other one is "about three times more expensive". The passage it cited gave only the two costs. The
 judge answered `partial`, with confidence 0.33. The agent cut the claim to what the passage says, and the judge answered
-`supported`, 0.97.
+`supported`, 0.97. The example also shows the price of the check: "about three times" is true, and another passage of the
+same video says it. The agent had cited the wrong passage, and it deleted the fact instead of citing the right one.
 
 **A defect these runs showed.** The second and third questions were in English and their briefs came out in Spanish.
 The rule "write in the language of the question" was only in the instructions, and the model did not always follow it.
@@ -211,7 +215,8 @@ wrote both the pairs and the labels. No independent person reviewed them.**
 | **0.80 (in use)** | 9 | 0 | 1.00 | 0.75 |
 | 0.90 | 8 | 0 | 1.00 | 0.67 |
 
-The judge never called a partial or unsupported claim `supported`. At 0.80, three good claims of 12 are refused. That
+The judge never called a partial or unsupported claim `supported`, but there were only 19 of them. With 0 errors in 19, the
+real rate could still be as high as about 15%. The pairs were also written for the test, not taken from real briefs. At 0.80, three good claims of 12 are refused. That
 error is the cheaper one: the agent rewrites the claim, while a wrong claim would reach the reader. A threshold of
 0.70 did as well on precision, but with 12 supported pairs one pair moves recall by 8 points, so this is a sensible
 choice and not a precise one.
@@ -226,7 +231,7 @@ causes:
 
 | Found in the traces | Change |
 |---|---|
-| Two English questions got a Spanish brief | The request ends by naming the language. Code also refuses a draft that is clearly in another language |
+| One English question got a Spanish brief in both attempts | The request ends by naming the language. Code also refuses a draft that is clearly in another language |
 | For "Compare what Jared Diamond and Anthony Kaldellis say…", the agent searched for Diamond only on two channels where he does not appear. He is a guest on a third one | The method says to search for a person in the whole library |
 | A comparison ended with nothing saved. One sentence said what Boyle *and* Carlos claim, and the judge gave it a confidence of 0.19, far below the threshold | The method says one speaker per claim |
 

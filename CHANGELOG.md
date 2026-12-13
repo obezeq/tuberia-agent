@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - An agent that searches a library of video summaries, writes a brief with a source for every claim, and repairs the claims that fail the check.
 - A check before saving: code validates the citations, then a second model compares each claim with its evidence. A draft that does not pass is not saved.
-- Briefs in the language of the question, for six languages. A draft in another language is sent back.
+- Briefs in the chosen language, or in the language of the question by default, for six languages. A draft that is clearly in another language is sent back.
 - Review by a person. A brief stays a draft until someone approves or rejects it, and the agent has no tool to do it.
 - Limits on model calls, tool calls, searches, checks and time in every run.
 - A web app to ask, follow the steps, read the evidence, decide and download the brief as Markdown. It has an optional access code and a scripted demo that needs no key.

@@ -23,7 +23,7 @@ Approval is only useful if the person really looks. The page therefore:
 
 - shows the claims the judge was least sure of first, beside their evidence and with a link to the moment;
 - asks for a reason to reject, and never takes the Enter key as an approval;
-- ties the decision to the exact text. A decision can be taken only once.
+- ties the decision to the exact text that passed the check. A decision can be taken only once.
 
 What the page can not do is make someone read. A person who clicks Approve without opening the evidence turns the
 review into a formality. The command line records a decision too, with fewer of these aids.
@@ -47,7 +47,7 @@ speaker is right, or that the summary is.
 - The library holds summaries, short quotes, times and links. It has no video, audio or transcript.
 - Videos, titles and quoted words belong to their creators. Quotes are limited to 3 per video and 200 characters.
 - Two videos were left out for editorial reasons.
-- To ask for an entry to be removed, open an issue in the repository. [data.md](data.md) has the details.
+- To ask for an entry to be removed, send a private report. [data.md](data.md) has the link and the details.
 - The library names public people and reports their opinions. A brief must say who said something, and must not turn an
   opinion into a fact. The agent is told to do so, and the person has to check it.
 
