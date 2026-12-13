@@ -7,6 +7,7 @@ import typer
 
 from tuberia_agent.config import Settings
 from tuberia_agent.domain.run import RunResult, StepFinished, StepStarted
+from tuberia_agent.ports import Researcher
 from tuberia_agent.ui.export import to_markdown
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="TuberIA Research on the command line.")
@@ -18,14 +19,7 @@ def ask(
     share: Annotated[bool, typer.Option(help="Give the trace a public link. Snapshot only.")] = False,
 ) -> None:
     """Research a question and print the brief it leaves. Calls paid models."""
-    from tuberia_agent.bootstrap import MissingKey, build_researcher  # loads the agent, so only when asked
-
-    settings = Settings()
-    try:
-        researcher = build_researcher(settings.model_copy(update={"share_traces": share}))
-    except MissingKey as error:
-        typer.echo(str(error), err=True)
-        raise typer.Exit(2) from None
+    researcher = _researcher(Settings().model_copy(update={"share_traces": share}))
     for event in researcher.run(question, session_id="cli"):
         match event:
             case StepStarted():
@@ -45,10 +39,9 @@ def review(
     note: str = "",
 ) -> None:
     """Record your decision on a saved brief."""
-    from tuberia_agent.bootstrap import build_researcher
-
+    researcher = _researcher(Settings())
     try:
-        brief = build_researcher().review(brief_id, approved=approve, note=note)
+        brief = researcher.review(brief_id, approved=approve, note=note)
     except (LookupError, ValueError) as error:
         typer.echo(str(error), err=True)
         raise typer.Exit(1) from None
@@ -63,6 +56,16 @@ def rebuild(data_dir: Path = Path("data")) -> None:
 
     manifest = build_library(data_dir, FastEmbedEmbedder())
     typer.echo(", ".join(f"{count} {name}" for name, count in manifest.counts.items()))
+
+
+def _researcher(settings: Settings) -> Researcher:
+    from tuberia_agent.bootstrap import MissingKey, build_researcher  # loads the agent, so only when asked
+
+    try:
+        return build_researcher(settings)
+    except MissingKey as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(2) from None
 
 
 def _print_result(result: RunResult) -> None:
