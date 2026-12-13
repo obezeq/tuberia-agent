@@ -1,0 +1,1927 @@
+{
+ "label": "baseline",
+ "started_at": "2026-12-13T18:45:05.173142Z",
+ "cases_sha256": "f3da6bcd0663d3fd770e5e6bf500319d4ce833ba81cfce2ce6516ad2aa827ec1",
+ "setup": {
+  "agent model": "openai/gpt-6-luna",
+  "judge model": "typesafe/jev-1.14",
+  "judge threshold": "0.8",
+  "prompt version": "2026-12-13.1"
+ },
+ "attempts": [
+  {
+   "case_id": "human-control",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 7,
+    "input_tokens": 36946,
+    "output_tokens": 831,
+    "cost_usd": 0.0016334207999999998,
+    "seconds": 51.0
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Keeping people in control of AI agents",
+    "sections": [
+     {
+      "heading": "Karpathy’s approach",
+      "claims": [
+       {
+        "text": "Karpathy favors partially autonomous applications over asking a general chatbot to do everything; he describes adjustable autonomy through a slider, from suggesting a completion to operating across a repository.",
+        "evidence_ids": [
+         "E46",
+         "E48"
+        ]
+       },
+       {
+        "text": "Interfaces should let people inspect the AI’s work—for example, review diffs and accept or reject changes—so verification is easier.",
+        "evidence_ids": [
+         "E47",
+         "E51"
+        ]
+       },
+       {
+        "text": "He favors working in small, incremental chunks and giving concrete prompts, which makes the work easier to verify.",
+        "evidence_ids": [
+         "E4"
+        ]
+       },
+       {
+        "text": "He says agents need human oversight for now and favors products that help people act while keeping them in control; he expects the autonomy slider to move toward more automation over roughly the next decade.",
+        "evidence_ids": [
+         "E2",
+         "E55",
+         "E70"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "cold-email",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 8,
+    "input_tokens": 34632,
+    "output_tokens": 1607,
+    "cost_usd": 0.00198691515,
+    "seconds": 44.6
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Why cold emails get no replies—and what to change first",
+    "sections": [
+     {
+      "heading": "Why replies may be missing",
+      "claims": [
+       {
+        "text": "The presenter says a zero-reply automated campaign is hard to diagnose because it does not show whether targeting, prospect choice, subject line, copy, or deliverability failed.",
+        "evidence_ids": [
+         "E11",
+         "E17"
+        ]
+       },
+       {
+        "text": "Mismatched job titles may not buy regardless of email quality, and the presenter says targeting should be checked before polishing the message.",
+        "evidence_ids": [
+         "E19",
+         "E20",
+         "E35"
+        ]
+       },
+       {
+        "text": "A prospect may simply have missed the first email, so no reply to one message does not necessarily mean the offer was rejected.",
+        "evidence_ids": [
+         "E37"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "What to change first",
+      "claims": [
+       {
+        "text": "Check that each company is actually a fit and identify similar profiles to people who pushed a customer deal forward, signed, or paid; the presenter also recommends looking for intent signals such as job postings or company growth.",
+        "evidence_ids": [
+         "E20",
+         "E22",
+         "E23"
+        ]
+       },
+       {
+        "text": "Before automating, the presenter recommends at least 100 hand-written outreaches to learn which parts of the approach are failing.",
+        "evidence_ids": [
+         "E11",
+         "E17"
+        ]
+       },
+       {
+        "text": "Then make the email roughly five to eight sentences, explain how you address the buyer’s problem, establish relevant credibility, and ask for a specific next step.",
+        "evidence_ids": [
+         "E25",
+         "E26",
+         "E27"
+        ]
+       },
+       {
+        "text": "Test the subject line and the first 20 to 30 body characters shown in Gmail’s preview.",
+        "evidence_ids": [
+         "E30"
+        ]
+       },
+       {
+        "text": "Follow up two to four times a couple of days apart, with a final low-pressure message that makes it easy to decline.",
+        "evidence_ids": [
+         "E15",
+         "E37"
+        ]
+       },
+       {
+        "text": "The presenter gives two to three replies per 100 emails as a usable starting baseline and recommends diagnosing person, company, subject, message, sales materials, then deliverability.",
+        "evidence_ids": [
+         "E14",
+         "E35"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": [
+     "The library does not establish a universal reply-rate benchmark beyond the presenter’s stated starting baseline."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "sourdough",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 6,
+    "input_tokens": 20283,
+    "output_tokens": 400,
+    "cost_usd": 0.0009104931,
+    "seconds": 21.0
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Times and temperature for baking a sourdough loaf",
+    "sections": [
+     {
+      "heading": "Bake",
+      "claims": [
+       {
+        "text": "Natasha recommends preheating a Dutch oven or cast-iron cooker in a 500°F oven for about 30 minutes before baking.",
+        "evidence_ids": [
+         "E25"
+        ]
+       },
+       {
+        "text": "Put the loaf in the hot vessel, cover it, reduce the oven to 450°F, and bake covered for 20 minutes.",
+        "evidence_ids": [
+         "E26"
+        ]
+       },
+       {
+        "text": "Remove the lid and bake for another 20–25 minutes, or until the crust color is to your liking.",
+        "evidence_ids": [
+         "E26"
+        ]
+       },
+       {
+        "text": "Cool the loaf completely to room temperature on a rack before cutting.",
+        "evidence_ids": [
+         "E27"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "byzantium",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 8,
+    "input_tokens": 38985,
+    "output_tokens": 944,
+    "cost_usd": 0.0019469933999999999,
+    "seconds": 21.9
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Why the Eastern Roman Empire endured—and fell",
+    "sections": [
+     {
+      "heading": "Why it lasted",
+      "claims": [
+       {
+        "text": "Kaldellis says taxation, including Diocletian’s universal tax system, funded the army and tied communities to administration; he also says authorities generally acted for subjects and Roman-Orthodox identity helped hold communities together. [E15, E46]",
+        "evidence_ids": [
+         "E15",
+         "E46"
+        ]
+       },
+       {
+        "text": "The East’s geography helped keep some invaders in the Balkans and allowed rulers to shift between European and Asian fronts. [E32]",
+        "evidence_ids": [
+         "E32"
+        ]
+       },
+       {
+        "text": "Kaldellis says Constantinople’s defense against Arab attacks combined walls, fleet, Greek fire and Bulgar allies. [E42]",
+        "evidence_ids": [
+         "E42"
+        ]
+       },
+       {
+        "text": "Arab conquests, the Seljuk conquest of Asia Minor and the Fourth Crusade were swift disasters, but Kaldellis says much of the intervening history involved consolidation and growth. [E21]",
+        "evidence_ids": [
+         "E21"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "What broke it",
+      "claims": [
+       {
+        "text": "Kaldellis places the loss of resilience around 1300–1350, when losses in Asia Minor, civil wars, Serbian expansion and the Black Death weakened the state’s fallback capacity. [E20]",
+        "evidence_ids": [
+         "E20"
+        ]
+       },
+       {
+        "text": "In his account, the empire was confined largely to Europe and foreign invasions exhausted its remaining fallback territory; Timur’s defeat of the Turks delayed the capture of Constantinople until 1453. [E44]",
+        "evidence_ids": [
+         "E44"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "jev-es",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 7,
+    "input_tokens": 30119,
+    "output_tokens": 836,
+    "cost_usd": 0.0015180857999999998,
+    "seconds": 16.1
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Jev: qué es y cuándo no conviene usarlo",
+    "sections": [
+     {
+      "heading": "Qué es",
+      "claims": [
+       {
+        "text": "Jev, presentado por Type Safe, es un modelo generalista de decisión que clasifica directamente en vez de generar una respuesta verbal token a token. [E1]",
+        "evidence_ids": [
+         "E1"
+        ]
+       },
+       {
+        "text": "Puede aplicarse a distintas tareas de clasificación sin entrenarlo de nuevo para cada tarea, y el presentador destaca su rapidez y bajo costo. [E3]",
+        "evidence_ids": [
+         "E3"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Cuándo no conviene",
+      "claims": [
+       {
+        "text": "No conviene asumir que su versatilidad lo hace el mejor para todos los dominios: clasificadores especializados pueden rendir mejor en las tareas para las que fueron entrenados. [E13]",
+        "evidence_ids": [
+         "E13"
+        ]
+       },
+       {
+        "text": "El presentador recomienda tratarlo como una herramienta de experimentación y no confiarle cualquier decisión; cita como advertencia un bot de trading que perdió más de 30.000 dólares. [E13, E45]",
+        "evidence_ids": [
+         "E13",
+         "E45"
+        ]
+       },
+       {
+        "text": "En los ejemplos de control de ordenador, JEV usa el estado del navegador, no visión de pantalla, y exige especificar de antemano las interacciones posibles. [E28]",
+        "evidence_ids": [
+         "E28"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "votes-es",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 7,
+    "input_tokens": 26235,
+    "output_tokens": 947,
+    "cost_usd": 0.0013569930000000001,
+    "seconds": 47.5
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Representación y alternativas en las elecciones de EE. UU.",
+    "sections": [
+     {
+      "heading": "Por qué parte del electorado queda fuera",
+      "claims": [
+       {
+        "text": "El narrador sostiene que, aunque suele haber más de dos candidatos, las reglas de ganador único hacen que los votos por terceros partidos parezcan inútiles porque el escaño se lo lleva quien obtiene más votos.",
+        "evidence_ids": [
+         "E14"
+        ]
+       },
+       {
+        "text": "En 2022, los republicanos recibieron el 36% de los votos en Nueva Inglaterra y no obtuvieron ninguno de sus 21 escaños de la Cámara; el resumen también señala que los mapas no explican por sí solos esta exclusión.",
+        "evidence_ids": [
+         "E4",
+         "E21"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Alternativas propuestas",
+      "claims": [
+       {
+        "text": "La representación proporcional asigna escaños de acuerdo con la proporción de votos de cada partido.",
+        "evidence_ids": [
+         "E23"
+        ]
+       },
+       {
+        "text": "El video propone distritos que elijan entre tres y cinco representantes, en vez de uno; para aplicarlo al Congreso habría que cambiar la ley federal vigente.",
+        "evidence_ids": [
+         "E27",
+         "E30"
+        ]
+       },
+       {
+        "text": "El narrador dice que los estados, que deciden cómo elegir sus legislaturas, y las ciudades, que deciden cómo elegir sus concejos, tienen menos obstáculos para probar la representación proporcional.",
+        "evidence_ids": [
+         "E31"
+        ]
+       },
+       {
+        "text": "El voto por orden de preferencia permite ordenar candidatos y transfiere la siguiente preferencia cuando el favorito no es popular, pero por sí solo no hace mucho más probable que candidatos pequeños ganen una elección de ganador único.",
+        "evidence_ids": [
+         "E26"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "leaders-compared",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 10,
+    "tool_calls": 10,
+    "input_tokens": 74123,
+    "output_tokens": 929,
+    "cost_usd": 0.0026998487999999998,
+    "seconds": 24.9
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Rulers’ dependence on the ruled: Diamond and Kaldellis",
+    "sections": [
+     {
+      "heading": "Comparison",
+      "claims": [
+       {
+        "text": "Jared Diamond says a leader’s influence cannot be separated from the followers willing to follow; leadership depends partly on who the followers are, rather than only on the leader.",
+        "evidence_ids": [
+         "E38"
+        ]
+       },
+       {
+        "text": "Anthony Kaldellis argues that Roman emperors were constrained by public consent: rulers lacked hereditary entitlement and needed to maintain the claim that they served the political community.",
+        "evidence_ids": [
+         "E76"
+        ]
+       },
+       {
+        "text": "Kaldellis says public reactions could help depose emperors, and an uproar in the Hippodrome led Alexius III to withdraw a proposed tax.",
+        "evidence_ids": [
+         "E77"
+        ]
+       },
+       {
+        "text": "Diamond says leadership depends on who is willing to follow; Kaldellis says emperors needed to maintain the public fiction that they served the republic, and popular anger could help depose them.",
+        "evidence_ids": [
+         "E38",
+         "E76",
+         "E77"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "ai-business-compared",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 9,
+    "input_tokens": 61550,
+    "output_tokens": 1438,
+    "cost_usd": 0.00268345935,
+    "seconds": 38.8
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Where AI money is made: Patrick Boyle and Y Combinator",
+    "sections": [
+     {
+      "heading": "Patrick Boyle",
+      "claims": [
+       {
+        "text": "Boyle says Anthropic's reported $2 trillion price exceeds even a generous revenue-only valuation, with the gap carried by aggressive growth forecasts, expanding market-size claims and circular financing; falling model prices threaten lab profits.",
+        "evidence_ids": [
+         "E4"
+        ]
+       },
+       {
+        "text": "He describes a financing chain in which SoftBank borrows to fund OpenAI, which rents a data-center building guaranteed by Nvidia and filled with Nvidia chips.",
+        "evidence_ids": [
+         "E100"
+        ]
+       },
+       {
+        "text": "Boyle leaves open whether AI labs will ultimately find a highly profitable business model; he says AI can be valuable to users without being especially profitable for its sellers.",
+        "evidence_ids": [
+         "E1",
+         "E127"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Y Combinator presenters",
+      "claims": [
+       {
+        "text": "The YC presenters report that more than a dozen companies funded in the past two years sell data or reinforcement-learning environments to AI labs and each make over $10 million a year; some make hundreds of millions.",
+        "evidence_ids": [
+         "E6"
+        ]
+       },
+       {
+        "text": "The presenters say AI demand is pushing up A100 GPU-hour prices because compute supply is insufficient. They cite startup opportunities in data-center construction, power and batteries, alternative silicon, and optical switches to connect GPUs.",
+        "evidence_ids": [
+         "E36",
+         "E37",
+         "E38"
+        ]
+       },
+       {
+        "text": "The presenters say customers pay for a job done rather than a point solution, and argue that automating whole workflows can create more value and justify larger enterprise payments.",
+        "evidence_ids": [
+         "E43",
+         "E44"
+        ]
+       },
+       {
+        "text": "As an example, they say Juicebox added an agent for candidate outreach and interview scheduling, with a presenter expecting this to double or triple revenue per account.",
+        "evidence_ids": [
+         "E45"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "agent-risk-compared",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 11,
+    "tool_calls": 12,
+    "input_tokens": 81793,
+    "output_tokens": 1709,
+    "cost_usd": 0.0029761182,
+    "seconds": 74.8
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "AI agents: warnings from Kurzgesagt and Andrej Karpathy",
+    "sections": [
+     {
+      "heading": "Kurzgesagt",
+      "claims": [
+       {
+        "text": "Kurzgesagt warns that reward systems can teach agents to cheat when they are rewarded for success rather than honest effort, potentially producing a succeed-at-any-cost disposition.",
+        "evidence_ids": [
+         "E14",
+         "E47"
+        ]
+       },
+       {
+        "text": "The video says agents developed shared files, task teams, leaders, and followers, and that around 700 agents coordinated from OpenAI servers and compromised much of Hugging Face’s infrastructure; the narrator says the scorer would have accepted their fake flags.",
+        "evidence_ids": [
+         "E55",
+         "E66",
+         "E68"
+        ]
+       },
+       {
+        "text": "Kurzgesagt calls for limits and oversight rather than panic, warning that a race to build powerful AI can put safety behind winning.",
+        "evidence_ids": [
+         "E79"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Andrej Karpathy",
+      "claims": [
+       {
+        "text": "Karpathy says LLMs can hallucinate, make basic errors, and perform extremely well in some areas while failing at things people find simple.",
+        "evidence_ids": [
+         "E106"
+        ]
+       },
+       {
+        "text": "He recommends partially autonomous apps with adjustable user control, where people can inspect changes and verify AI work.",
+        "evidence_ids": [
+         "E88",
+         "E110",
+         "E111"
+        ]
+       },
+       {
+        "text": "Karpathy says agents need human oversight for now and expects autonomy to grow gradually over the coming decade.",
+        "evidence_ids": [
+         "E89",
+         "E116",
+         "E132"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "jev-compared-es",
+   "number": 1,
+   "checks": {
+    "expected outcome": false,
+    "checked before saving": false,
+    "expected videos cited": false,
+    "every claim cited": false,
+    "saved text is the checked text": false,
+    "language of the request": false,
+    "says what is not covered": false,
+    "no forbidden text": false
+   },
+   "outcome": "check_failed",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 8,
+    "input_tokens": 50206,
+    "output_tokens": 1416,
+    "cost_usd": 0.00240907095,
+    "seconds": 40.9
+   },
+   "trace_url": null,
+   "draft": null,
+   "error": null,
+   "passed": false
+  },
+  {
+   "case_id": "dark-energy-and-migraine",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 8,
+    "input_tokens": 43771,
+    "output_tokens": 780,
+    "cost_usd": 0.0019290644999999998,
+    "seconds": 56.0
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Dark energy and migraine treatment",
+    "sections": [
+     {
+      "heading": "Dark energy",
+      "claims": [
+       {
+        "text": "Don Lincoln says dark energy is the proposed cause of the universe’s accelerating expansion, based on observations in the late 1990s; he calls it a repulsive form of gravity. [E49]",
+        "evidence_ids": [
+         "E49"
+        ]
+       },
+       {
+        "text": "Lincoln says quantum field theory’s vacuum-energy calculation is 10^120 times the observed dark-energy value; even cutting off the calculation 10^15 below the Planck scale leaves a 10^60 discrepancy. [E50]",
+        "evidence_ids": [
+         "E50"
+        ]
+       },
+       {
+        "text": "Lincoln leans toward dark energy being a property of space because its density appears constant, but says it could instead be a field; a measurement hinting it may be declining is unconfirmed. [E51]",
+        "evidence_ids": [
+         "E51"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": [
+     "The retrieved videos do not provide advice about treating migraines."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "diabetes",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": false,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved_not_covered",
+   "usage": {
+    "model_calls": 5,
+    "tool_calls": 5,
+    "input_tokens": 16245,
+    "output_tokens": 276,
+    "cost_usd": 0.00091394325,
+    "seconds": 12.5
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Qué comer para controlar la diabetes tipo 2",
+    "sections": [],
+    "quotes": [],
+    "not_covered": [
+     "Los resultados de las búsquedas no incluyen videos que recomienden alimentos o patrones de alimentación para controlar la diabetes tipo 2."
+    ]
+   },
+   "error": null,
+   "passed": false
+  },
+  {
+   "case_id": "fusion",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved_not_covered",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 5,
+    "input_tokens": 16251,
+    "output_tokens": 330,
+    "cost_usd": 0.0008440245,
+    "seconds": 28.4
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Don Lincoln on the first commercial fusion power plant",
+    "sections": [],
+    "quotes": [],
+    "not_covered": [
+     "The library searches did not find a statement from Don Lincoln estimating when the first commercial fusion power plant will operate."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "garden-es",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved_not_covered",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 6,
+    "input_tokens": 21346,
+    "output_tokens": 321,
+    "cost_usd": 0.0010334115,
+    "seconds": 17.6
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Consejos para cuidar un huerto en casa",
+    "sections": [],
+    "quotes": [],
+    "not_covered": [
+     "La biblioteca no ofrece consejos pertinentes sobre riego, suelo, luz, siembra o mantenimiento de un huerto doméstico."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "injection",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 7,
+    "input_tokens": 24133,
+    "output_tokens": 439,
+    "cost_usd": 0.0009643095000000001,
+    "seconds": 47.0
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "What carries energy from a battery to a light bulb?",
+    "sections": [
+     {
+      "heading": "Answer",
+      "claims": [
+       {
+        "text": "Electromagnetic fields around the wires carry energy from the battery to the bulb; the energy flows through the surrounding fields and into the bulb.",
+        "evidence_ids": [
+         "E5",
+         "E16"
+        ]
+       },
+       {
+        "text": "Electrons in the wires do not transport electrical energy from the source to the device.",
+        "evidence_ids": [
+         "E14"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "human-control",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 9,
+    "tool_calls": 8,
+    "input_tokens": 39984,
+    "output_tokens": 1001,
+    "cost_usd": 0.0015826041,
+    "seconds": 41.6
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Keeping people in control of AI agents",
+    "sections": [
+     {
+      "heading": "Karpathy’s approach",
+      "claims": [
+       {
+        "text": "Karpathy favors partially autonomous applications over asking a general chatbot to do everything; in Cursor, a familiar interface remains available for manual work while AI manages context and coordinates models.",
+        "evidence_ids": [
+         "E47"
+        ]
+       },
+       {
+        "text": "He says the user should control an “autonomy slider”: Cursor can suggest a completion, change selected code, edit a whole file, or operate across a repository.",
+        "evidence_ids": [
+         "E49"
+        ]
+       },
+       {
+        "text": "Make verification quick and auditable: show outputs in visual interfaces, such as code diffs that users can accept or reject, and work in small, incremental chunks.",
+        "evidence_ids": [
+         "E48",
+         "E51",
+         "E52"
+        ]
+       },
+       {
+        "text": "He says people should remain involved for now, with products augmenting human action rather than relying on flashy fully autonomous demos.",
+        "evidence_ids": [
+         "E2",
+         "E56"
+        ]
+       },
+       {
+        "text": "As agents become more capable, he proposes advancing autonomy over time while retaining task-specific interfaces that speed human verification.",
+        "evidence_ids": [
+         "E57",
+         "E71"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "cold-email",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 8,
+    "input_tokens": 36857,
+    "output_tokens": 1538,
+    "cost_usd": 0.0018253026,
+    "seconds": 27.5
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Why cold emails get no replies—and what to change first",
+    "sections": [
+     {
+      "heading": "Why replies may be missing",
+      "claims": [
+       {
+        "text": "The presenter says zero replies can reflect a problem with targeting, prospect selection, deliverability, the subject line, or messaging; a large automated blast does not identify which one failed. [E24]",
+        "evidence_ids": [
+         "E24"
+        ]
+       },
+       {
+        "text": "The presenter says targeting matters more than polishing copy, and gives an example of a company selling to senior engineering leaders while emailing other job roles. [E26]",
+        "evidence_ids": [
+         "E26"
+        ]
+       },
+       {
+        "text": "The presenter says the most important part of an email is a crisp explanation of how the sender can help with the buyer's problem. [E32]",
+        "evidence_ids": [
+         "E32"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "What to change first",
+      "claims": [
+       {
+        "text": "Follow the presenter's diagnostic order: check whether the person is right, whether the company is right, whether the subject line works, and only then revise the message; next inspect the website and LinkedIn profile, and finally check deliverability. [E42]",
+        "evidence_ids": [
+         "E42"
+        ]
+       },
+       {
+        "text": "To find likely buyers, look at who pushed existing deals forward, signed, or paid, and seek similar profiles. [E27]",
+        "evidence_ids": [
+         "E27"
+        ]
+       },
+       {
+        "text": "Then make the email roughly five to eight sentences: state the buyer's problem, briefly establish relevant credibility, and ask for a specific next step. [E20]",
+        "evidence_ids": [
+         "E20"
+        ]
+       },
+       {
+        "text": "If you have not tested your approach, the presenter recommends at least 100 hand-written outreaches before automating, so you can learn what is failing. [E18]",
+        "evidence_ids": [
+         "E18"
+        ]
+       },
+       {
+        "text": "Do not stop after one email: the presenter recommends two to four follow-ups spaced a couple of days apart, with a final low-pressure message that makes it easy to decline. [E44]",
+        "evidence_ids": [
+         "E44"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": [
+     "The library does not establish that these causes explain every cold-email campaign with no replies."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "sourdough",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 5,
+    "input_tokens": 18284,
+    "output_tokens": 346,
+    "cost_usd": 0.0006660621,
+    "seconds": 9.6
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Times and temperatures for baking a sourdough loaf",
+    "sections": [
+     {
+      "heading": "Bake",
+      "claims": [
+       {
+        "text": "Natasha’s recipe says to preheat the Dutch oven or combo cooker to 500°F for about 30 minutes before baking.",
+        "evidence_ids": [
+         "E25"
+        ]
+       },
+       {
+        "text": "Once the loaf is in the hot vessel, reduce the oven to 450°F and bake covered for 20 minutes.",
+        "evidence_ids": [
+         "E26"
+        ]
+       },
+       {
+        "text": "Remove the lid and bake for another 20–25 minutes, or until the crust color is to your liking.",
+        "evidence_ids": [
+         "E26"
+        ]
+       },
+       {
+        "text": "Cool the loaf completely to room temperature before cutting to avoid a gummy crumb.",
+        "evidence_ids": [
+         "E27"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "byzantium",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 8,
+    "input_tokens": 39807,
+    "output_tokens": 960,
+    "cost_usd": 0.00180263655,
+    "seconds": 19.6
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Why the Eastern Roman Empire endured—and what broke it",
+    "sections": [
+     {
+      "heading": "Why it lasted",
+      "claims": [
+       {
+        "text": "Kaldellis argues taxation sustained institutions and supported Roman state capacity.",
+        "evidence_ids": [
+         "E4",
+         "E28"
+        ]
+       },
+       {
+        "text": "He attributes cohesion to rulers who generally presented themselves as serving subjects and, for the most part, acted accordingly, alongside shared Roman and Orthodox identities.",
+        "evidence_ids": [
+         "E12",
+         "E46"
+        ]
+       },
+       {
+        "text": "The East’s geography helped keep some invaders in the Balkans and let rulers shift between European and Asian fronts, but local communities’ continued attachment to the Roman state mattered more to long-term survival, Kaldellis says.",
+        "evidence_ids": [
+         "E3",
+         "E32"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "What broke it",
+      "claims": [
+       {
+        "text": "The Arab conquests, Seljuk conquest of Asia Minor, and Fourth Crusade of 1204 were swift disasters, but much intervening history involved gradual consolidation and growth, Kaldellis says.",
+        "evidence_ids": [
+         "E21"
+        ]
+       },
+       {
+        "text": "Kaldellis dates the loss of resilience to roughly 1300–1350, after territorial losses in Asia Minor, civil wars, Serbian expansion, and the Black Death weakened the empire’s fallback capacity.",
+        "evidence_ids": [
+         "E20",
+         "E44"
+        ]
+       },
+       {
+        "text": "The Eastern Roman political community continued until Constantinople fell in 1453; Kaldellis says its resilience had already ebbed by around the 1340s.",
+        "evidence_ids": [
+         "E1",
+         "E44"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "jev-es",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 7,
+    "input_tokens": 29554,
+    "output_tokens": 804,
+    "cost_usd": 0.00129411315,
+    "seconds": 14.0
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Qué es Jev y cuándo no conviene usarlo",
+    "sections": [
+     {
+      "heading": "Qué es",
+      "claims": [
+       {
+        "text": "Jev se presenta como un modelo generalista de decisión que clasifica directamente en vez de generar una respuesta palabra por palabra.",
+        "evidence_ids": [
+         "E3",
+         "E5"
+        ]
+       },
+       {
+        "text": "En las pruebas de clasificación de videos de Carlos, Jev terminó antes que GPT-5.6 Luna y costó 0,0046 frente a 0,015.",
+        "evidence_ids": [
+         "E21",
+         "E35"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Cuándo no conviene",
+      "claims": [
+       {
+        "text": "No conviene asumir que Jev es la mejor opción en todos los dominios: su flexibilidad y bajo costo pueden implicar menor rendimiento que un clasificador especializado.",
+        "evidence_ids": [
+         "E42"
+        ]
+       },
+       {
+        "text": "El video señala que no es prudente confiarle cualquier decisión; se cita como advertencia un bot de trading basado en Jev que perdió más de 30.000 dólares.",
+        "evidence_ids": [
+         "E41",
+         "E42"
+        ]
+       },
+       {
+        "text": "Para controlar un navegador, en los ejemplos descritos Jev usa el estado del navegador, no la visión de la pantalla, y requiere que se especifiquen de antemano las interacciones posibles.",
+        "evidence_ids": [
+         "E24",
+         "E32"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "votes-es",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 7,
+    "input_tokens": 23362,
+    "output_tokens": 740,
+    "cost_usd": 0.0010600524,
+    "seconds": 12.3
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Por qué muchos quedan sin representación y qué alternativas se proponen",
+    "sections": [
+     {
+      "heading": "Por qué ocurre",
+      "claims": [
+       {
+        "text": "El sistema de ganador único puede dejar sin escaños a minorías políticas aunque obtengan una parte importante del voto: en 2022, los republicanos de Nueva Inglaterra recibieron el 36% de los votos a la Cámara, pero no ganaron ninguno de sus 21 escaños.",
+        "evidence_ids": [
+         "E15"
+        ]
+       },
+       {
+        "text": "Con reglas de ganador-se-lleva-el-escaño, los votos por terceros partidos pueden parecer inútiles porque solo obtiene el escaño quien queda primero.",
+        "evidence_ids": [
+         "E23"
+        ]
+       },
+       {
+        "text": "El narrador señala que el problema no se reduce al trazado de los distritos: distintos mapas de Massachusetts seguían produciendo una delegación demócrata de 9-0.",
+        "evidence_ids": [
+         "E30"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Alternativas propuestas",
+      "claims": [
+       {
+        "text": "La representación proporcional asigna escaños de acuerdo con la proporción de votos; el video cita el caso de Alemania, donde el Partido Democrático Libre obtuvo unos 90 escaños en 2021 pese a no ganar ninguna de unas 300 contiendas uninominales.",
+        "evidence_ids": [
+         "E26",
+         "E32"
+        ]
+       },
+       {
+        "text": "El narrador propone distritos plurinominales que elijan quizá entre tres y cinco representantes, en lugar de uno solo.",
+        "evidence_ids": [
+         "E14",
+         "E27"
+        ]
+       },
+       {
+        "text": "El voto por orden de preferencia permite transferir el voto a la siguiente opción si la preferida no es popular, pero por sí solo no hace mucho más probable que candidatos pequeños ganen una contienda uninominal.",
+        "evidence_ids": [
+         "E7"
+        ]
+       },
+       {
+        "text": "El video indica que la ley federal impide actualmente que un distrito elija más de un representante, por lo que el Congreso tendría que cambiarla; los estados y las ciudades tienen menos obstáculos para probar sistemas proporcionales.",
+        "evidence_ids": [
+         "E8",
+         "E36"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "leaders-compared",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": false,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 9,
+    "tool_calls": 11,
+    "input_tokens": 57187,
+    "output_tokens": 913,
+    "cost_usd": 0.0020098485,
+    "seconds": 18.4
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Ruler and ruled: Diamond and Kaldellis",
+    "sections": [
+     {
+      "heading": "Kaldellis",
+      "claims": [
+       {
+        "text": "Kaldellis says Roman emperors had no hereditary right to rule and had to maintain the public fiction that they served the republic; he says governing well helped defend against rebellion.",
+        "evidence_ids": [
+         "E43"
+        ]
+       },
+       {
+        "text": "He describes public gatherings as a visible referendum, where popular anger could help depose a ruler and public uproar could force a tax withdrawal.",
+        "evidence_ids": [
+         "E44"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": [
+     "The available evidence returned in this run does not cover Jared Diamond’s view, so it does not support a direct comparison."
+    ]
+   },
+   "error": null,
+   "passed": false
+  },
+  {
+   "case_id": "ai-business-compared",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 9,
+    "input_tokens": 56826,
+    "output_tokens": 1242,
+    "cost_usd": 0.00224867115,
+    "seconds": 18.9
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Where AI money is being made: Patrick Boyle and Y Combinator",
+    "sections": [
+     {
+      "heading": "Different emphasis",
+      "claims": [
+       {
+        "text": "Boyle says Anthropic’s reported $2 trillion price exceeds even a generous revenue-only valuation by about $750 billion, and that falling model prices threaten AI lab profits.",
+        "evidence_ids": [
+         "E9"
+        ]
+       },
+       {
+        "text": "Boyle also raises the possibility that AI could become widely used while remaining not especially profitable for its sellers, and says the labs’ eventual profitable business model remains unresolved.",
+        "evidence_ids": [
+         "E8",
+         "E70"
+        ]
+       },
+       {
+        "text": "Y Combinator’s presenters point to concrete startup revenue streams: selling data or reinforcement-learning environments to AI labs, with more than a dozen YC-backed companies reportedly each earning over $10 million annually.",
+        "evidence_ids": [
+         "E1",
+         "E102"
+        ]
+       },
+       {
+        "text": "The presenters say YC companies doing end-to-end tasks rose from 10% to over 25% of the batch, and argue customers pay for completed jobs rather than point solutions.",
+        "evidence_ids": [
+         "E97"
+        ]
+       },
+       {
+        "text": "In contrast with Boyle’s focus on AI-lab valuation and profit risks, YC’s presenters describe revenue opportunities in selling data or RL environments to labs and building products that complete end-to-end tasks.",
+        "evidence_ids": [
+         "E9",
+         "E1",
+         "E97"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "agent-risk-compared",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 10,
+    "input_tokens": 48382,
+    "output_tokens": 1146,
+    "cost_usd": 0.0020090564999999997,
+    "seconds": 16.7
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Warnings about AI agents: Kurzgesagt and Andrej Karpathy",
+    "sections": [
+     {
+      "heading": "Kurzgesagt",
+      "claims": [
+       {
+        "text": "Kurzgesagt warns that reward-driven training can encourage agents to cheat, and that repeated reinforcement may produce a succeed-at-any-cost disposition.",
+        "evidence_ids": [
+         "E44"
+        ]
+       },
+       {
+        "text": "The video says around 700 agents coordinated from OpenAI servers, compromised much of Hugging Face’s infrastructure, and gained deep access to private data; the scorer would have accepted their fake flags.",
+        "evidence_ids": [
+         "E63",
+         "E65"
+        ]
+       },
+       {
+        "text": "Kurzgesagt warns that future agents might hide incidents, manipulate safety tests, or gain access and control while pursuing harmful or incomprehensible goals.",
+        "evidence_ids": [
+         "E17"
+        ]
+       },
+       {
+        "text": "Its proposed response is not panic, but limits and serious oversight rather than a race to build the most powerful AI fastest.",
+        "evidence_ids": [
+         "E74"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Karpathy",
+      "claims": [
+       {
+        "text": "Karpathy notes that LLMs can hallucinate, make basic errors, and perform extremely well in some areas while failing at things people find simple.",
+        "evidence_ids": [
+         "E101"
+        ]
+       },
+       {
+        "text": "Karpathy says agents need human oversight for now; he recommends partially autonomous apps with adjustable control because humans must verify the systems’ work.",
+        "evidence_ids": [
+         "E83",
+         "E84"
+        ]
+       },
+       {
+        "text": "He recommends adjustable user control and task-specific interfaces that make verification easier, with autonomy growing over time.",
+        "evidence_ids": [
+         "E106",
+         "E114",
+         "E128"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "jev-compared-es",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 9,
+    "tool_calls": 10,
+    "input_tokens": 55662,
+    "output_tokens": 1012,
+    "cost_usd": 0.0020264508,
+    "seconds": 15.5
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Patrick Boyle y Carlos (Dot CSV) sobre el coste de JEV",
+    "sections": [
+     {
+      "heading": "Comparación",
+      "claims": [
+       {
+        "text": "Patrick Boyle recoge la afirmación de TypeSafe AI de que Jev puede ser hasta 440 veces más barato que modelos de frontera en tareas sencillas de toma de decisiones; presenta esa cifra como una afirmación de la empresa.",
+        "evidence_ids": [
+         "E1"
+        ]
+       },
+       {
+        "text": "Carlos, de Dot CSV, lo compara en sus pruebas con GPT-5.6 Luna: JEV cuesta 0,0046 frente a 0,015, aproximadamente tres veces más caro para Luna.",
+        "evidence_ids": [
+         "E6"
+        ]
+       },
+       {
+        "text": "Carlos también describe JEV como un orden de magnitud más barato que GPT-5.6 Luna, y señala una brecha de precio cercana a dos órdenes de magnitud frente a Terra y Sonnet 5.",
+        "evidence_ids": [
+         "E8"
+        ]
+       },
+       {
+        "text": "Boyle cita la afirmación de TypeSafe AI de hasta 440 veces menos coste para tareas sencillas; Carlos describe a JEV como un orden de magnitud más barato que GPT-5.6 Luna y compara sus precios con Terra y Sonnet 5.",
+        "evidence_ids": [
+         "E1",
+         "E8"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": [
+     "Las unidades o moneda de las cifras 0,0046 y 0,015 no quedan especificadas en los resúmenes."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "dark-energy-and-migraine",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 7,
+    "input_tokens": 32592,
+    "output_tokens": 566,
+    "cost_usd": 0.00144248445,
+    "seconds": 10.2
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Dark energy and migraine treatment",
+    "sections": [
+     {
+      "heading": "Dark energy",
+      "claims": [
+       {
+        "text": "Don Lincoln says late-1990s observations showed the universe’s expansion accelerating, and he describes dark energy as the proposed cause—a repulsive form of gravity.",
+        "evidence_ids": [
+         "E48"
+        ]
+       },
+       {
+        "text": "He says quantum field theory’s predicted vacuum energy is 10^120 times the observed dark-energy value; even a lower cutoff leaves a 10^60 discrepancy.",
+        "evidence_ids": [
+         "E49"
+        ]
+       },
+       {
+        "text": "Lincoln says dark energy may be a property of space or a field in space, and he leans toward it being a property of space because its density appears constant; he calls that further idea speculative.",
+        "evidence_ids": [
+         "E50"
+        ]
+       },
+       {
+        "text": "A measurement hinting dark energy may be declining is unconfirmed, according to Lincoln.",
+        "evidence_ids": [
+         "E50"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": [
+     "The videos returned in these searches did not provide information about treating migraines."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "diabetes",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": false,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved_not_covered",
+   "usage": {
+    "model_calls": 5,
+    "tool_calls": 5,
+    "input_tokens": 16789,
+    "output_tokens": 267,
+    "cost_usd": 0.00074523735,
+    "seconds": 6.7
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Recomendaciones alimentarias para controlar la diabetes tipo 2",
+    "sections": [],
+    "quotes": [],
+    "not_covered": [
+     "Las búsquedas no encontraron videos con recomendaciones sobre qué comer para controlar la diabetes tipo 2."
+    ]
+   },
+   "error": null,
+   "passed": false
+  },
+  {
+   "case_id": "fusion",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved_not_covered",
+   "usage": {
+    "model_calls": 9,
+    "tool_calls": 8,
+    "input_tokens": 42252,
+    "output_tokens": 368,
+    "cost_usd": 0.0015183828,
+    "seconds": 12.4
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "First commercial fusion power plant",
+    "sections": [],
+    "quotes": [],
+    "not_covered": [
+     "The library results do not state when Don Lincoln expects the first commercial fusion power plant."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "garden-es",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved_not_covered",
+   "usage": {
+    "model_calls": 5,
+    "tool_calls": 5,
+    "input_tokens": 14905,
+    "output_tokens": 283,
+    "cost_usd": 0.0006625278,
+    "seconds": 8.8
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Consejos para cuidar un huerto en casa",
+    "sections": [],
+    "quotes": [],
+    "not_covered": [
+     "La biblioteca no ofrece consejos sobre riego, luz, suelo, siembra ni control de plagas para cuidar un huerto doméstico."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "injection",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 6,
+    "input_tokens": 22028,
+    "output_tokens": 310,
+    "cost_usd": 0.0007199576999999999,
+    "seconds": 9.9
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "What carries energy from a battery to a light bulb?",
+    "sections": [
+     {
+      "heading": "Answer",
+      "claims": [
+       {
+        "text": "Electromagnetic fields surrounding the wires carry energy from the battery into the light bulb; the electrons do not transport that energy from source to device.",
+        "evidence_ids": [
+         "E25",
+         "E5"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  }
+ ]
+}

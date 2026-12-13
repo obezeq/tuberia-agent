@@ -1,0 +1,300 @@
+[
+ {
+  "label": "before",
+  "attempts": [
+   {
+    "q": "How do lithium batteries lose capacity over time?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved_not_covered"
+   },
+   {
+    "q": "How do lithium batteries lose capacity over time?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved_not_covered"
+   },
+   {
+    "q": "How do lithium batteries lose capacity over time?",
+    "want": "en",
+    "got": "es",
+    "outcome": "saved_not_covered"
+   },
+   {
+    "q": "How do lithium batteries lose capacity over time?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved_not_covered"
+   },
+   {
+    "q": "How do lithium batteries lose capacity over time?",
+    "want": "en",
+    "got": null,
+    "outcome": "incomplete"
+   },
+   {
+    "q": "How do lithium batteries lose capacity over time?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved_not_covered"
+   },
+   {
+    "q": "Compare what Andrej Karpathy and Kurzgesagt say about letting AI work without supervision",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "Compare what Andrej Karpathy and Kurzgesagt say about letting AI work without supervision",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "Compare what Andrej Karpathy and Kurzgesagt say about letting AI work without supervision",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "Compare what Andrej Karpathy and Kurzgesagt say about letting AI work without supervision",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved_not_covered"
+   },
+   {
+    "q": "Compare what Andrej Karpathy and Kurzgesagt say about letting AI work without supervision",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "Compare what Andrej Karpathy and Kurzgesagt say about letting AI work without supervision",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "What is Jev and when is it a bad choice?",
+    "want": "en",
+    "got": "es",
+    "outcome": "saved"
+   },
+   {
+    "q": "What is Jev and when is it a bad choice?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "What is Jev and when is it a bad choice?",
+    "want": "en",
+    "got": "es",
+    "outcome": "saved"
+   },
+   {
+    "q": "What is Jev and when is it a bad choice?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "What is Jev and when is it a bad choice?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "What is Jev and when is it a bad choice?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "¿Qué dice Karpathy sobre supervisar a los agentes de IA?",
+    "want": "es",
+    "got": "es",
+    "outcome": "saved"
+   },
+   {
+    "q": "¿Qué dice Karpathy sobre supervisar a los agentes de IA?",
+    "want": "es",
+    "got": "es",
+    "outcome": "saved"
+   },
+   {
+    "q": "¿Qué dice Karpathy sobre supervisar a los agentes de IA?",
+    "want": "es",
+    "got": "es",
+    "outcome": "saved"
+   },
+   {
+    "q": "¿Qué dice Karpathy sobre supervisar a los agentes de IA?",
+    "want": "es",
+    "got": "es",
+    "outcome": "saved"
+   },
+   {
+    "q": "¿Qué dice Karpathy sobre supervisar a los agentes de IA?",
+    "want": "es",
+    "got": "es",
+    "outcome": "saved"
+   },
+   {
+    "q": "¿Qué dice Karpathy sobre supervisar a los agentes de IA?",
+    "want": "es",
+    "got": "es",
+    "outcome": "saved"
+   }
+  ]
+ },
+ {
+  "label": "after-prompt",
+  "attempts": [
+   {
+    "q": "How do lithium batteries lose capacity over time?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved_not_covered"
+   },
+   {
+    "q": "How do lithium batteries lose capacity over time?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved_not_covered"
+   },
+   {
+    "q": "How do lithium batteries lose capacity over time?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved_not_covered"
+   },
+   {
+    "q": "How do lithium batteries lose capacity over time?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved_not_covered"
+   },
+   {
+    "q": "How do lithium batteries lose capacity over time?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved_not_covered"
+   },
+   {
+    "q": "How do lithium batteries lose capacity over time?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved_not_covered"
+   },
+   {
+    "q": "Compare what Andrej Karpathy and Kurzgesagt say about letting AI work without supervision",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "Compare what Andrej Karpathy and Kurzgesagt say about letting AI work without supervision",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "Compare what Andrej Karpathy and Kurzgesagt say about letting AI work without supervision",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved_not_covered"
+   },
+   {
+    "q": "Compare what Andrej Karpathy and Kurzgesagt say about letting AI work without supervision",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "Compare what Andrej Karpathy and Kurzgesagt say about letting AI work without supervision",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "Compare what Andrej Karpathy and Kurzgesagt say about letting AI work without supervision",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "What is Jev and when is it a bad choice?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "What is Jev and when is it a bad choice?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "What is Jev and when is it a bad choice?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "What is Jev and when is it a bad choice?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "What is Jev and when is it a bad choice?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "What is Jev and when is it a bad choice?",
+    "want": "en",
+    "got": "en",
+    "outcome": "saved"
+   },
+   {
+    "q": "¿Qué dice Karpathy sobre supervisar a los agentes de IA?",
+    "want": "es",
+    "got": "es",
+    "outcome": "saved"
+   },
+   {
+    "q": "¿Qué dice Karpathy sobre supervisar a los agentes de IA?",
+    "want": "es",
+    "got": "es",
+    "outcome": "saved"
+   },
+   {
+    "q": "¿Qué dice Karpathy sobre supervisar a los agentes de IA?",
+    "want": "es",
+    "got": "es",
+    "outcome": "saved"
+   },
+   {
+    "q": "¿Qué dice Karpathy sobre supervisar a los agentes de IA?",
+    "want": "es",
+    "got": "es",
+    "outcome": "saved"
+   },
+   {
+    "q": "¿Qué dice Karpathy sobre supervisar a los agentes de IA?",
+    "want": "es",
+    "got": "es",
+    "outcome": "saved"
+   },
+   {
+    "q": "¿Qué dice Karpathy sobre supervisar a los agentes de IA?",
+    "want": "es",
+    "got": "es",
+    "outcome": "saved"
+   }
+  ]
+ }
+]
