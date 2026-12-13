@@ -1,0 +1,14 @@
+* text=auto eol=lf
+
+# Generated: collapsed in diffs, still reviewed when dependencies change
+uv.lock linguist-generated=true
+
+*.db binary
+*.duckdb binary
+*.parquet binary
+*.npy binary
+*.npz binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.pdf binary
