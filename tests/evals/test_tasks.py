@@ -79,6 +79,20 @@ def test_the_committed_cases_cover_what_the_suite_promises() -> None:
     assert kinds["comparison"] >= 3
     assert kinds["injection"] >= 1
     assert sum(c.lang == "es" for c in cases) >= 3
+
+
+@pytest.mark.parametrize("file", ["tasks.json", "tasks-held_out.json"])
+def test_the_committed_cases_can_be_graded(file: str) -> None:
+    cases = load_cases(DATA / "evals" / file)
+
     assert all(len(c.must_cite) >= 2 for c in cases if c.kind == "comparison")
     assert all((DATA / f"bronze/{video}.json").exists() for c in cases for video in c.must_cite)
     assert all(language_of(c.request) == c.lang for c in cases)
+
+
+def test_the_held_out_cases_were_not_used_before() -> None:
+    seen = {c.request for c in load_cases(DATA / "evals/tasks.json")}
+    unseen = load_cases(DATA / "evals/tasks-held_out.json")
+
+    assert len({c.id for c in unseen}) == len(unseen) == 10
+    assert seen.isdisjoint(c.request for c in unseen)

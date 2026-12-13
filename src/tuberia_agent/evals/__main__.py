@@ -57,13 +57,16 @@ def run_agent(
     repeat: Annotated[int, typer.Option(min=1, help="Attempts per case.")] = 1,
     case: Annotated[list[str] | None, typer.Option(help="Only this case. Can be given again.")] = None,
     data_dir: DataDir = Path("data"),
+    held_out: Annotated[
+        bool, typer.Option("--held-out", help="The tasks that were never used to improve the agent.")
+    ] = False,
     researcher: Factory = "tuberia_agent.bootstrap:build_researcher",
 ) -> None:
     """Run the agent on the task suite and grade it with code. Calls paid models."""
     from tuberia_agent.agent.prompt import PROMPT_VERSION
     from tuberia_agent.config import Settings
 
-    cases = tasks.load_cases(data_dir / "evals/tasks.json")
+    cases = tasks.load_cases(data_dir / "evals" / ("tasks-held_out.json" if held_out else "tasks.json"))
     if case:
         if unknown := set(case) - {c.id for c in cases}:
             raise typer.BadParameter(f"No such case: {', '.join(sorted(unknown))}")

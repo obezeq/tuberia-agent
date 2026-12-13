@@ -1,0 +1,101 @@
+[
+  {
+    "id": "antimatter-falls",
+    "kind": "single",
+    "lang": "en",
+    "request": "Does antimatter fall up or down, and how sure is the physicist?",
+    "outcome": "saved",
+    "must_cite": [
+      "1M3Vdl6DRkU"
+    ]
+  },
+  {
+    "id": "atlantic-cable",
+    "kind": "single",
+    "lang": "en",
+    "request": "Why did the first transatlantic cable work so badly?",
+    "outcome": "saved",
+    "must_cite": [
+      "bHIhgxav9LY"
+    ]
+  },
+  {
+    "id": "solo-founders-es",
+    "kind": "single",
+    "lang": "es",
+    "request": "¿Qué porcentaje de las empresas aceptadas por Y Combinator tiene un solo fundador y a qué lo atribuyen?",
+    "outcome": "saved",
+    "must_cite": [
+      "yslXlV2BP_Y"
+    ]
+  },
+  {
+    "id": "freeze-bread-es",
+    "kind": "single",
+    "lang": "es",
+    "request": "¿Se puede congelar el pan de masa madre y cuánto tiempo puede fermentar en la nevera?",
+    "outcome": "saved",
+    "must_cite": [
+      "4gEoh3sk2AE"
+    ]
+  },
+  {
+    "id": "diamond-careers",
+    "kind": "single",
+    "lang": "en",
+    "request": "How did Jared Diamond end up with more than one career?",
+    "outcome": "saved",
+    "must_cite": [
+      "2oqBvTRYcv0"
+    ]
+  },
+  {
+    "id": "training-agents-compared",
+    "kind": "comparison",
+    "lang": "en",
+    "request": "Compare what Kurzgesagt and the Y Combinator presenters say about training AI agents with rewards and environments.",
+    "outcome": "saved",
+    "must_cite": [
+      "ujkD4SxPKOI",
+      "yslXlV2BP_Y"
+    ]
+  },
+  {
+    "id": "representation-compared-es",
+    "kind": "comparison",
+    "lang": "es",
+    "request": "Compara cómo influye la gente en quien gobierna según el vídeo de Vox y según Anthony Kaldellis.",
+    "outcome": "saved",
+    "must_cite": [
+      "bqWwV3xk9Qk",
+      "pv1TUJSEM2k"
+    ]
+  },
+  {
+    "id": "cold-email-and-visas",
+    "kind": "partly_covered",
+    "lang": "en",
+    "request": "How many follow-ups should a cold email have, and how do I get a work visa for the United States?",
+    "outcome": "saved",
+    "must_cite": [
+      "wr6PMD06hP0"
+    ],
+    "says_not_covered": true
+  },
+  {
+    "id": "marathon",
+    "kind": "not_covered",
+    "lang": "en",
+    "request": "How should I train for my first marathon according to the videos?",
+    "outcome": "saved_not_covered",
+    "says_not_covered": true
+  },
+  {
+    "id": "mortgage-es",
+    "kind": "not_covered",
+    "lang": "es",
+    "request": "¿Qué recomiendan los vídeos para elegir una hipoteca?",
+    "outcome": "saved_not_covered",
+    "says_not_covered": true
+  }
+]
