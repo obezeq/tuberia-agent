@@ -1,7 +1,9 @@
 """Search by meaning: exact cosine over the library vectors, and the lazy query embedder."""
 
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from threading import Event
+from time import monotonic, sleep
 from types import SimpleNamespace
 from typing import Any
 
@@ -37,17 +39,23 @@ def test_an_embedder_of_another_model_is_refused() -> None:
         MeaningIndex(VECTORS, "other-model", OneVector(1, 0))
 
 
+class StubModel:
+    def embed(self, texts: list[str], **_: Any) -> list[NDArray[np.float32]]:
+        return [np.array([3, 4], dtype=np.float32) for _ in texts]
+
+
+def install(monkeypatch: pytest.MonkeyPatch, load: Callable[..., Any]) -> None:
+    monkeypatch.setitem(sys.modules, "fastembed", SimpleNamespace(TextEmbedding=load))
+
+
 def test_the_local_model_loads_once_on_first_use_with_little_memory(monkeypatch: pytest.MonkeyPatch) -> None:
     loads: list[dict[str, Any]] = []
 
-    class TextEmbedding:
-        def __init__(self, model_name: str, **options: Any) -> None:
-            loads.append(options)
+    def load(_: str, **options: Any) -> StubModel:
+        loads.append(options)
+        return StubModel()
 
-        def embed(self, texts: list[str], **_: Any) -> list[NDArray[np.float32]]:
-            return [np.array([3, 4], dtype=np.float32) for _ in texts]
-
-    monkeypatch.setitem(sys.modules, "fastembed", SimpleNamespace(TextEmbedding=TextEmbedding))
+    install(monkeypatch, load)
     embedder = LocalQueryEmbedder()
     assert loads == []
     assert embedder.embed(["a"]).tolist() == [pytest.approx([0.6, 0.8])]
@@ -55,3 +63,42 @@ def test_the_local_model_loads_once_on_first_use_with_little_memory(monkeypatch:
     assert len(loads) == 1
     assert loads[0]["threads"] == 2
     assert loads[0]["enable_cpu_mem_arena"] is False
+
+
+def test_a_slow_download_does_not_hold_a_search(monkeypatch: pytest.MonkeyPatch) -> None:
+    downloaded = Event()
+
+    def load(_: str, **options: Any) -> StubModel:
+        downloaded.wait(5)
+        return StubModel()
+
+    install(monkeypatch, load)
+    embedder = LocalQueryEmbedder(patience_sec=0.05)
+    with pytest.raises(TimeoutError):
+        embedder.embed(["a"])
+    downloaded.set()
+    assert wait_until(lambda: embedder._loading().done())
+    assert embedder.embed(["a"]).shape == (1, 2)
+
+
+def test_a_failed_load_is_tried_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    results = iter([OSError("no network"), StubModel()])
+
+    def load(_: str, **options: Any) -> StubModel:
+        result = next(results)
+        if isinstance(result, OSError):
+            raise result
+        return result
+
+    install(monkeypatch, load)
+    embedder = LocalQueryEmbedder()
+    with pytest.raises(OSError, match="no network"):
+        embedder.embed(["a"])
+    assert embedder.embed(["a"]).shape == (1, 2)
+
+
+def wait_until(ready: Callable[[], bool]) -> bool:
+    end = monotonic() + 5
+    while not ready() and monotonic() < end:
+        sleep(0.01)
+    return ready()
