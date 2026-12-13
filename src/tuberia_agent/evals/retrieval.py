@@ -68,10 +68,11 @@ def rank(question: Question, hits: Iterable[SearchHit], tolerance_sec: int = TOL
 def evaluate(
     questions: Sequence[Question], searches: Mapping[str, Retriever], tolerance_sec: int = TOLERANCE_SEC
 ) -> list[Row]:
-    """Score every search on all the questions and on each language."""
-    groups = {"all": list(questions)} | {
-        lang: [q for q in questions if q.lang == lang] for lang in sorted({q.lang for q in questions})
-    }
+    """Score every search on all the questions, on each language, and on reused and new questions apart."""
+    groups = {"all": list(questions)}
+    for question in questions:
+        for group in (question.lang, question.source):
+            groups.setdefault(group, []).append(question)
     rows: list[Row] = []
     for name, search in searches.items():
         ranks = {q.id: rank(q, search(q.question), tolerance_sec) for q in questions}

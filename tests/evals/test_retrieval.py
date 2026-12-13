@@ -43,15 +43,17 @@ def test_any_of_the_listed_seconds_counts() -> None:
     assert rank(question("a", 100, 900), [hit("a", 910)]).moment == 1
 
 
-def test_evaluate_reports_every_search_for_all_questions_and_per_language() -> None:
-    questions = [question("a", 100), question("b", 100, id="q2", lang="es", question="¿?")]
+def test_evaluate_reports_every_search_for_all_questions_and_per_group() -> None:
+    questions = [question("a", 100), question("b", 100, id="q2", lang="es", source="reused", question="¿?")]
 
     rows = evaluate(questions, {"always a": lambda _: [hit("a", 100)]})
 
     assert [(r.group, r.questions, r.metrics["Video hit@1"].mean) for r in rows] == [
         ("all", 2, 0.5),
         ("en", 1, 1.0),
+        ("new", 1, 1.0),
         ("es", 1, 0.0),
+        ("reused", 1, 0.0),
     ]
     assert "| always a | es (1) | 0.00 (0.00-0.00)" in render(rows)
 
