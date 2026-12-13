@@ -1,0 +1,32 @@
+"""The chat model, through OpenRouter."""
+
+import httpx
+from langchain_openrouter import ChatOpenRouter
+from openrouter.errors import NoResponseError, OpenRouterError
+from openrouter.utils import RetryConfig
+from pydantic import SecretStr
+
+REQUEST_TIMEOUT_MS = 60_000
+_TRANSIENT = {408, 429}
+
+
+def build_model(name: str, api_key: SecretStr) -> ChatOpenRouter:
+    model = ChatOpenRouter(
+        model_name=name,
+        api_key=api_key,
+        timeout=REQUEST_TIMEOUT_MS,
+        app_title="TuberIA Research",
+        # Only providers that honour every parameter. No temperature: the default model does not accept one.
+        openrouter_provider={"require_parameters": True},
+    )
+    # `max_retries` is a time budget here, and 0 does not turn retries off. The agent retries instead.
+    no_retries = RetryConfig("none", None, False)  # type: ignore[arg-type]
+    model.client.sdk_configuration.retry_config = no_retries
+    return model
+
+
+def is_transient(error: Exception) -> bool:
+    """Worth asking again: the network, a busy provider or a server error. Never a refused key or credit."""
+    if isinstance(error, OpenRouterError):
+        return error.status_code in _TRANSIENT or error.status_code >= 500
+    return isinstance(error, httpx.TransportError | NoResponseError)
