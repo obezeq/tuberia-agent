@@ -4,7 +4,7 @@ from tuberia_agent.domain.evidence import LibraryInfo
 from tuberia_agent.domain.language import Language
 from tuberia_agent.research.ledger import flatten
 
-PROMPT_VERSION = "2026-12-13.2"
+PROMPT_VERSION = "2026-12-13.3"
 """Change it with every edit of the prompt or the skill, so traces and evaluations can be compared."""
 
 SYSTEM_PROMPT = """\

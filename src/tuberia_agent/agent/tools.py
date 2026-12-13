@@ -24,7 +24,7 @@ SaveDraft = Callable[[str], Brief]
 
 ToolResult = tuple[str, str]
 ChannelTitle = Annotated[
-    str | None, Field(description="Only this channel. Its exact title, as listed below the question.")
+    str | None, Field(description="Only this channel. Its exact title, as listed before the question.")
 ]
 
 

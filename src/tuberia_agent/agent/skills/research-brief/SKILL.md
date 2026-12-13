@@ -11,7 +11,8 @@ Split the question into the two to four facts you need to find. For a comparison
 ## 2. Search
 - The summaries are in English. Write `query` and `keywords` in English, whatever the language of the question.
 - Call `search_library` once per fact. Put the meaning in `query`, as a sentence. Put names, numbers and exact terms in `keywords`.
-- When you compare channels, search each channel on its own with `channel`. One search for both lets the louder one hide the other.
+- Use `channel` only for a channel the question names, such as one side of a comparison between channels.
+- A person is often a guest on a channel that does not carry their name. Search for people in the whole library, one search per person, without `channel`.
 - Results are the closest matches, not proof that the library covers the topic. Read them before you trust them.
 - When results are thin, search again with other words: a synonym or a broader term. Do not repeat the same search.
 
@@ -23,6 +24,8 @@ Split the question into the two to four facts you need to find. For a comparison
 ## 4. Write
 - At most 12 claims. A short brief that answers the question beats a long one.
 - One fact per claim. If a sentence has "and" between two facts, make two claims.
+- In a comparison, one speaker per claim. Put the two sides in claims next to each other, under a heading that names the point. A sentence that contrasts them is your conclusion, so it will fail the check.
+- Never write a claim about what the library lacks. That belongs in `not_covered`.
 - Cite the one to three pieces of evidence that state the fact. Evidence about the same topic is not enough.
 - Say who says it when it is an opinion, a forecast or disputed. Keep the numbers, units and caution of the source.
 - Do not draw conclusions of your own. A claim that no source states will fail the check.
