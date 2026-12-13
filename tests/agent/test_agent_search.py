@@ -70,9 +70,9 @@ def test_results_are_capped_per_call_and_per_video() -> None:
     assert {len(h.passages) for h in result.hits} == {4}
 
 
-def test_both_searches_keep_a_place_among_the_passages_of_a_video() -> None:
-    library = FakeLibrary(moments=[hit("a", "m1", "m2", "m3")], words=[hit("a", "w1", "m1")])
+def test_passages_found_by_meaning_come_first_and_word_matches_fill_the_rest() -> None:
+    library = FakeLibrary(moments=[hit("a", "m1", "m2")], words=[hit("a", "w1", "m1", "w2", "w3")])
 
-    [merged] = search_library(library, "naps", max_passages=3).hits
+    [merged] = search_library(library, "naps", max_passages=4).hits
 
-    assert [p.text for p in merged.passages] == ["m1", "w1", "m2"]
+    assert [p.text for p in merged.passages] == ["m1", "m2", "w1", "w2"]

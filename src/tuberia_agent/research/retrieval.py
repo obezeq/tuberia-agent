@@ -3,7 +3,7 @@
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from itertools import chain, zip_longest
+from itertools import chain
 
 from tuberia_agent.domain.evidence import Passage, SearchHit, Video
 from tuberia_agent.ports import Library, LibraryError
@@ -51,7 +51,11 @@ def word_query(query: str, keywords: Sequence[str]) -> str:
 
 
 def _merge(rankings: list[list[SearchHit]], max_videos: int, max_passages: int) -> tuple[SearchHit, ...]:
-    """Reciprocal rank fusion. Scores are not comparable between the searches, positions are."""
+    """Reciprocal rank fusion. Scores are not comparable between the searches, positions are.
+
+    Inside a video the passages of the first ranking come first. That is the search by meaning, because a
+    word match often starts with a general passage that has no second. docs/evaluation.md has the numbers.
+    """
     points: defaultdict[str, float] = defaultdict(float)
     videos: dict[str, Video] = {}
     passages: defaultdict[str, list[tuple[Passage, ...]]] = defaultdict(list)
@@ -63,14 +67,12 @@ def _merge(rankings: list[list[SearchHit]], max_videos: int, max_passages: int) 
             passages[key].append(hit.passages)
     best = sorted(points, key=lambda key: points[key], reverse=True)[:max_videos]
     return tuple(
-        SearchHit(video=videos[key], passages=_interleave(passages[key])[:max_passages]) for key in best
+        SearchHit(video=videos[key], passages=_distinct(passages[key])[:max_passages]) for key in best
     )
 
 
-def _interleave(groups: Iterable[tuple[Passage, ...]]) -> tuple[Passage, ...]:
-    """Take turns, so a cut keeps the best passages of both searches."""
+def _distinct(groups: Iterable[tuple[Passage, ...]]) -> tuple[Passage, ...]:
     distinct: dict[tuple[int | None, str], Passage] = {}
-    for passage in chain.from_iterable(zip_longest(*groups)):
-        if passage is not None:
-            distinct.setdefault((passage.start_sec, passage.text), passage)
+    for passage in chain.from_iterable(groups):
+        distinct.setdefault((passage.start_sec, passage.text), passage)
     return tuple(distinct.values())

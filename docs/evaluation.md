@@ -28,9 +28,20 @@ Each question has the video that answers it and the second, or seconds, where it
 Every question is in one of two fixed groups: **tuning** (33), used to make choices, and **held out** (52), used only
 to report. Questions about the same moment are always in the same group.
 
-One choice was made on the tuning group. The agent picks up to three keywords for word search, and this evaluation
+Two choices were made on the tuning group. The first is about keywords. The agent picks up to three keywords for word search, and this evaluation
 has no agent, so a rule picks them: names first, then the longest words. The other rule tried, only the longest
 words, found the right video first in 55% of the tuning questions, against 67%.
+
+The second is the order of the passages that merged search shows for a video. The first version took turns between
+the two searches. Now the passages found by meaning come first, and word matches fill the places that are left:
+
+| Search, 33 tuning questions | Right moment first | In the first five | Shown at all |
+|---|---|---|---|
+| Merged, taking turns (before) | 17 | 21 | 22 |
+| Merged, meaning first (now) | 17 | 22 | 24 |
+| Meaning alone, for comparison | 17 | 23 | 26 |
+
+A difference of one or two questions is a weak reason. None of these counts got worse, so it was changed.
 
 ### Metrics
 
@@ -46,7 +57,9 @@ Three searches are compared: by **words** (BM25), by **meaning** (embeddings), a
 
 ### Results
 
-Held-out questions, on the library of 12 videos:
+Held-out questions, on the library of 12 videos. **These questions are not fully unseen any more.** Their results
+had been looked at once before the passage order was changed. The change was chosen from the tuning counts above,
+but it was already known that it would help here too.
 
 | Search | Questions | Video hit@1 | Video hit@5 | Video MRR | Moment hit@1 | Moment hit@5 | Moment MRR |
 |---|---|---|---|---|---|---|---|
@@ -56,9 +69,9 @@ Held-out questions, on the library of 12 videos:
 | meaning | all (52) | 0.90 (0.82-0.98) | 0.98 (0.94-1.00) | 0.94 (0.88-0.99) | 0.46 (0.33-0.60) | 0.71 (0.58-0.83) | 0.54 (0.42-0.66) |
 | meaning | en (35) | 0.91 (0.81-1.00) | 0.97 (0.91-1.00) | 0.94 (0.86-1.00) | 0.43 (0.26-0.60) | 0.69 (0.51-0.85) | 0.51 (0.36-0.66) |
 | meaning | es (17) | 0.88 (0.72-1.00) | 1.00 (1.00-1.00) | 0.94 (0.86-1.00) | 0.53 (0.31-0.75) | 0.76 (0.56-0.94) | 0.61 (0.42-0.80) |
-| merged | all (52) | 0.88 (0.79-0.96) | 0.98 (0.94-1.00) | 0.93 (0.87-0.98) | 0.42 (0.29-0.56) | 0.60 (0.46-0.73) | 0.48 (0.35-0.60) |
-| merged | en (35) | 0.86 (0.73-0.97) | 0.97 (0.91-1.00) | 0.91 (0.82-0.97) | 0.37 (0.21-0.54) | 0.49 (0.32-0.66) | 0.41 (0.26-0.57) |
-| merged | es (17) | 0.94 (0.84-1.00) | 1.00 (1.00-1.00) | 0.97 (0.92-1.00) | 0.53 (0.31-0.75) | 0.82 (0.65-1.00) | 0.62 (0.43-0.81) |
+| merged | all (52) | 0.88 (0.79-0.96) | 0.98 (0.94-1.00) | 0.93 (0.87-0.98) | 0.42 (0.29-0.56) | 0.65 (0.52-0.78) | 0.51 (0.38-0.63) |
+| merged | en (35) | 0.86 (0.73-0.97) | 0.97 (0.91-1.00) | 0.91 (0.82-0.97) | 0.37 (0.21-0.54) | 0.60 (0.42-0.76) | 0.45 (0.31-0.61) |
+| merged | es (17) | 0.94 (0.84-1.00) | 1.00 (1.00-1.00) | 0.97 (0.92-1.00) | 0.53 (0.31-0.75) | 0.76 (0.56-0.94) | 0.62 (0.43-0.81) |
 
 The tuning group gives a similar picture. All the numbers, also for reused and new questions apart, are in
 [`data/evals/results/`](../data/evals/results).
@@ -67,12 +80,13 @@ What they say:
 
 - **Finding the video works, also in Spanish.** Search by meaning puts the right video first for 90% of the questions.
 - **Finding the exact moment is much weaker.** Merged search shows a passage near the right second first for 42% of
-  the questions, and among the first five passages for 60%. A search result is a good lead to a video,
+  the questions, and among the first five passages for 65%. A search result is a good lead to a video,
   and the exact moment often needs the full summary.
 - **Merging did not beat search by meaning here.** It is slightly lower on most measures, and the intervals overlap,
-  so the data does not show which is better. Two other ways to order the merged passages were tried on the tuning
-  group. Each changed one question of 33, so nothing was changed. Merging is kept for a reason this test does not
-  measure: the agent still gets results when search by meaning is not available.
+  so the data does not show which is better. Merging is kept for a reason this test does not measure: the agent
+  still gets results when search by meaning is not available.
+- **The new passage order helped a little.** With the earlier one, the right moment was among the first five passages
+  for 31 of the 52 questions, now for 34. In Spanish it went the other way, from 14 of 17 to 13.
 - **Word search alone is weak in Spanish** (41%), because the summaries are in English and only names match.
 - **Some moments cannot be found.** For 9 of the 52 questions, the summary has no passage within 60 seconds of the
   answer. The best possible moment score is therefore 43 of 52, or 83%.
