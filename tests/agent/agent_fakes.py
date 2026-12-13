@@ -1,16 +1,20 @@
 """A small library and a scripted chat model, so whole runs work without a network or a key."""
 
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from typing import Any, Literal
 
+from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from pydantic import Field
 
+from tuberia_agent.domain.brief import Claim, Support, Verdict
 from tuberia_agent.domain.evidence import (
     Channel,
+    Evidence,
     LibraryInfo,
     Passage,
     PassageKind,
@@ -18,6 +22,7 @@ from tuberia_agent.domain.evidence import (
     Video,
     VideoSummary,
 )
+from tuberia_agent.domain.run import RunResult
 from tuberia_agent.ports import LibraryError
 
 
@@ -131,3 +136,58 @@ def save_last_checked(messages: list[BaseMessage]) -> AIMessage:
     found = re.search(r"draft_id: (\w+)", last_result(messages).text)
     assert found is not None, last_result(messages).text
     return call("save_brief", draft_id=found[1])
+
+
+class FakeJudge:
+    """Supports every claim, except those that contain the word it was told to reject."""
+
+    name = "fake-judge"
+
+    def __init__(self, reject: str | None = None) -> None:
+        self.reject = reject
+        self.judged: list[str] = []
+
+    def judge(self, claim: Claim, evidence: tuple[Evidence, ...]) -> Verdict:
+        self.judged.append(claim.text)
+        bad = self.reject is not None and self.reject in claim.text
+        support = Support.UNSUPPORTED if bad else Support.SUPPORTED
+        return Verdict(support=support, confidence=0.95, judge=self.name)
+
+
+class FakeTracer:
+    """Records what the runner reports, and is its own trace."""
+
+    callbacks: Sequence[BaseCallbackHandler] = ()
+
+    def __init__(self) -> None:
+        self.started: list[tuple[str, str, str, str]] = []
+        self.finished: list[RunResult] = []
+        self.reviews: list[tuple[str | None, bool, str]] = []
+        self.is_open = False
+
+    @contextmanager
+    def start_run(self, run_id: str, question: str, session_id: str, mode: str) -> Iterator["FakeTracer"]:
+        self.started.append((run_id, question, session_id, mode))
+        self.is_open = True
+        try:
+            yield self
+        finally:
+            self.is_open = False
+
+    @property
+    def trace_id(self) -> str | None:
+        return self.trace_id_for(self.started[-1][0])
+
+    def trace_id_for(self, run_id: str) -> str | None:
+        return f"trace-{run_id}"
+
+    def finish(self, result: RunResult) -> None:
+        assert self.is_open
+        self.finished.append(result)
+
+    def url(self) -> str | None:
+        assert not self.is_open
+        return "https://trace.example/1"
+
+    def score_review(self, trace_id: str | None, approved: bool, note: str) -> None:
+        self.reviews.append((trace_id, approved, note))
