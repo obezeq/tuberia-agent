@@ -6,23 +6,44 @@ gatherUsageStats = false
 showErrorDetails = "none"
 toolbarMode = "minimal"
 
+[server]
+# Serves the two fonts in static/. Their licences are beside them.
+enableStaticServing = true
+
 [theme]
-# Bundled with Streamlit, so no font is downloaded.
-font = "sans-serif"
-headingFont = "sans-serif"
-baseRadius = "4px"
+font = "'Schibsted Grotesk', sans-serif"
+headingFont = "'Schibsted Grotesk', sans-serif"
+baseRadius = "1.375rem"
+buttonRadius = "full"
 showWidgetBorder = true
 
+[[theme.fontFaces]]
+family = "Schibsted Grotesk"
+url = "app/static/schibsted-grotesk-latin-wght-normal.woff2"
+weight = "400 900"
+
+[[theme.fontFaces]]
+family = "Newsreader"
+url = "app/static/newsreader-latin-wght-normal.woff2"
+weight = "200 800"
+
+[[theme.fontFaces]]
+family = "Newsreader"
+url = "app/static/newsreader-latin-wght-italic.woff2"
+weight = "200 800"
+style = "italic"
+
+# The same values as the tokens in src/tuberia_agent/ui/style.css.
 [theme.light]
-primaryColor = "#CB1D23"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F3F5F7"
-textColor = "#1D2127"
-borderColor = "#8A919C"
+primaryColor = "#22262d"
+backgroundColor = "#f9fafc"
+secondaryBackgroundColor = "#f0f2f5"
+textColor = "#22262d"
+borderColor = "#868c95"
 
 [theme.dark]
-primaryColor = "#CB1D23"
-backgroundColor = "#15181D"
-secondaryBackgroundColor = "#20242B"
-textColor = "#ECEEF1"
-borderColor = "#79818D"
+primaryColor = "#cfd3da"
+backgroundColor = "#12151a"
+secondaryBackgroundColor = "#1b1e25"
+textColor = "#eef0f4"
+borderColor = "#6d727b"
