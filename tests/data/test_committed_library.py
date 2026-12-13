@@ -27,7 +27,7 @@ def test_it_passes_every_quality_check_and_the_counts_are_current() -> None:
     assert report.counts == load_manifest(LIBRARY).counts
 
 
-def test_the_excluded_episode_is_absent() -> None:
+def test_the_excluded_videos_are_absent() -> None:
     assert EXCLUDED_VIDEO_IDS.isdisjoint(load_silver(LIBRARY / "silver").videos["video_id"])
 
 

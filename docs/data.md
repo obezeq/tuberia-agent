@@ -9,16 +9,16 @@ This page follows the idea of a datasheet: what is inside, what was left out and
 
 | | |
 |---|---|
-| Videos | 13 public YouTube videos, 44,101 seconds in total (about 12 h 15 min) |
-| Channels | 10 |
-| Language | Every summary is in English. One video is in Spanish and one in French; the rest are in English |
+| Videos | 12 public YouTube videos, 43,389 seconds in total (about 12 h 3 min) |
+| Channels | 9 |
+| Language | Every summary is in English. One video is in Spanish; the rest are in English |
 | Summaries written | 2026-10-21 to 2026-10-24 (dates come from the source files) |
 | Snapshot date | 2026-10-24, the newest summary |
-| Silver | 13 videos, 606 passages |
-| Gold | 639 chunks, 639 vectors of 384 numbers |
+| Silver | 12 videos, 580 passages |
+| Gold | 605 chunks, 605 vectors of 384 numbers |
 | Size | About 1.3 MB |
 
-Chunks by kind: 430 section, 83 takeaway, 56 chapter, 37 quote, 21 open question, 12 disagreement.
+Chunks by kind: 412 section, 77 takeaway, 51 chapter, 35 quote, 18 open question, 12 disagreement.
 
 | Video | Channel | Length | Chunks |
 |---|---|---|---|
@@ -39,10 +39,10 @@ Chunks by kind: 430 section, 83 takeaway, 56 chapter, 37 quote, 21 open question
 
 ```mermaid
 flowchart LR
-    S["Summary files<br/>(not in this repository)"] -->|"export_bronze<br/>allowlist"| B["Bronze<br/>data/bronze/*.json<br/>13 videos"]
-    B -->|"build_silver<br/>validate, split by citation, remove repeats"| V["Silver<br/>videos.parquet: 13<br/>passages.parquet: 606"]
-    V -->|"build_gold<br/>size limit, deep links"| C["Gold<br/>chunks.parquet: 639"]
-    C -->|"Embedder"| E["Gold<br/>embeddings.parquet: 639 x 384"]
+    S["Summary files<br/>(not in this repository)"] -->|"export_bronze<br/>allowlist"| B["Bronze<br/>data/bronze/*.json<br/>12 videos"]
+    B -->|"build_silver<br/>validate, split by citation, remove repeats"| V["Silver<br/>videos.parquet: 12<br/>passages.parquet: 580"]
+    V -->|"build_gold<br/>size limit, deep links"| C["Gold<br/>chunks.parquet: 605"]
+    C -->|"Embedder"| E["Gold<br/>embeddings.parquet: 605 x 384"]
     B & V & C & E --> Q{"check_quality<br/>(DuckDB)"}
     Q -->|"no defects"| M["manifest.json<br/>counts and sha256"]
     Q -->|"any defect"| X["Build stops"]
@@ -69,14 +69,15 @@ flowchart LR
 
 Moments are seconds from the start of the video. How exact they are depends on the video:
 
-- In the ten videos under 60 minutes, each passage carries the moments cited for that statement
+- In the nine videos under 60 minutes, each passage carries the moments cited for that statement
   or step.
 - In the three longer ones, the source lists moments per paragraph. Each passage is a whole paragraph, and all of
   its chunks share the same moments. A chunk's link opens the paragraph's first moment, and the exact statement
   may be at another one. Use `moments`, not only `start_sec`, when checking a claim.
 
 A quote has `verbatim: false` in bronze when it was translated into English or lightly cleaned. Do not present
-those as exact words.
+those as exact words. `verified: true` means the original words were matched against the video when the
+summary was written; only those quotes may be cited as quotes. All 35 quotes in this snapshot are verified.
 
 ## Chunk size
 
@@ -95,11 +96,11 @@ These were the options:
 
 | Limit (characters) | Chunks | Passages split | Longest input (tokens) | Inputs over 128 |
 |---|---|---|---|---|
-| 300 | 717 | 116 | 98 | 0 |
-| 350 | 673 | 90 | 110 | 0 |
-| **400** | **639** | **68** | **124** | **0** |
-| 450 | 614 | 43 | 133 | 3 |
-| none | 570 | 0 | 183 | 37 |
+| 300 | 675 | 108 | 98 | 0 |
+| 350 | 635 | 82 | 110 | 0 |
+| **400** | **605** | **61** | **124** | **0** |
+| 450 | 580 | 36 | 133 | 3 |
+| none | 544 | 0 | 181 | 31 |
 
 The limit is in characters so that chunks can be rebuilt without downloading the model. `build_gold` counts real
 tokens and fails if any input is over the model's limit. Retrieval quality has not been measured here.
