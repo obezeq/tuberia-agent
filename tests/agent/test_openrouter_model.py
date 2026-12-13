@@ -45,7 +45,7 @@ def test_a_busy_provider_is_asked_once_and_the_agent_decides_about_retries(
     busy: list[dict[str, Any]],
 ) -> None:
     with pytest.raises(OpenRouterError) as raised:
-        build_model("some/model", SecretStr("not-a-key")).invoke("hi")
+        build_model("some/model", SecretStr("not-a-key"), effort="low").invoke("hi")
 
     assert len(busy) == 1
     assert busy[0]["model"] == "some/model"

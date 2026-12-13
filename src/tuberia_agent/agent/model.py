@@ -10,12 +10,13 @@ REQUEST_TIMEOUT_MS = 60_000
 _TRANSIENT = {408, 429}
 
 
-def build_model(name: str, api_key: SecretStr) -> ChatOpenRouter:
+def build_model(name: str, api_key: SecretStr, *, effort: str) -> ChatOpenRouter:
     model = ChatOpenRouter(
         model_name=name,
         api_key=api_key,
         timeout=REQUEST_TIMEOUT_MS,
         app_title="TuberIA Research",
+        reasoning={"effort": effort},
         # Only providers that honour every parameter. No temperature: the default model does not accept one.
         openrouter_provider={"require_parameters": True},
     )
