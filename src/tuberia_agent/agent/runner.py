@@ -19,7 +19,7 @@ from tuberia_agent.agent.tracing import Tracer
 from tuberia_agent.agent.usage import UsageCounter
 from tuberia_agent.domain.brief import Brief, Review
 from tuberia_agent.domain.run import Outcome, RunEvent, RunResult, StepFinished, StepStarted, Usage
-from tuberia_agent.ports import BriefStore, Library, LibraryError
+from tuberia_agent.ports import BriefStore, Library
 from tuberia_agent.research.checking import BriefChecker
 from tuberia_agent.research.saving import BriefSaver
 
@@ -61,8 +61,8 @@ class AgentResearcher:
         run_id, started = uuid4().hex, self._clock()
         try:
             info = self._library.info()
-        except LibraryError as error:
-            log.warning("Run %s: the library did not answer (%s).", run_id, error.code)
+        except Exception as error:
+            log.warning("Run %s: the library did not answer (%s).", run_id, type(error).__name__)
             yield RunResult(
                 run_id=run_id,
                 question=question,

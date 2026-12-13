@@ -83,14 +83,16 @@ class ResearchTools:
         with self._lock:
             self._searches += 1
         if not result.hits:
-            return _join(result.warning, "No matches. Try other words."), "No matches"
+            return _with_warning(result.warning, "No matches. Try other words."), "No matches"
         lines, passages = [], 0
         for hit in result.hits:
             shown = self._ledger.add(hit.passages)
             passages += len(shown)
             lines += [_video_line(hit.video), *map(render_evidence, shown)]
         detail = f"{_count(len(result.hits), 'video')}, {_count(passages, 'passage')}"
-        return _join(result.warning, render_untrusted(lines)), _join(detail, result.warning, " - ")
+        return _with_warning(result.warning, render_untrusted(lines)), detail + (
+            " (one of the two searches failed)" if result.warning else ""
+        )
 
     def get_summary(
         self,
@@ -211,5 +213,5 @@ def _count(number: int, noun: str) -> str:
     return f"{number} {noun}" if number == 1 else f"{number} {noun}s"
 
 
-def _join(first: str | None, second: str | None, separator: str = "\n") -> str:
-    return separator.join(part for part in (first, second) if part)
+def _with_warning(warning: str | None, text: str) -> str:
+    return f"{warning}\n{text}" if warning else text

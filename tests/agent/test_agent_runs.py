@@ -3,6 +3,7 @@
 import re
 from typing import Any
 
+import httpx
 import pytest
 from agent_fakes import (
     FakeJudge,
@@ -346,6 +347,16 @@ def test_library_errors_reach_the_model_with_a_way_out() -> None:
     assert bench.answers()[0].text == ("CHANNEL_NOT_FOUND: No such channel. Channels: Sleep Lab; Run Club")
 
 
+def test_a_failed_meaning_search_is_told_to_the_model_and_the_person() -> None:
+    off = LibraryError("SERVICE_UNAVAILABLE", "off")
+    bench = Bench(call("search_library", query="naps"), DONE, library=library(moments=off))
+
+    steps, _ = bench.run()
+
+    assert bench.answers()[0].text.startswith("Search by meaning failed (SERVICE_UNAVAILABLE).")
+    assert steps[1].detail == "1 video, 1 passage (one of the two searches failed)"  # type: ignore[union-attr]
+
+
 def test_a_model_error_still_ends_with_one_result() -> None:
     secret = RuntimeError("key sk-or-v1-abc was refused")
     bench = Bench(call("search_library", query="naps"), secret)
@@ -358,10 +369,22 @@ def test_a_model_error_still_ends_with_one_result() -> None:
     assert result.usage.model_calls == 1
 
 
-def test_an_unreachable_library_ends_with_one_result() -> None:
+def test_a_passing_network_error_is_retried() -> None:
+    bench = Bench(httpx.ReadTimeout("slow"), call("search_library", query="naps"), DONE)
+
+    _, result = bench.run()
+
+    assert result.usage.model_calls == 2
+    assert "error" not in result.message
+
+
+@pytest.mark.parametrize(
+    "error", [LibraryError("SERVICE_UNAVAILABLE", "offline"), RuntimeError("no session")]
+)
+def test_an_unreachable_library_ends_with_one_result(error: Exception) -> None:
     class Offline(FakeLibrary):
         def info(self) -> Any:
-            raise LibraryError("SERVICE_UNAVAILABLE", "offline")
+            raise error
 
     events = list(Bench(library=Offline()).researcher.run(QUESTION, session_id="s1"))
 
