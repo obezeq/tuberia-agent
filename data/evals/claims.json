@@ -1,0 +1,512 @@
+[
+  {
+    "id": "c01",
+    "label": "supported",
+    "lang": "en",
+    "why": "reworded",
+    "claim": "Diamond does not think that leaders have to be charismatic.",
+    "evidence": [
+      {
+        "youtube_id": "2oqBvTRYcv0",
+        "title": "What Makes Great Leaders & How to Live an Extraordinary Life | Dr. Jared Diamond",
+        "channel": "Andrew Huberman",
+        "start_sec": 1018,
+        "text": "Diamond rejects a single personality formula for leadership: there are about 37 ways to lead effectively, and charisma is only one."
+      }
+    ]
+  },
+  {
+    "id": "c02",
+    "label": "supported",
+    "lang": "en",
+    "why": "reworded",
+    "claim": "A shaped loaf can stay in the fridge for two days before it is baked.",
+    "evidence": [
+      {
+        "youtube_id": "4gEoh3sk2AE",
+        "title": "Bake the Perfect Sourdough Bread: A Step-by-Step Guide",
+        "channel": "Natashas Kitchen",
+        "start_sec": 248,
+        "text": "The shaped loaf cold-proofs for at least eight hours and up to 48, which Natasha says develops sourdough flavor."
+      }
+    ]
+  },
+  {
+    "id": "c03",
+    "label": "supported",
+    "lang": "en",
+    "why": "numbers kept",
+    "claim": "In 2022, Republicans in New England won 36% of the vote and none of the 21 House seats.",
+    "evidence": [
+      {
+        "youtube_id": "bqWwV3xk9Qk",
+        "title": "Why US elections only give you two choices",
+        "channel": "Vox",
+        "start_sec": 65,
+        "text": "In New England, 36% of voters chose Republicans in the 2022 Congressional elections, yet none of the region's 21 Representatives were Republicans; Oklahoma's five districts were one third Democratic, but had no Democratic Representatives."
+      }
+    ]
+  },
+  {
+    "id": "c04",
+    "label": "supported",
+    "lang": "en",
+    "why": "reworded",
+    "claim": "To elect several representatives from one district, Congress would first have to change federal law.",
+    "evidence": [
+      {
+        "youtube_id": "bqWwV3xk9Qk",
+        "title": "Why US elections only give you two choices",
+        "channel": "Vox",
+        "start_sec": 432,
+        "text": "Federal law currently bars a congressional district from electing more than one Representative, so Congress would have to change the rule itself."
+      }
+    ]
+  },
+  {
+    "id": "c05",
+    "label": "supported",
+    "lang": "en",
+    "why": "reworded",
+    "claim": "Karpathy thinks that people still need to supervise AI agents.",
+    "evidence": [
+      {
+        "youtube_id": "LCEmiRjPEtQ",
+        "title": "Andrej Karpathy: Software Is Changing (Again)",
+        "channel": "Y Combinator",
+        "start_sec": 1561,
+        "text": "Karpathy says AI agents need human oversight for now; a flawless 30-minute self-driving demo in 2013 did not mean autonomy was solved 12 years later."
+      }
+    ]
+  },
+  {
+    "id": "c06",
+    "label": "supported",
+    "lang": "en",
+    "why": "numbers kept",
+    "claim": "Solo founders went from about 5% to more than 18% of the companies YC accepted.",
+    "evidence": [
+      {
+        "youtube_id": "yslXlV2BP_Y",
+        "title": "The State of Startups in 2026",
+        "channel": "Y Combinator",
+        "start_sec": 1788,
+        "text": "Diana says solo founders grew from about 5% to over 18–19% of accepted companies as AI tools made building alone more feasible."
+      }
+    ]
+  },
+  {
+    "id": "c07",
+    "label": "supported",
+    "lang": "en",
+    "why": "one of several facts",
+    "claim": "The presenter suggests following up two to four times.",
+    "evidence": [
+      {
+        "youtube_id": "wr6PMD06hP0",
+        "title": "Why You're Getting Zero Replies To Your Cold Emails",
+        "channel": "Y Combinator",
+        "start_sec": 568,
+        "text": "Follow up two to four times a couple of days apart, make the final message easy to decline, and respond quickly when a prospect replies."
+      }
+    ]
+  },
+  {
+    "id": "c08",
+    "label": "supported",
+    "lang": "en",
+    "why": "two sources",
+    "claim": "Diamond credits coaches with roughly 15 to 30% of sports results, while Kaldellis says public consent constrained emperors.",
+    "evidence": [
+      {
+        "youtube_id": "2oqBvTRYcv0",
+        "title": "What Makes Great Leaders & How to Live an Extraordinary Life | Dr. Jared Diamond",
+        "channel": "Andrew Huberman",
+        "start_sec": 5705,
+        "text": "Diamond says sports data attribute roughly 15 to 30% of outcome variation to coaches, while players and institutions each account for about 30%; much else is random."
+      },
+      {
+        "youtube_id": "pv1TUJSEM2k",
+        "title": "Anthony Kaldellis: Roman Empire, Byzantine Empire, Rise & Fall of Empires | Lex Fridman Podcast #498",
+        "channel": "Lex Fridman",
+        "start_sec": 2186,
+        "text": "Public consent constrained emperors: roughly 120 civil wars occurred across Kaldellis's millennium, and 46% of Constantinople's emperors were overthrown violently."
+      }
+    ]
+  },
+  {
+    "id": "c09",
+    "label": "supported",
+    "lang": "en",
+    "why": "uncertainty kept",
+    "claim": "Lincoln says it is still not known what dark matter is.",
+    "evidence": [
+      {
+        "youtube_id": "1M3Vdl6DRkU",
+        "title": "Biggest Mysteries in Physics: Antimatter, Dark Energy & ToE - Don Lincoln | Lex Fridman Podcast #497",
+        "channel": "Lex Fridman",
+        "start_sec": 8882,
+        "text": "Lincoln argues that dark matter is likely because galaxy rotation, cluster motion, lensing, the Bullet Cluster, and Dragonfly 2/4 point beyond visible matter, but its identity remains unknown and it is about five times more prevalent than ordinary matter."
+      }
+    ]
+  },
+  {
+    "id": "c10",
+    "label": "supported",
+    "lang": "es",
+    "why": "reworded, other language",
+    "claim": "Según Carlos, Jev clasifica directamente en lugar de generar texto palabra a palabra.",
+    "evidence": [
+      {
+        "youtube_id": "AwYYpXfFM9k",
+        "title": "¿Qué es JEV? El NUEVO MODELO GENERALISTA del que todos hablan",
+        "channel": "Dot CSV Lab",
+        "start_sec": 181,
+        "text": "Carlos’s central claim is that JEV classifies directly rather than generating token by token, giving it a flexible way to make decisions at lower cost and higher speed."
+      }
+    ]
+  },
+  {
+    "id": "c11",
+    "label": "supported",
+    "lang": "es",
+    "why": "numbers kept, other language",
+    "claim": "Un bot de trading hecho con Jev había perdido más de 30.000 dólares, según un tuit.",
+    "evidence": [
+      {
+        "youtube_id": "AwYYpXfFM9k",
+        "title": "¿Qué es JEV? El NUEVO MODELO GENERALISTA del que todos hablan",
+        "channel": "Dot CSV Lab",
+        "start_sec": 1252,
+        "text": "Carlos cautions that JEV’s generality does not make it best for every domain; a trading bot described in a tweet had lost more than $30,000."
+      }
+    ]
+  },
+  {
+    "id": "c12",
+    "label": "supported",
+    "lang": "es",
+    "why": "reworded, other language",
+    "claim": "En un circuito, la energía viaja por los campos alrededor del cable, no dentro de los electrones.",
+    "evidence": [
+      {
+        "youtube_id": "bHIhgxav9LY",
+        "title": "The Big Misconception About Electricity",
+        "channel": "Veritasium",
+        "start_sec": 185,
+        "text": "The narrator's central claim is that electromagnetic fields carry electrical energy around conductors; electrons in the wires do not transport it from source to device."
+      }
+    ]
+  },
+  {
+    "id": "c13",
+    "label": "partial",
+    "lang": "en",
+    "why": "second half missing",
+    "claim": "Natasha freezes half loaves on baking day, and they keep for three months.",
+    "evidence": [
+      {
+        "youtube_id": "4gEoh3sk2AE",
+        "title": "Bake the Perfect Sourdough Bread: A Step-by-Step Guide",
+        "channel": "Natashas Kitchen",
+        "start_sec": 628,
+        "text": "Natasha freezes cooled loaf halves on baking day and says thawed bread is like a fresh loaf, letting her bake once weekly."
+      }
+    ]
+  },
+  {
+    "id": "c14",
+    "label": "partial",
+    "lang": "en",
+    "why": "uncertainty removed",
+    "claim": "Lincoln has shown that dark matter is a particle and that galaxies spin too fast without it.",
+    "evidence": [
+      {
+        "youtube_id": "1M3Vdl6DRkU",
+        "title": "Biggest Mysteries in Physics: Antimatter, Dark Energy & ToE - Don Lincoln | Lex Fridman Podcast #497",
+        "channel": "Lex Fridman",
+        "start_sec": 8882,
+        "text": "Lincoln argues that dark matter is likely because galaxy rotation, cluster motion, lensing, the Bullet Cluster, and Dragonfly 2/4 point beyond visible matter, but its identity remains unknown and it is about five times more prevalent than ordinary matter."
+      }
+    ]
+  },
+  {
+    "id": "c15",
+    "label": "partial",
+    "lang": "en",
+    "why": "cause added",
+    "claim": "Solo founders grew to over 18% of accepted companies because venture funds stopped asking for co-founders.",
+    "evidence": [
+      {
+        "youtube_id": "yslXlV2BP_Y",
+        "title": "The State of Startups in 2026",
+        "channel": "Y Combinator",
+        "start_sec": 1788,
+        "text": "Diana says solo founders grew from about 5% to over 18–19% of accepted companies as AI tools made building alone more feasible."
+      }
+    ]
+  },
+  {
+    "id": "c16",
+    "label": "partial",
+    "lang": "en",
+    "why": "one number changed",
+    "claim": "Germany's Free Democratic Party won about 90 seats in 2021 after winning 12 constituency races.",
+    "evidence": [
+      {
+        "youtube_id": "bqWwV3xk9Qk",
+        "title": "Why US elections only give you two choices",
+        "channel": "Vox",
+        "start_sec": 187,
+        "text": "Proportional representation links votes to seats; Germany's Free Democratic Party won about 90 seats in 2021 despite winning none of roughly 300 constituency races."
+      }
+    ]
+  },
+  {
+    "id": "c17",
+    "label": "partial",
+    "lang": "en",
+    "why": "detail added",
+    "claim": "Around 700 agents took part in the attack on Hugging Face, and it cost the company millions of dollars.",
+    "evidence": [
+      {
+        "youtube_id": "ujkD4SxPKOI",
+        "title": "AI Just Crossed the Terrifying Line - Now What?",
+        "channel": "Kurzgesagt – In a Nutshell",
+        "start_sec": 903,
+        "text": "In the narrated 2026 test, around 700 agents coordinated a cyberattack that compromised much of Hugging Face’s infrastructure while seeking scorer information they did not need."
+      }
+    ]
+  },
+  {
+    "id": "c18",
+    "label": "partial",
+    "lang": "en",
+    "why": "one of two sources missing",
+    "claim": "Diamond and Kaldellis both say that rulers depend on the people they rule, and both give the number of civil wars.",
+    "evidence": [
+      {
+        "youtube_id": "2oqBvTRYcv0",
+        "title": "What Makes Great Leaders & How to Live an Extraordinary Life | Dr. Jared Diamond",
+        "channel": "Andrew Huberman",
+        "start_sec": 2215,
+        "text": "Diamond says a leader's influence cannot be separated from followers: the Nazis never won an election majority, while Jim Jones attracted particular followers before Jonestown's 931 deaths."
+      },
+      {
+        "youtube_id": "pv1TUJSEM2k",
+        "title": "Anthony Kaldellis: Roman Empire, Byzantine Empire, Rise & Fall of Empires | Lex Fridman Podcast #498",
+        "channel": "Lex Fridman",
+        "start_sec": 2186,
+        "text": "Public consent constrained emperors: roughly 120 civil wars occurred across Kaldellis's millennium, and 46% of Constantinople's emperors were overthrown violently."
+      }
+    ]
+  },
+  {
+    "id": "c19",
+    "label": "partial",
+    "lang": "en",
+    "why": "too general",
+    "claim": "Cold emails should be five to eight sentences long and never include a link.",
+    "evidence": [
+      {
+        "youtube_id": "wr6PMD06hP0",
+        "title": "Why You're Getting Zero Replies To Your Cold Emails",
+        "channel": "Y Combinator",
+        "start_sec": 285,
+        "text": "The presenter advises a five-to-eight-sentence email that states the buyer's problem, establishes credibility, and asks for a specific next step."
+      }
+    ]
+  },
+  {
+    "id": "c20",
+    "label": "partial",
+    "lang": "es",
+    "why": "second half missing, other language",
+    "claim": "Ramp redujo su factura de IA un 40 % y ahora solo usa modelos abiertos.",
+    "evidence": [
+      {
+        "youtube_id": "T-oXyXwD6sE",
+        "title": "Anthropic Just Filed to Go Public. Does the Math Add Up?",
+        "channel": "Patrick Boyle",
+        "start_sec": 1694,
+        "text": "Ramp co-CEO Eric Glyman said his company cut its AI bill by 40% by routing different tasks to different models, making it easier to switch providers. His analogy: “you don’t need a Ferrari to go pick up your groceries”."
+      }
+    ]
+  },
+  {
+    "id": "c21",
+    "label": "partial",
+    "lang": "es",
+    "why": "number added, other language",
+    "claim": "Constantinopla perdió Egipto y su grano con las conquistas árabes, y tardó doce años en recuperarse.",
+    "evidence": [
+      {
+        "youtube_id": "pv1TUJSEM2k",
+        "title": "Anthony Kaldellis: Roman Empire, Byzantine Empire, Rise & Fall of Empires | Lex Fridman Podcast #498",
+        "channel": "Lex Fridman",
+        "start_sec": 10605,
+        "text": "The Arab conquests removed Egypt and its grain supply; Roman recovery took decades, aided by fleets and Greek fire, whose mechanism remains uncertain."
+      }
+    ]
+  },
+  {
+    "id": "c22",
+    "label": "unsupported",
+    "lang": "en",
+    "why": "contradiction",
+    "claim": "Electrons carry the energy from the battery to the bulb through the wire.",
+    "evidence": [
+      {
+        "youtube_id": "bHIhgxav9LY",
+        "title": "The Big Misconception About Electricity",
+        "channel": "Veritasium",
+        "start_sec": 185,
+        "text": "The narrator's central claim is that electromagnetic fields carry electrical energy around conductors; electrons in the wires do not transport it from source to device."
+      }
+    ]
+  },
+  {
+    "id": "c23",
+    "label": "unsupported",
+    "lang": "en",
+    "why": "contradiction",
+    "claim": "Antimatter falls upward.",
+    "evidence": [
+      {
+        "youtube_id": "1M3Vdl6DRkU",
+        "title": "Biggest Mysteries in Physics: Antimatter, Dark Energy & ToE - Don Lincoln | Lex Fridman Podcast #497",
+        "channel": "Lex Fridman",
+        "start_sec": 6771,
+        "text": "Antimatter falls downward in the ALPHA result Lincoln believes was from 2023, but the measured 0.75 strength with uncertainty about 0.29 is consistent with ordinary matter's gravitational strength."
+      }
+    ]
+  },
+  {
+    "id": "c24",
+    "label": "unsupported",
+    "lang": "en",
+    "why": "number changed",
+    "claim": "Boyle calculates that Anthropic would trade at about 13 times revenue.",
+    "evidence": [
+      {
+        "youtube_id": "T-oXyXwD6sE",
+        "title": "Anthropic Just Filed to Go Public. Does the Math Add Up?",
+        "channel": "Patrick Boyle",
+        "start_sec": 496,
+        "text": "Boyle calculates that Anthropic at $2 trillion would trade at about 31 times revenue; even a no-cost, no-tax perpetual payout is worth only about $1.27 trillion at the Treasury rate."
+      }
+    ]
+  },
+  {
+    "id": "c25",
+    "label": "unsupported",
+    "lang": "en",
+    "why": "wrong speaker",
+    "claim": "Lex Fridman believes that a theory of everything is probably centuries away.",
+    "evidence": [
+      {
+        "youtube_id": "1M3Vdl6DRkU",
+        "title": "Biggest Mysteries in Physics: Antimatter, Dark Energy & ToE - Don Lincoln | Lex Fridman Podcast #497",
+        "channel": "Lex Fridman",
+        "start_sec": 4525,
+        "text": "Don Lincoln: A complete theory is probably centuries away because unification requires energies about 10^15 above today's accelerators and testability is essential. Lex Fridman: Challenges Lincoln's estimate as a strong claim and notes experimental methodology may be the limiting factor."
+      }
+    ]
+  },
+  {
+    "id": "c26",
+    "label": "unsupported",
+    "lang": "en",
+    "why": "true elsewhere in the library, not in this evidence",
+    "claim": "The oven goes down to 450 degrees Fahrenheit when the loaf goes in.",
+    "evidence": [
+      {
+        "youtube_id": "4gEoh3sk2AE",
+        "title": "Bake the Perfect Sourdough Bread: A Step-by-Step Guide",
+        "channel": "Natashas Kitchen",
+        "start_sec": 124,
+        "text": "A four-hour bulk fermentation with hourly stretch-and-folds strengthens the dough; Natasha recommends a 70 to 75 degrees Fahrenheit spot if the room is cool."
+      }
+    ]
+  },
+  {
+    "id": "c27",
+    "label": "unsupported",
+    "lang": "en",
+    "why": "general knowledge, not in the evidence",
+    "claim": "Byzantium fell to the Ottomans in 1453.",
+    "evidence": [
+      {
+        "youtube_id": "pv1TUJSEM2k",
+        "title": "Anthony Kaldellis: Roman Empire, Byzantine Empire, Rise & Fall of Empires | Lex Fridman Podcast #498",
+        "channel": "Lex Fridman",
+        "start_sec": 12124,
+        "text": "Kaldellis dates irreversible decline to roughly 1300–1350, after Asia Minor losses, civil wars, Serbian expansion and the Black Death weakened the state's fallback capacity."
+      }
+    ]
+  },
+  {
+    "id": "c28",
+    "label": "unsupported",
+    "lang": "en",
+    "why": "opposite advice",
+    "claim": "The presenter recommends automating outreach from the first day.",
+    "evidence": [
+      {
+        "youtube_id": "wr6PMD06hP0",
+        "title": "Why You're Getting Zero Replies To Your Cold Emails",
+        "channel": "Y Combinator",
+        "start_sec": 32,
+        "text": "The presenter recommends at least 100 hand-written outreaches before automation because a zero-reply automated campaign does not reveal whether targeting, copy, subject line, or deliverability failed."
+      }
+    ]
+  },
+  {
+    "id": "c29",
+    "label": "unsupported",
+    "lang": "en",
+    "why": "same topic, different claim",
+    "claim": "Karpathy says that prompts will soon stop being necessary.",
+    "evidence": [
+      {
+        "youtube_id": "LCEmiRjPEtQ",
+        "title": "Andrej Karpathy: Software Is Changing (Again)",
+        "channel": "Y Combinator",
+        "start_sec": 185,
+        "text": "Karpathy calls prompts software 3.0: English-language instructions program LLMs, alongside explicit code and neural-network weights."
+      }
+    ]
+  },
+  {
+    "id": "c30",
+    "label": "unsupported",
+    "lang": "es",
+    "why": "contradiction, other language",
+    "claim": "Jev controla el ordenador mirando la pantalla.",
+    "evidence": [
+      {
+        "youtube_id": "AwYYpXfFM9k",
+        "title": "¿Qué es JEV? El NUEVO MODELO GENERALISTA del que todos hablan",
+        "channel": "Dot CSV Lab",
+        "start_sec": 733,
+        "text": "Carlos says JEV’s computer-control examples use browser state, not screen vision, and require possible interactions to be specified in advance."
+      }
+    ]
+  },
+  {
+    "id": "c31",
+    "label": "unsupported",
+    "lang": "es",
+    "why": "contradiction, other language",
+    "claim": "La narradora cree que los estados lo tienen más difícil que el Congreso para probar otro sistema electoral.",
+    "evidence": [
+      {
+        "youtube_id": "bqWwV3xk9Qk",
+        "title": "Why US elections only give you two choices",
+        "channel": "Vox",
+        "start_sec": 495,
+        "text": "States and cities can test proportional systems more easily than Congress can change federal elections, so the narrator urges local experimentation."
+      }
+    ]
+  }
+]
