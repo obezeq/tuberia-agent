@@ -1,0 +1,95 @@
+/* Colours come from the Streamlit theme through currentColor, so light and dark need no second set.
+   The one accent is TuberIA red: the play mark next to a time, and what needs attention. */
+.tr-page, .tr-brief, .tr-library, .tr-steps, .tr-problems, .tr-demo {
+  --red: #cb1d23;
+  --quiet: color-mix(in srgb, currentColor 74%, transparent);
+  --line: color-mix(in srgb, currentColor 18%, transparent);
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.tr-page h1 { font-size: 2.25rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; padding: 0; margin: 0 0 0.75rem; }
+.tr-page p { margin: 0 0 0.5rem; max-width: 62ch; }
+.tr-small, .tr-page p.tr-small { font-size: 0.875rem; color: var(--quiet); margin: 0.35rem 0 0; }
+.tr-request { color: var(--quiet); }
+
+.tr-demo { border-left: 4px solid var(--red); padding: 0.1rem 0 0.1rem 0.75rem; margin: 0; font-size: 0.9375rem; }
+
+.tr-page a, .tr-brief a, .tr-library a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 0.2em;
+}
+.tr-page a:hover, .tr-brief a:hover, .tr-library a:hover { text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+.tr-page :focus-visible, .tr-brief :focus-visible, .tr-library:focus-visible, .tr-library :focus-visible {
+  outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px;
+}
+
+.tr-page summary, .tr-brief summary, .tr-library summary { cursor: pointer; }
+
+/* Library */
+.tr-library { border-block: 1px solid var(--line); padding: 0.75rem 0; }
+.tr-library ul { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+.tr-library li { margin: 0; padding: 0.4rem 0; }
+.tr-library li span { display: block; font-size: 0.875rem; color: var(--quiet); }
+
+/* Steps: a real sequence, so it is numbered */
+.tr-steps { margin: 0.5rem 0 0; padding-left: 1.75rem; }
+.tr-steps li { margin: 0; padding: 0 0 0.75rem 0.35rem; }
+.tr-steps li::marker { color: var(--quiet); font-variant-numeric: tabular-nums; }
+.tr-steps strong { font-weight: 600; display: block; }
+.tr-steps span { display: block; font-size: 0.9375rem; color: var(--quiet); }
+.tr-steps .tr-now::marker { color: var(--red); font-weight: 700; }
+.tr-steps .tr-now strong::after { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-left: 0.5rem; border-radius: 50%; background: var(--red); animation: tr-pulse 1.2s ease-in-out infinite; }
+@keyframes tr-pulse { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .tr-steps .tr-now strong::after { animation: none; } }
+
+/* The brief. The document speaks serif, the interface sans. */
+.tr-brief { --rail: 8.5rem; --gap: 1.5rem; }
+.tr-brief header { margin-bottom: 2.5rem; }
+.tr-brief h1, .tr-brief h2, .tr-text, .tr-passage { font-family: "Source Serif", "Source Serif 4", Georgia, serif; }
+.tr-brief h1 { font-size: 2.25rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; margin: 0 0 0.75rem; padding: 0; }
+.tr-brief h2 { font-size: 1.375rem; line-height: 1.3; font-weight: 600; margin: 0 0 1rem; padding: 0; }
+.tr-brief header p { margin: 0 0 0.5rem; max-width: 62ch; }
+.tr-brief .tr-status { font-weight: 600; }
+.tr-brief .tr-notice { border-left: 4px solid var(--red); padding-left: 0.75rem; margin-top: 1.25rem; }
+.tr-brief section, .tr-brief footer { margin: 0 0 2.5rem; padding-left: calc(var(--rail) + var(--gap)); }
+.tr-brief footer { margin-bottom: 0.5rem; }
+.tr-brief section > ul { list-style: none; margin: 0; padding: 0; }
+.tr-brief .tr-gaps > ul { list-style: disc; padding-left: 1.2rem; }
+
+/* Each claim hangs from the seconds that support it */
+.tr-claim { position: relative; margin: 0 0 1.5rem; min-height: 3rem; }
+.tr-brief li.tr-claim { margin: 0 0 1.5rem; padding: 0; }
+.tr-text { font-size: 1.1875rem; line-height: 1.55; margin: 0; max-width: 60ch; }
+.tr-rail { position: absolute; top: 0.15rem; left: calc(-1 * (var(--rail) + var(--gap))); width: var(--rail); }
+.tr-moment { display: block; margin-bottom: 0.6rem; line-height: 1.3; }
+.tr-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tr-time::before { content: ""; display: inline-block; margin-right: 0.45rem; border-left: 0.55rem solid var(--red); border-block: 0.33rem solid transparent; }
+.tr-channel { display: block; font-size: 0.8125rem; color: var(--quiet); padding-left: 1rem; }
+
+.tr-evidence { margin-top: 0.4rem; }
+.tr-evidence summary { font-size: 0.875rem; color: var(--quiet); width: fit-content; padding: 0.25rem 0; }
+.tr-evidence ul { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.tr-evidence li { margin: 0 0 1rem; padding: 0 0 0 1rem; border-left: 1px solid var(--line); }
+.tr-passage { font-size: 1rem; margin: 0; max-width: 62ch; }
+
+.tr-problems { list-style: none; margin: 0; padding: 0; }
+.tr-problems li { margin: 0 0 1.25rem; padding: 0 0 0 1rem; border-left: 4px solid var(--red); }
+
+/* Streamlit layout: less empty space on top, examples as rows that wrap on a phone */
+[data-testid="stMainBlockContainer"] { padding-top: 3.75rem; }
+.st-key-examples button, .st-key-examples button * { text-align: left; white-space: normal; }
+.st-key-examples button p { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 0.2em; }
+.st-key-examples { gap: 0.25rem; }
+
+@media (max-width: 640px) {
+  .tr-page h1, .tr-brief h1 { font-size: 1.75rem; }
+  .tr-brief section, .tr-brief footer { padding-left: 0; }
+  .tr-claim { min-height: 0; }
+  .tr-rail { position: static; width: auto; display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 0.5rem; }
+  .tr-moment { display: flex; align-items: baseline; gap: 0.5rem; margin: 0; padding: 0.25rem 0; }
+  .tr-channel { padding: 0; }
+}
