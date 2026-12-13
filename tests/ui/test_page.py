@@ -1,5 +1,6 @@
 """Flows through the real page with scripted researchers."""
 
+import re
 import sys
 from collections.abc import Iterator
 from dataclasses import replace
@@ -19,6 +20,7 @@ from tuberia_agent.ui.demo import DemoResearcher
 from tuberia_agent.ui.overview import LibraryOverview
 from tuberia_agent.ui.page import EXAMPLES
 from tuberia_agent.ui.snapshot import snapshot_overview
+from tuberia_agent.ui.tapes import opening_library_html
 
 ROOT = Path(__file__).parents[2]
 ENTRY = str(ROOT / "streamlit_app.py")
@@ -310,6 +312,33 @@ def test_library_failure_is_reported(spy: Spy, monkeypatch: pytest.MonkeyPatch) 
     assert "did not answer" in page(at)
     assert "secret detail" not in page(at)
     assert "Write the brief" in labels(at)
+
+
+def test_the_library_is_not_blanked_when_the_page_is_drawn_again(
+    spy: Spy, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    opened: list[bool] = []
+
+    def opening() -> str:
+        opened.append(True)
+        return opening_library_html()
+
+    monkeypatch.setattr("tuberia_agent.ui.page.opening_library_html", opening)
+    at = start()
+    at.selectbox(key="language").select(Language.FRENCH).run()
+    assert opened == [True]
+
+
+def test_an_example_brings_the_request_back_into_view(spy: Spy) -> None:
+    def view(at: AppTest) -> str:
+        return re.findall(r'data-tr-focus="([^"]+)"', page(at))[0]
+
+    at = start()
+    before = view(at)
+    at = press(at, EXAMPLES[0].text)
+    assert view(at) != before, "the script moves to a heading with a new name"
+    after = view(at)
+    assert view(at.selectbox(key="language").select(Language.FRENCH).run()) == after
 
 
 def test_an_unexpected_error_shows_no_traceback(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:

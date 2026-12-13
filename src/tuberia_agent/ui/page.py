@@ -117,6 +117,8 @@ class Session:
     crashed: bool = False
     finished: list[Finished] = field(default_factory=list)
     opened: int | None = None
+    library_shown: bool = False
+    examples_used: int = 0
 
     @property
     def runs_left(self) -> int:
@@ -163,11 +165,13 @@ def _overview(app: App) -> LibraryOverview | None:
         return None
 
 
-def _show_library(app: App, steps: tuple[Step, ...] = ()) -> None:
+def _show_library(app: App, session: Session, steps: tuple[Step, ...] = ()) -> None:
     place = st.empty()
-    # The first visitor after a start waits for it, with the form already in reach.
-    place.html(opening_library_html())
+    if not session.library_shown:
+        # The first visitor after a start waits for it, with the form already in reach.
+        place.html(opening_library_html())
     overview = _overview(app)
+    session.library_shown = True
     place.html(no_library_html() if overview is None else library_html(overview, tapes(steps)))
 
 
@@ -177,7 +181,8 @@ def _show_library(app: App, steps: tuple[Step, ...] = ()) -> None:
 def _ask(app: App, session: Session) -> None:
     with st.container(key="desk"):
         with st.container(key="left"):
-            view = len(session.finished)
+            # A new name moves the page to its top, where an example has just filled the request.
+            view = f"{len(session.finished)}-{session.examples_used}"
             st.html(
                 f'<h1 class="tr-head" tabindex="-1" data-tr-focus="ask-{view}">What should the brief answer?'
                 '</h1><p class="tr-why">An AI agent reads a library of AI-written video summaries, has each '
@@ -191,7 +196,7 @@ def _ask(app: App, session: Session) -> None:
             _ask_or_say_why_not(app, session)
             if session.finished:
                 _finished_runs(session)
-        _show_library(app)
+        _show_library(app, session)
 
 
 def _ask_or_say_why_not(app: App, session: Session) -> None:
@@ -270,7 +275,7 @@ def _request(app: App, session: Session) -> None:
     st.html('<h2 class="tr-sub">Try one of these</h2>')
     with st.container(key="examples"):
         for example in EXAMPLES:
-            st.button(example.text, type="tertiary", on_click=_fill, args=(example,))
+            st.button(example.text, type="tertiary", on_click=_fill, args=(session, example))
             st.html(f'<p class="tr-small tr-quiet">{example.shows}</p>')
 
 
@@ -278,7 +283,8 @@ def _browser_language() -> Language:
     return Language.from_locale(st.context.locale) or Language.ENGLISH
 
 
-def _fill(example: Example) -> None:
+def _fill(session: Session, example: Example) -> None:
+    session.examples_used += 1
     st.session_state["question"] = example.text
     st.session_state["language"] = example.language
 
@@ -454,7 +460,7 @@ def _stopped(app: App, session: Session, item: Finished) -> None:
                 )
             if found:
                 st.html(found)
-        _show_library(app, item.steps)
+        _show_library(app, session, item.steps)
 
 
 def _label(item: Finished) -> str:
