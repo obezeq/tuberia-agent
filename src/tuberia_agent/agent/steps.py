@@ -1,0 +1,60 @@
+"""Turns the tool events of the graph into the steps a person watches."""
+
+from collections.abc import Mapping
+from typing import Any
+
+from tuberia_agent.domain.run import StepFinished, StepStarted
+
+
+class StepFeed:
+    """One per run. Finished events carry only a call id, so it remembers which tool each call was."""
+
+    def __init__(self) -> None:
+        self._tools: dict[str, str] = {}
+
+    def read(self, event: Mapping[str, Any]) -> StepStarted | StepFinished | None:
+        step_id = event["tool_call_id"]
+        match event["event"]:
+            case "tool-started":
+                tool = self._tools[step_id] = event["tool_name"]
+                return StepStarted(
+                    step_id=step_id, tool=tool, detail=_describe(tool, event.get("input") or {})
+                )
+            case "tool-finished":
+                output = event["output"]
+                ok = output.status != "error"
+                detail = output.artifact if isinstance(output.artifact, str) else ""
+                return StepFinished(
+                    step_id=step_id,
+                    tool=self._tools[step_id],
+                    detail=detail or ("Done" if ok else output.text),
+                    ok=ok,
+                )
+            case "tool-error":
+                return StepFinished(
+                    step_id=step_id, tool=self._tools[step_id], detail="The step failed.", ok=False
+                )
+        return None
+
+
+def _describe(tool: str, args: Mapping[str, Any]) -> str:
+    """Reads the arguments as the model sent them, so nothing here may trust their shape."""
+    match tool:
+        case "search_library":
+            parts = [str(args.get("query", ""))]
+            if keywords := args.get("keywords"):
+                parts.append(f"words: {', '.join(map(str, keywords))}" if isinstance(keywords, list) else "")
+            if channel := args.get("channel"):
+                parts.append(f"in {channel}")
+            return " | ".join(part for part in parts if part)
+        case "get_summary":
+            return "Opening the main points" if args.get("detail") == "compact" else "Opening a full summary"
+        case "list_recent":
+            return f"Last {args.get('days', '?')} days"
+        case "check_brief":
+            return "Checking every claim against its evidence"
+        case "save_brief":
+            return "Saving the checked draft"
+        case "read_file":
+            return "Reading the research method"
+    return tool
