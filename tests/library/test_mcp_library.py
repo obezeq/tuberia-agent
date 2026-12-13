@@ -20,6 +20,7 @@ from starlette.routing import Route
 from tuberia_agent.library.client import McpLibrary, live_target
 from tuberia_agent.library.server import create_server
 from tuberia_agent.ports import LibraryError
+from tuberia_agent.research.retrieval import search_library
 
 Answer = dict[str, Any] | Exception
 
@@ -57,6 +58,15 @@ def test_latest_sends_one_fixed_since_on_every_page_and_no_nulls() -> None:
         assert len(library.latest(days=7, limit=30)) == 30
     since = "2026-12-06T00:00:00.000Z"
     assert server.calls == [{"since": since, "limit": 25}, {"since": since, "limit": 5, "cursor": "next"}]
+
+
+def test_without_search_by_meaning_the_server_is_not_asked_and_nobody_is_warned() -> None:
+    server = Scripted(EXAMPLES["search_summaries"])
+    with opened(server.server, search_by_meaning=False) as library:
+        result = search_library(library, "solar panels", ["panels"])
+    assert result.hits
+    assert result.warning is None
+    assert server.calls == [{"query": "panels", "limit": 25}]
 
 
 def test_channels_are_read_once_page_by_page() -> None:

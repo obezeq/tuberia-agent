@@ -43,7 +43,11 @@ def live_target(url: str, api_key: str) -> StreamableHttpTransport:
 
 
 class McpLibrary:
-    """Implements `ports.Library`. Open it with `with`: one MCP session serves every call, from any thread."""
+    """Implements `ports.Library`. Open it with `with`: one MCP session serves every call, from any thread.
+
+    Without `search_by_meaning`, that search finds nothing and does not call the server. It is off on purpose,
+    so it is not an error.
+    """
 
     def __init__(
         self,
@@ -51,12 +55,14 @@ class McpLibrary:
         *,
         mode: str,
         as_of: dt.date,
+        search_by_meaning: bool = True,
         timeout_sec: float = 15,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._target = client_target
         self._mode = mode
         self._as_of = as_of
+        self._search_by_meaning = search_by_meaning
         self._timeout_sec = timeout_sec
         self._sleep = sleep
         self._lock = Lock()
@@ -93,6 +99,8 @@ class McpLibrary:
         return LibraryInfo(mode=self._mode, as_of=self._as_of.isoformat(), channels=self._channels)
 
     def search_moments(self, query: str, *, channel: str | None = None, limit: int = 20) -> list[SearchHit]:
+        if not self._search_by_meaning:
+            return []
         result = self._read(
             "search_moments", contract.MomentSearchResult, query=query, channel=channel, limit=limit
         )
