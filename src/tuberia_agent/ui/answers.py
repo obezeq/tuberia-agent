@@ -280,6 +280,11 @@ _NOT_AVAILABLE = {
         "The demo is a fixed copy of a small library. Following channels, summarizing new videos and quick "
         "answers need an account. Here you can look things up and ask for a brief.",
     ),
+    LimitTopic.CHANGES_OFF: (
+        "This app only reads your TuberIA",
+        "Follow channels and summarize new videos in TuberIA itself. Here you can look things up, ask a "
+        "quick question and ask for a brief.",
+    ),
     LimitTopic.NEEDS_CHANNEL_ADDRESS: (
         "Which channel do you mean?",
         "Two channels can share a name, so this agent does not guess. Write the @handle of the channel, or "
@@ -291,8 +296,7 @@ _NOT_AVAILABLE = {
     ),
     LimitTopic.CHANGE_IN_TUBERIA: (
         "You can do that in TuberIA itself",
-        "From here you can only follow channels and summarize videos. To unfollow, mute, delete or pay, open "
-        "TuberIA.",
+        "To unfollow, mute, delete or pay, open TuberIA. This agent has no way to do it.",
     ),
 }
 

@@ -95,9 +95,12 @@ class Connector:
         build_agent: Callable[[AccountLibrary], tuple[Researcher, ActionDesk | None]],
         *,
         host: str,
+        changes: bool = False,
     ) -> None:
         self.host = host
         """Where keys are sent, to say it on the page."""
+        self.changes = changes
+        """Whether a person can change their account from here, to say it on the page."""
         self._open_library = open_library
         self._build_agent = build_agent
         self._salt = secrets.token_bytes(32)
@@ -164,6 +167,10 @@ class Account:
     @property
     def host(self) -> str:
         return self._connector.host
+
+    @property
+    def changes(self) -> bool:
+        return self._connector.changes
 
     @property
     def connection(self) -> Connection | None:

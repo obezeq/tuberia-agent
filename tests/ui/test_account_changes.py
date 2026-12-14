@@ -42,7 +42,7 @@ class ProposingModel(FlowModel):
 def people(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[tuple[FakeTuberia, FakeTuberia]]:
     ana, luis = FakeTuberia(account("Ana")), FakeTuberia(account("Luis"), scopes=READ)
     with account_server({ANA: ana, LUIS: luis}) as server:
-        without_paid_models(monkeypatch, tmp_path, TUBERIA_MCP_URL=server.url)
+        without_paid_models(monkeypatch, tmp_path, TUBERIA_MCP_URL=server.url, ACCOUNT_CHANGES="true")
         monkeypatch.setattr(bootstrap, "build_model", lambda *_, **__: ProposingModel())
         every_page_is_a_session(monkeypatch)
         yield ana, luis
@@ -86,3 +86,18 @@ def test_a_read_only_key_can_not_follow_and_the_page_says_what_is_missing(
 
     assert luis.writes == []
     assert "channels:write" in page(at)
+
+
+def test_with_changes_off_the_account_is_only_read(
+    people: tuple[FakeTuberia, FakeTuberia], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ACCOUNT_CHANGES", "false")
+    ana, _ = people
+    first = press(start(), "Connect your TuberIA")
+    assert "channels:write" not in page(first)
+
+    at = ask(connect(start(), ANA), "Follow @newchannel please")
+
+    assert "This app only reads your TuberIA" in page(at)
+    assert not any(label.startswith("Confirm") for label in labels(at))
+    assert ana.writes == []

@@ -70,16 +70,23 @@ def build_connector(settings: Settings, parts: AgentParts) -> Connector:
     def open_library(key: SecretStr) -> McpLibrary:
         return _account_library(settings, key, private=True).__enter__()
 
-    def build(library: AccountLibrary) -> tuple[Researcher, ActionDesk]:
+    def build(library: AccountLibrary) -> tuple[Researcher, ActionDesk | None]:
         assert isinstance(library, McpLibrary)
         account = McpAccount(library)
         agent = _researcher(
-            parts, library, parts.judge, InMemoryBriefStore(), NullTracer(), quick=account, can_propose=True
+            parts,
+            library,
+            parts.judge,
+            InMemoryBriefStore(),
+            NullTracer(),
+            quick=account,
+            can_propose=settings.account_changes,
         )
         # Only the desk can change the account. The agent gets no more than questions.
-        return agent, Confirmations(account)
+        return agent, Confirmations(account) if settings.account_changes else None
 
-    return Connector(open_library, build, host=urlsplit(settings.tuberia_mcp_url).netloc)
+    host = urlsplit(settings.tuberia_mcp_url).netloc
+    return Connector(open_library, build, host=host, changes=settings.account_changes)
 
 
 def _researcher(

@@ -235,7 +235,16 @@ def _choose(app: App, session: Session) -> None:
 def _ask_or_say_why_not(app: App, session: Session, space: Space) -> None:
     limit = app.budget.reached(space.account) if app.budget else None
     empty = space.connection is not None and not space.connection.overview.videos
-    if not session.runs_left:
+    if empty and space.connection and not space.desk:
+        follows = space.connection.overview.info.channels
+        _notice(
+            "Your TuberIA has no summaries to read yet.",
+            "Connect again when the first ones are ready."
+            if follows
+            else "You do not follow any channel. Follow one in TuberIA, then connect again.",
+            kind="plain",
+        )
+    elif not session.runs_left:
         _notice(f"You have used the {MAX_RUNS} runs of this session.", kind="plain")
     elif limit:
         who = "This app has" if limit is Limit.APP else "Your TuberIA key has"

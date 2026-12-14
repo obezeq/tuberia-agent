@@ -30,6 +30,11 @@ LeftOver = Annotated[
 ]
 
 
+def why_no_changes(info: LibraryInfo) -> LimitTopic:
+    """The demo has no account. A connected one can be read only, when the app keeps changes off."""
+    return LimitTopic.NEEDS_ACCOUNT if info.mode == "snapshot" else LimitTopic.CHANGES_OFF
+
+
 class ProposalTools:
     """The proposals of one run. Nothing in here can reach a tool that changes an account."""
 
@@ -72,7 +77,7 @@ class ProposalTools:
         something else, propose this first and put the rest in left_over."""
         self._refuse_after_reading()
         if not self._can_propose:
-            return self._not_available(LimitTopic.NEEDS_ACCOUNT)
+            return self._not_available(why_no_changes(self._info))
         targets, without_address = self._sort_channels(channels)
         if not targets:
             return self._not_available(LimitTopic.NEEDS_CHANNEL_ADDRESS, without_address)
@@ -98,7 +103,7 @@ class ProposalTools:
         address = addresses.parse(video)
         if address is None and not self._videos:
             return self._not_available(
-                LimitTopic.NEEDS_VIDEO_LINK if self._can_propose else LimitTopic.NEEDS_ACCOUNT
+                LimitTopic.NEEDS_VIDEO_LINK if self._can_propose else why_no_changes(self._info)
             )
         if address is None or address.canonical not in self._videos:
             raise ToolException("Only a video link that the person wrote in the request. Copy it exactly.")
@@ -106,7 +111,7 @@ class ProposalTools:
             self._ending.give(SummaryView(summary=existing), self._rest(left_over))
             return SHOWN, StepNote(line=flatten(existing.video.title))
         if not self._can_propose:
-            return self._not_available(LimitTopic.NEEDS_ACCOUNT)
+            return self._not_available(why_no_changes(self._info))
         proposal = Proposal(run_id=self._run_id, action=ActionKind.SUMMARIZE, targets=(address.canonical,))
         self._ending.give(proposal, self._rest(left_over))
         return PROPOSED, StepNote(line="1 video to confirm")

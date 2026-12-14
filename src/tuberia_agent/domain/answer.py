@@ -61,6 +61,8 @@ class QuickAnswer(Frozen):
 
 class LimitTopic(StrEnum):
     NEEDS_ACCOUNT = "needs_account"
+    CHANGES_OFF = "changes_off"
+    """There is an account, but this app may only read it."""
     NEEDS_CHANNEL_ADDRESS = "needs_channel_address"
     NEEDS_VIDEO_LINK = "needs_video_link"
     CHANGE_IN_TUBERIA = "change_in_tuberia"

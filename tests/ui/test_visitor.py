@@ -157,6 +157,7 @@ def test_the_account_of_the_owner_is_never_lent(world: pytest.MonkeyPatch, tuber
 
 
 def test_before_connecting_the_page_says_what_it_needs_and_what_leaves(world: pytest.MonkeyPatch) -> None:
+    world.setenv("ACCOUNT_CHANGES", "true")
     at = press(start(), CONNECT)
     text = page(at)
     for said in (
@@ -238,7 +239,15 @@ def test_an_unexpected_error_while_connecting_shows_and_logs_no_detail(
     assert "secret detail" not in page(at) + caplog.text
 
 
+def test_an_empty_account_that_can_only_be_read_spends_no_run(world: pytest.MonkeyPatch) -> None:
+    at = connect(start(), NEW)
+    assert "Your TuberIA has no summaries to read yet." in page(at)
+    assert "You do not follow any channel." in page(at)
+    assert "Send the request" not in labels(at)
+
+
 def test_an_empty_account_can_still_follow_its_first_channel(world: pytest.MonkeyPatch) -> None:
+    world.setenv("ACCOUNT_CHANGES", "true")
     at = connect(start(), NEW)
     assert "Your TuberIA has no summaries to read yet." in page(at)
     assert "You can already follow a channel or summarize a video." in page(at)

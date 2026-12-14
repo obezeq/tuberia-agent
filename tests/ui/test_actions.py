@@ -94,6 +94,7 @@ class Visitor:
 
 class World:
     host = "tuberia.app"
+    changes = True
 
     def __init__(self) -> None:
         self.visitors = {"ana": Visitor(), "luis": Visitor()}

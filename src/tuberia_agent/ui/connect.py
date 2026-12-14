@@ -106,7 +106,7 @@ def connect_view(app: App, session: Session, account: Account) -> None:
             st.html(f'<h1 class="tr-head" tabindex="-1" data-tr-focus="connect-{tried}">{CONNECT}</h1>')
             if session.refused:
                 _refusal(session.refused)
-            st.html(_how_html(account.host))
+            st.html(_how_html(account.host, account.changes))
             with st.form("connect", border=False):
                 st.text_input("TuberIA key", type="password", key=_field(session), autocomplete="off")
                 st.form_submit_button("Connect", type="primary", on_click=_offer, args=(session,))
@@ -114,14 +114,17 @@ def connect_view(app: App, session: Session, account: Account) -> None:
             st.html(your_library_html())
 
 
-def _how_html(host: str) -> str:
+def _how_html(host: str, changes: bool) -> str:
+    for_changes = (
+        "Add <code>channels:write</code> only if you want to follow channels from here, and "
+        "<code>summaries:create</code> only to summarize new videos. You confirm each change before it "
+        "happens.",
+    )
     steps = (
         "In TuberIA, open Settings, then Developer. Your plan needs MCP access.",
         "Create a key with these two permissions: <code>channels:read</code> and "
         "<code>summaries:read</code>. They are enough to research, and with them nothing can change.",
-        "Add <code>channels:write</code> only if you want to follow channels from here, and "
-        "<code>summaries:create</code> only to summarize new videos. You confirm each change before it "
-        "happens.",
+        *(for_changes if changes else ()),
         "Paste the key below.",
     )
     facts = (

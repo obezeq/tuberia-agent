@@ -6,6 +6,7 @@ from langchain_core.tools import BaseTool, ToolException
 from pydantic import Field
 
 from tuberia_agent.agent.ending import Ending
+from tuberia_agent.agent.proposal_tools import why_no_changes
 from tuberia_agent.agent.steps import StepNote
 from tuberia_agent.agent.toolkit import (
     ChannelTitle,
@@ -170,7 +171,7 @@ class AnswerTools:
         Not for a question the library may not answer: that gets a brief that says so."""
         reason = LimitTopic(topic)
         if reason is not LimitTopic.CHANGE_IN_TUBERIA and not self._has_account:
-            reason = LimitTopic.NEEDS_ACCOUNT  # an address alone would not help them here
+            reason = why_no_changes(self._info)  # an address alone would not help them here
         said = [found for name in names if (found := in_their_words(name, self._request))]
         self._ending.give(NotAvailable(topic=reason, names=tuple(dict.fromkeys(said))))
         return SHOWN, StepNote(line="Not possible here")

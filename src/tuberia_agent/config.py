@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     tuberia_preview_key: SecretStr | None = None
     """Only while the TuberIA site is a private preview."""
 
+    account_changes: bool = False
+    """Let connected people follow channels and summarize videos from the app, confirming each change."""
+
     app_access_code: SecretStr | None = None
     """Opens the demo in the web app. Separate several codes with commas. Without one the demo is closed."""
     demo_without_code: bool = False
