@@ -38,6 +38,7 @@ from streamlit.testing.v1 import AppTest
 from tuberia_agent import bootstrap
 from tuberia_agent.ui import connect as connect_page
 from tuberia_agent.ui.examples import ACCOUNT_EXAMPLES, EXAMPLES
+from tuberia_agent.ui.page import HOME
 from tuberia_agent.ui.state import Session
 
 CONNECT = "Connect your TuberIA"
@@ -126,7 +127,7 @@ def test_without_a_code_the_demo_is_closed_and_only_the_connection_is_offered(
 ) -> None:
     world.delenv("APP_ACCESS_CODE")
     at = start()
-    assert labels(at) == [CONNECT]
+    assert labels(at) == [HOME, CONNECT]
     assert "demo" not in page(at).lower()
     assert "videos from" not in page(at)
     assert "Your newest videos appear here" in page(at)
@@ -141,7 +142,7 @@ def test_development_can_open_the_demo_without_a_code(world: pytest.MonkeyPatch)
 def test_without_a_model_key_no_way_is_offered(world: pytest.MonkeyPatch) -> None:
     world.delenv("OPENROUTER_API_KEY")
     at = start()
-    assert labels(at) == []
+    assert labels(at) == [HOME]
     assert "OPENROUTER_API_KEY" in page(at)
 
 

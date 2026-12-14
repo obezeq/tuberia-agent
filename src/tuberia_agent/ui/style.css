@@ -78,6 +78,13 @@
 .stHtml .tr-logo { display: inline-flex; align-items: center; gap: .4rem; font-size: 1.25rem; line-height: 1.4; letter-spacing: -.03em; }
 .tr-logo i { width: 1.75rem; height: 1.75rem; margin-right: .1rem; background: var(--accent); mask: var(--icon-logo) center / contain no-repeat; }
 .stHtml .tr-logo strong { font-weight: 860; letter-spacing: -.045em; }
+/* The logo is drawn once, and an invisible button of its size lies over it. */
+.st-key-logo { position: relative; }
+.st-key-home { position: absolute !important; inset: .75rem auto .75rem calc(var(--gutter) - .375rem); width: 13.5rem !important; }
+.st-key-home :is(div, button) { width: 100% !important; height: 100% !important; min-height: 0; }
+.st-key-home button { opacity: 0; cursor: pointer; }
+.st-key-logo:has(button:hover) .tr-logo { opacity: .72; }
+.st-key-logo:has(button:focus-visible) .tr-logo { outline: 2px solid var(--ink); outline-offset: 4px; }
 
 /* ---- Type */
 .stHtml .tr-head { font-size: var(--head); line-height: 1.04; letter-spacing: -.032em; font-weight: 860; }
