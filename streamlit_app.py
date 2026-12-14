@@ -63,7 +63,7 @@ def researcher() -> Researcher:
 
 @st.cache_resource(show_spinner=False, ttl=3600)
 def library() -> LibraryOverview:
-    overview: LibraryOverview = bootstrap().describe_library(settings())
+    overview: LibraryOverview = bootstrap().describe_snapshot(settings())
     if settings().live:
         return overview
     try:

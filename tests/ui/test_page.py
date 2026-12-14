@@ -55,12 +55,12 @@ def spy(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Spy:
     """The real entry point, with a fake bootstrap module and no .env in sight."""
     researcher = Spy()
 
-    def describe_library(settings: Settings) -> LibraryOverview:
+    def describe_snapshot(settings: Settings) -> LibraryOverview:
         return replace(snapshot_overview(DATA), chapters={})
 
     fake: Any = ModuleType("tuberia_agent.bootstrap")
     fake.build_researcher = lambda settings: researcher
-    fake.describe_library = describe_library
+    fake.describe_snapshot = describe_snapshot
     monkeypatch.setitem(sys.modules, "tuberia_agent.bootstrap", fake)
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("TUBERIA_UI_SCRIPTED", raising=False)
@@ -328,7 +328,7 @@ def test_library_failure_is_reported(spy: Spy, monkeypatch: pytest.MonkeyPatch) 
     def broken(settings: Settings) -> LibraryOverview:
         raise ConnectionError("secret detail")
 
-    monkeypatch.setattr(sys.modules["tuberia_agent.bootstrap"], "describe_library", broken)
+    monkeypatch.setattr(sys.modules["tuberia_agent.bootstrap"], "describe_snapshot", broken)
     at = start()
     assert "did not answer" in page(at)
     assert "secret detail" not in page(at)

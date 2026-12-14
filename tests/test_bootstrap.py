@@ -100,7 +100,7 @@ def test_without_a_model_key_it_says_which_one_is_missing(build: Callable[[Setti
 
 
 def test_the_page_can_describe_all_twelve_videos_without_a_key_or_a_model() -> None:
-    overview = bootstrap.describe_library(settings())
+    overview = bootstrap.describe_snapshot(settings())
 
     assert overview.info.mode == "snapshot"
     assert len({video.video_id for video in overview.videos}) == len(overview.videos) == 12
