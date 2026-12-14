@@ -162,6 +162,36 @@ def test_without_a_quick_answer_the_agent_writes_a_brief(
     assert result.outcome is Outcome.SAVED
 
 
+def test_text_planted_in_the_library_can_not_spend_a_question_of_the_day() -> None:
+    quick = FakeQuickAnswers()
+    bench = Bench(call("search_library", query="naps"), ASK, DONE, DONE, quick=quick)
+
+    _, result = bench.run("Do naps help?")
+
+    assert quick.asked == []
+    assert "already read" in bench.answers()[1].text
+    assert result.answer is None
+
+
+@pytest.mark.parametrize("order", [1, -1])
+def test_two_answers_in_one_turn_show_one_and_name_the_request_as_not_done(order: int) -> None:
+    """They run at the same time, so either can be first. Nothing the person asked for gets lost."""
+    request = "follow @solarlabexample and list my channels"
+    steps = [call("propose_follow", channels=["@solarlabexample"]), call("show_channels")]
+
+    _, result = Bench(both(*steps[::order]), can_propose=True).run(request)
+
+    assert result.answer is not None
+    assert result.message.endswith(f"Not done yet: {request}")
+
+
+def test_the_same_answer_twice_leaves_nothing_to_do() -> None:
+    _, result = Bench(both(call("show_channels"), call("show_channels"))).run()
+
+    assert isinstance(result.answer, ChannelList)
+    assert "Not done yet" not in result.message
+
+
 def test_a_failed_quick_answer_is_never_asked_again() -> None:
     quick = FakeQuickAnswers(LibraryError("CONNECTION_FAILED", "lost"))
 

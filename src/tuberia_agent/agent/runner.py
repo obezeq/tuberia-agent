@@ -135,8 +135,9 @@ class AgentResearcher:
             answer = None if research.brief else ending.answer
             outcome = _answered(answer) if answer else _outcome(research)
             message = _message(outcome, stopped or self._limit_reached(total))
-            if answer and ending.left_over:
-                message += f" Not done yet: {ending.left_over}"
+            left_over = ending.left_over or (question if ending.another_was_refused else "")
+            if answer and left_over:
+                message += f" Not done yet: {left_over}"
             result = RunResult(
                 run_id=run_id,
                 question=question,

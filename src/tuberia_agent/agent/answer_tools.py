@@ -137,6 +137,9 @@ class AnswerTools:
         uses the person's daily allowance. Every other question gets a brief."""
         if self._quick is None:
             raise ToolException("Quick answers need a connected account. Write a brief instead.")
+        if self._ending.library_was_read:
+            # A sentence planted in a summary must not spend a question of the person.
+            raise ToolException("Too late: library text was already read. Write a brief instead.")
         if len(self._request) > LONGEST_QUICK_QUESTION:
             raise ToolException("The request is too long for a quick answer. Write a brief instead.")
         try:

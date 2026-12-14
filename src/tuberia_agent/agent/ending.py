@@ -15,7 +15,9 @@ class Ending:
         self._answer: Answer | None = None
         self._left_over = ""
         self.library_was_read = False
-        """Set once the model has seen text from the library. No change is proposed after that."""
+        """Set once the model has seen text from the library. After that, nothing is proposed or spent."""
+        self.another_was_refused = False
+        """The model gave a second, different answer, so the first one does not cover the whole request."""
 
     @property
     def answer(self) -> Answer | None:
@@ -29,5 +31,6 @@ class Ending:
     def give(self, answer: Answer, left_over: str = "") -> None:
         with self._lock:
             if self._answer is not None:
+                self.another_was_refused |= answer != self._answer
                 raise ToolException("One answer per request. Ask for the other separately.")
             self._answer, self._left_over = answer, left_over
