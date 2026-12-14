@@ -16,4 +16,5 @@ The repository includes an MCP server over a fixed copy of 12 summaries. It impl
 - The same tests run against the server in the process and against a local HTTP server that asks for a key.
 - There is a second implementation of the contract to maintain, and it can drift from the real one.
 - **The real service has not been tried.** Until it is, live mode is a design with local tests, not a proven feature.
+- Since 14 December 2026 a visitor can open this mode in the web app: see [0009](0009-a-visitors-own-account-with-a-read-only-key.md).
 - The snapshot leaves unknown facts empty, such as the publish date of a video.

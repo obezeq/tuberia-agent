@@ -154,6 +154,14 @@ The finished brief marks in red the moments it cites, and puts the evidence besi
 
 ![A finished brief with two video timelines, a claim and the passage that supports it](assets/app-brief.png)
 
+### A visitor's own account
+
+Added on 14 December 2026. The same MCP client that reads the bundled copy can now read the account of a visitor of the
+web app, who pastes a read-only TuberIA key. Each browser session has its own connection and its own agent, the run is
+not traced, and the brief stays in memory. This has been tested only against a local server with the same contract, with
+invented accounts and a scripted model. It has not been tried with the real service. The results in section 7 are from
+the bundled copy, with the instructions as they were before this change.
+
 ## 6. What stays with a person
 
 | Decision | Why the agent does not take it |

@@ -8,12 +8,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- In the web app, a visitor can connect their own TuberIA account with a read-only key. Their runs are not traced and their briefs stay in memory. Tested only against a local server.
+- Limits on the runs of a day, for each connected key and for the whole web app.
+- `APP_ACCESS_CODE` accepts several codes separated by commas, and wrong codes slow down further attempts.
 - An agent that searches a library of video summaries, writes a brief with a source for every claim, and repairs the claims that fail the check.
 - A check before saving: code validates the citations, then a second model compares each claim with its evidence. A draft that does not pass is not saved.
 - Briefs in the chosen language, or in the language of the question by default, for six languages. A draft that is clearly in another language is sent back.
 - Review by a person. A brief stays a draft until someone approves or rejects it, and the agent has no tool to do it.
 - Limits on model calls, tool calls, searches, checks and time in every run.
-- A web app to ask, follow the steps, read the evidence, decide and download the brief as Markdown. It has an optional access code and a scripted replay that needs no key.
+- A web app to ask, follow the steps, read the evidence, decide and download the brief as Markdown. It has a scripted replay that needs no key.
 - A command line with `ask`, `review` and `rebuild`.
 - A library of 12 video summaries, served inside the process through the TuberIA MCP contract, with search by meaning and by words.
 - A live mode that uses the same client with a TuberIA server. Tested only against a local server.
@@ -23,5 +26,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Continuous integration: lint, formatting, types, offline tests with coverage, a dependency audit and a check of the workflow files.
 - Documentation: architecture, decision records, deployment, data, evaluation and observability, with a contributor guide, code of conduct, security policy and issue forms.
 - MIT license for the code and documentation. The contents of `data/` are not covered by it.
+
+### Changed
+
+- The bundled summaries are now the demo of the web app. **Without `APP_ACCESS_CODE` the demo is closed**: before, it was open to everyone. For local work, set `DEMO_WITHOUT_CODE=true`.
+- `TUBERIA_MCP_URL` is `https://tuberia.app/mcp` by default and must be https, except on the same machine. `TUBERIA_API_KEY` alone makes the command line read a live account, and the web app ignores it.
+- `TUBERIA_UI_DEMO` is now `TUBERIA_UI_SCRIPTED`.
+- The agent is told which language the summaries are in. The prompt version is `2026-12-14.1`, and the published evaluation results are from the version before.
 
 [Unreleased]: https://github.com/obezeq/tuberia-agent/commits/main

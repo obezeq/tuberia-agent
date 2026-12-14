@@ -59,9 +59,20 @@ What leaves the computer in each run:
 |---|---|
 | OpenRouter and the provider of the agent model | The question, the instructions and the library passages read |
 | OpenRouter and the provider of the judge | Each claim and its evidence |
-| Langfuse, if it is configured | The question, all steps, the brief, the verdicts and the decision |
+| Langfuse, if it is configured, and only for runs on the bundled library | The question, all steps, the brief, the verdicts and the decision |
 
 The embedding model runs locally, so searches by meaning are not sent to an embedding service.
+
+**When a visitor connects their own TuberIA account** in the web app:
+
+- The page says before connecting where the key goes and what leaves the app. The question and the passages still go to
+  OpenRouter and to the providers of both models, so titles and summaries of a personal library reach them.
+- Nothing about the run is sent to Langfuse, and the brief is not saved. Both are gone when the visitor disconnects
+  or reloads the page.
+- The key is asked for with read permissions only, and is kept in memory for that session.
+- The maintainer can see that a run happened and how it ended, not what it was about.
+
+On the command line, a run on a live account is traced when Langfuse is configured.
 
 - **Traces are private by default.** The owner of the application can publish runs on the bundled library. The whole
   trace is then readable by anyone with the link, **including the question**, and the page says so beside the question
@@ -98,5 +109,5 @@ count as valid evidence.
 
 ## When not to use it
 
-Not for medical, legal or financial decisions, not to judge a person, and not for today's news: the library is a fixed
+Not for medical, legal or financial decisions, not to judge a person, and not for today's news: the bundled library is a fixed
 copy from October 2026. Use it to find and organise what some videos said, with the person and the moment named.

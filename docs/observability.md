@@ -79,7 +79,7 @@ tracer = create_tracer(settings, prompt_version="...", share=True)
 A trace becomes public only when all of these are true:
 
 1. Sharing was asked for, as above.
-2. The run used the bundled snapshot. A live library is personal, so its traces are never published, even when sharing is on.
+2. The run used the bundled snapshot. A live library is personal, so its traces are never published, even when sharing is on. In the web app, a run on a visitor's account has no trace at all.
 3. The run finished. An interrupted run stays private.
 
 Anyone with the link can then read the whole trace without an account, including the question. To take one back, open it in Langfuse and turn sharing off there. The application can not undo it.
