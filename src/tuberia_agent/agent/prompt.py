@@ -2,7 +2,7 @@
 
 from tuberia_agent.domain.evidence import LibraryInfo
 from tuberia_agent.domain.language import Language
-from tuberia_agent.research.ledger import flatten
+from tuberia_agent.research.ledger import flatten, render_untrusted
 
 PROMPT_VERSION = "2026-12-14.1"
 """Change it with every edit of the prompt or the skill, so traces and evaluations can be compared."""
@@ -29,7 +29,9 @@ _LANGUAGES = {
 
 
 def opening_message(question: str, info: LibraryInfo, language: Language) -> str:
-    channels = "\n".join(f"- {flatten(channel.title)}" for channel in info.channels)
+    names = [f"- {flatten(channel.title)}" for channel in info.channels]
+    # The channels of the snapshot were chosen by us. Those of an account are named by strangers.
+    channels = "\n".join(names) if info.mode == "snapshot" else render_untrusted(names)
     # The language comes last, next to where the model starts to write.
     return (
         f"The library, as of {info.as_of}, has these channels:\n{channels}\n"
