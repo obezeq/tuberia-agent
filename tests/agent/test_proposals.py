@@ -85,7 +85,10 @@ def test_only_ten_channels_fit_and_the_others_are_named() -> None:
     ("left_over", "shown"),
     [
         ("tell me what they said about naps", "Not done yet: tell me what they said about naps"),
-        ("find their view on sleep", "Not done yet: the rest of the request."),
+        (
+            "find their view on sleep",
+            "Not done yet: follow @solarlabexample and tell me what they said about naps",
+        ),
         ("", ""),
     ],
 )

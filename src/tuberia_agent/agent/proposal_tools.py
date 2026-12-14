@@ -140,10 +140,10 @@ class ProposalTools:
                 raise
 
     def _rest(self, left_over: str) -> str:
-        """In the person's words, or a plain note when the model used its own."""
+        """In the person's words. When the model used its own, the whole request."""
         if not left_over.strip():
             return ""
-        return in_their_words(left_over, self._request) or "the rest of the request."
+        return in_their_words(left_over, self._request) or self._request
 
     def _not_available(self, topic: LimitTopic, names: tuple[str, ...] = ()) -> ToolResult:
         self._ending.give(NotAvailable(topic=topic, names=names))
