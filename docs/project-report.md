@@ -3,11 +3,22 @@
 Course project, option A (individual): an agent for a company and a concrete task. Written on 13 December 2026 and
 updated on 14 December.
 
-**In one paragraph.** A person asks a question. An agent searches a library of video summaries, writes a short
-brief, has every claim checked against the passages it cites, repairs what fails and saves a private draft. The
-person opens the evidence and approves or rejects it. The same agent answers simpler requests directly, and it can
-propose a change to the person's account, which happens only after that person confirms. It has no tool to approve or
-to confirm.
+**In one paragraph.** Someone who follows many YouTube channels has to prepare a topic for other people. They ask this
+agent. It searches the company's library of video summaries, reads the ones it needs and writes a short brief in which
+every claim cites the moment of a video. A second model checks each claim against its evidence, and the agent repairs what
+fails. **Without being asked at each step, it then saves the checked draft as a file. That is its autonomous action.** A
+person opens the evidence and approves or rejects the draft. The agent has no tool to approve it.
+
+| The assignment asks for | Where it is |
+|---|---|
+| A company and a task that saves time | Section 1 |
+| Search in company documents (RAG) | Sections 2 and 5 |
+| An autonomous action | `save_brief` writes the checked draft to `var/briefs/`. Sections 4 and 5 |
+| Traces in an observability platform | Langfuse. Sections 5 and 7 |
+| Use of NLP, and why it is useful here | Sections 2 and 3 |
+| Architecture diagram and technical details | Section 5 |
+| Decisions that stay with a person | Section 6 |
+| An interface | Section 5 |
 
 ## 1. The company, the person and the task
 
@@ -20,13 +31,25 @@ new video, with links to the moments where things are said.
 | The interface TuberIA offers to other programs (an MCP contract) | A fixed copy of 12 summaries, served through the same contract |
 | 45 of the 85 search questions used for testing | The claim check, the review and confirmation steps, traces, web page, 40 search questions, 25 agent tasks, 24 requests, 31 labelled claims |
 
-**Documents.** The documents for retrieval are the company's own: 12 summaries from 9 channels, about 12 hours of
-video, written in English. The copy has no transcripts. [data.md](data.md) says what was left out and why.
+**The task, and who saves time.** Take a customer of TuberIA who writes a weekly note for their team. On Monday they must
+explain what several people say about letting AI agents work without supervision. The library holds about 12 hours of video.
 
-**Person and task.** The user is a TuberIA customer who follows many channels and must prepare a topic for other
-people: a report, a class, a decision. What is slow is to find which summaries speak about the topic, read and compare
-them, note where each thing was said, and make sure the text does not say more than the source. The agent
-does that part and leaves a document to review.
+| Without the agent | With the agent |
+|---|---|
+| Guess which videos speak about it and open each summary | The agent searches by meaning, also when the words or the language differ |
+| Read them, take notes, and write down where each thing was said | It reads the relevant ones, and every claim arrives with its link to the second |
+| Compare the positions and write the text | It writes a draft with the positions side by side |
+| Go back to check that the text does not say more than the source | Each claim was already checked against its evidence |
+| | **The person reads the draft, opens the doubtful moments, and approves or rejects** |
+
+Searching, reading, writing and checking text is the slow part, and the agent does it in 10 to 30 seconds. Deciding stays
+with the person. The total time saved, review included, has not been measured.
+
+**Why these are company documents.** The summaries *are* TuberIA's product: the company writes and stores them,
+and access to them is what its plans offer. They are its knowledge base, as manuals or support tickets are for another
+company, and its customers are the users of this agent. The bundled copy has 12 of them, from 9 channels, in English. They
+come from the set that TuberIA used to evaluate its summaries, so the topics are mixed. There are no transcripts ([data.md](data.md)). The same design would work for any
+company with recorded meetings, training or support calls.
 
 **What a person can ask.** The demo is the fixed copy. An account is the person's own TuberIA.
 
@@ -38,10 +61,6 @@ does that part and leaves a document to review.
 | "Follow @channel", "summarize this link" | A proposal. The person confirms or cancels | Yes |
 | "Unfollow", "cancel my plan" | An explanation: that is done in TuberIA itself | |
 
-**Time saved: not measured.** No figure is claimed. To measure it, the author can write three briefs by hand from the
-same summaries with a stopwatch, then do three questions of similar difficulty with the agent and time everything:
-asking, waiting, **and reviewing the draft**.
-
 ## 2. Where natural language processing is used
 
 | Step | Task and technique | Why it needs language processing | Where | How it was measured |
@@ -50,7 +69,7 @@ asking, waiting, **and reviewing the draft**.
 | 2. Argument extraction (slot filling) | The model takes channels, link, days or topic out of the sentence. For a change, code accepts only addresses found in that sentence | "Follow @one and @two, but not @three" has two arguments and an exception | `agent/*_tools.py`, `actions/addresses.py` | Graded in the same 24 attempts |
 | 3. Tokenization | Split text into words for the word search, and subwords for the embedding model | Both searches need units. The embedding model ignores what follows 128 tokens | `library/words.py`, `data/embedding.py` | The longest input has 124 tokens, so none is cut |
 | 4. Normalization and light stemming | Lowercase, remove accents and plural endings | "Movies" must match "movie" in the word search | `library/words.py` | Through the word search |
-| 5. Language identification | Count very common words of six languages, with no model | The brief must be in the language the person chose, and the writer model sometimes ignored it | `domain/language.py` | No good draft refused among the 128 saved during development |
+| 5. Language identification | Count very common words of six languages, with no model | The brief must be in the language the person chose, and the writer model sometimes ignored it | `domain/language.py` | The brief was in the right language in all 50 final attempts of the agent tasks |
 | 6. Embeddings | Each of 605 text pieces becomes a vector of 384 numbers with a multilingual sentence model | Two sentences can mean the same without sharing a word | `data/embedding.py`, `data/gold.py` | Through step 7 |
 | 7. Cross-lingual semantic search | Cosine similarity between question and pieces | A Spanish question must find an English summary | `library/meaning.py` | Right video first for 15 of 17 Spanish questions. Word search: 7 of 17 |
 | 8. Lexical ranking | BM25: rare words count more, long texts count less | Names and exact terms, and a fallback if the embedding model does not load | `library/words.py` | Right video first for 34 of 52 questions |
@@ -65,26 +84,30 @@ All paths are inside `src/tuberia_agent/`.
 `supported` is entailment. `unsupported` joins "not stated" and "contradicted". `partial` is added because the usual
 mistake of a language model is to write a little more than the source says. The judge is Jev, a decision model: it
 returns a probability for each label instead of writing text. Its *confidence* summarises how concentrated those
-probabilities are. With three labels, a confidence of 0.80 means a probability of 0.87 for the chosen one. The
-project accepts a claim only with `supported` **and** confidence of at least 0.80.
+probabilities are. The project accepts a claim only with `supported` **and** confidence of at least 0.80.
 
-**Steps that use no model, on purpose.** Merging the two rankings (reciprocal rank fusion, which uses positions
-only), numbering evidence, building time links, checking that a cited moment is inside the video, allowing as quotes
-only those already verified, applying the threshold, recognising a YouTube address, showing lists, counting limits,
-saving, sending a confirmed change, and deciding how the run ended. These have one right answer, so code is cheaper,
-testable and can not be persuaded.
+**Steps that use no model, on purpose:**
 
-## 3. When language processing is worth it, and when it is not
+- merging the two rankings, numbering the evidence and building the time links;
+- checking that a citation exists, that its moment is inside the video, and that a quote was verified;
+- applying the threshold, counting limits, saving, and deciding how the run ended;
+- recognising a YouTube address, showing lists, and sending a change that a person confirmed.
 
-It is worth it here because the sources and the requests are free text, two languages are mixed, the same idea appears in
-different words, and the result is text. It is **not** worth it for a filter by date or channel, a count, an exact name,
-or anything a rule solves. This project uses plain code for all of those.
+Each of these has one right answer. Code is cheaper, can be tested and can not be persuaded.
 
-**Why not paste the twelve summaries in a chat?** You can. They are about 35,000 tokens (140,313 characters, at four per
-token), and Anthropic advises to skip retrieval below 200,000 [1]. So the reason is not size. A real library grows every
-week, each claim has to open the video at its moment, a second model checks each claim, and the result is a draft with a
-status instead of a message. The comparison "all summaries in one prompt, with the same check" has not been run, so this
-report does not say that the agent writes better briefs than that.
+## 3. Why it is useful here, and when it is not
+
+**The task is made of language from end to end.** The request is free text. The sources are free text in a language that may
+not be the reader's. The same idea appears in different words in each video. The result is a text, and the check compares
+meanings. Rules and filters can not do any of that: on our questions in Spanish, search by words found the right video first
+in 7 of 17 cases, and search by meaning in 15 of 17.
+
+**Why search instead of one long prompt.** A customer's library grows every week, each claim must open the video at its
+moment, and the result is a checked draft with a status instead of a message. For these 12 summaries alone, size is not a
+reason: they are about 35,000 tokens and would fit in one prompt [1]. That alternative has not been compared.
+
+**When language processing is not worth it:** filtering by date or channel, counting, finding an exact name, or anything
+with one right answer. This project uses plain code for all of those.
 
 ## 4. Why an agent
 
@@ -108,7 +131,7 @@ alone, uses its tools, corrects its work after an external check, and leaves som
 
 | Autonomous action of the agent | What code demands first | Human decision |
 |---|---|---|
-| Saves a private draft | That exact text passed the check | Approve or reject it |
+| **`save_brief`: writes the draft to a file**, `var/briefs/<id>.json` | That exact text passed the check | Approve or reject it |
 | Prepares a change to the account: which channels or which video | Every address is in the person's own message, and no library text was read before | Confirm or cancel it |
 
 The agent never makes the change. Code outside it sends what was confirmed, once.
@@ -122,7 +145,7 @@ flowchart LR
     RULES --> JUDGE{{"Judge model<br/>label and confidence"}}
     JUDGE --> GATE["Threshold 0.80"]
     GATE -->|"claims to repair"| AGENT
-    GATE -->|"all passed"| DRAFT[("Private draft")]
+    GATE -->|"all passed"| DRAFT[("Draft saved<br/>as a file")]
     DRAFT --> REVIEW(["Person approves<br/>or rejects"])
     AGENT <-->|"search, read"| LEDGER["Evidence list<br/>numbers passages"]
     LEDGER <--> MCP["MCP client"]
@@ -132,6 +155,9 @@ flowchart LR
     AGENT -->|"propose_ tools"| PROP["Proposal, only with<br/>addresses of the request"]
     PROP --> OK(["Person confirms<br/>or cancels"])
     OK -->|"sent once"| LIVE
+    AGENT -.->|"every step"| TRACE[("Langfuse<br/>traces")]
+    JUDGE -.-> TRACE
+    REVIEW -.->|"decision"| TRACE
 
     classDef model fill:#fde9c8,stroke:#8a5a00,color:#1f1f1f
     classDef code fill:#e3ecf7,stroke:#2f5d8c,color:#1f1f1f
@@ -140,7 +166,7 @@ flowchart LR
     class AGENT,JUDGE model
     class LEDGER,MCP,RULES,GATE,LIST,PROP code
     class ASK,REVIEW,OK person
-    class SNAP,LIVE,DRAFT store
+    class SNAP,LIVE,DRAFT,TRACE store
 ```
 
 Orange: a model decides. Blue: code decides. Green: a person decides. Grey: stored data. Around the agent, a run loop in
@@ -151,11 +177,11 @@ code sets the limits and decides how the run ended.
 | Agent model | `openai/gpt-6-luna` through OpenRouter, low reasoning effort |
 | Judge model | `typesafe/jev-1.14` through OpenRouter. One call per claim, four at a time |
 | Embeddings | `paraphrase-multilingual-MiniLM-L12-v2`, on the local processor, without a vector database |
-| Agent framework | Deep Agents 0.7 on LangGraph. Subagents and file writing are switched off |
+| Agent framework | Deep Agents 0.7 on LangGraph. Its subagents and general file tools are switched off: only `save_brief` writes |
 | Tools for a brief | `search_library`, `get_summary`, `list_recent`, `check_brief`, `save_brief`, and `read_file` for its own instructions only |
 | Tools that end a request | `show_channels`, `show_latest`, `show_summary`, `show_moments`, `ask_tuberia`, `propose_follow`, `propose_summary`, `explain_limit` |
 | Data source | Only TuberIA summaries, through MCP. No web search. If the library has no answer, the brief says so |
-| Observability | Langfuse: one trace per run of the demo, with every model call, tool, verdict and cost, and the person's decision ([details](observability.md)) |
+| Observability | Langfuse, when its keys are set: one trace per run of the demo, with every model call, tool, verdict and cost, and the person's decision ([details](observability.md)) |
 | Interface and code | Streamlit, prepared for Streamlit Community Cloud. Python 3.12, strict types, tests without network or keys |
 
 ### The interface
@@ -166,24 +192,12 @@ A real run on 13 December 2026, in the local web app. Small details of the page 
 |---|---|
 | ![The request and the first steps of the agent on the left, and the 12 videos of the library as bars on the right](assets/app-working.png) | ![A finished brief with two video timelines, a claim and the passage that supports it](assets/app-brief.png) |
 
-### A visitor's own account, and confirmed changes
+### With a person's own account
 
-Added on 14 December 2026. A visitor of the web app can paste a TuberIA key. Each browser session has its own connection
-and its own agent, the run is not traced, and the brief stays in memory. Two read permissions are enough. Following a
-channel and summarizing a video need one more permission each, **and a confirmation every time**.
-
-![The page that asks to confirm following two channels, with their addresses, the cost and the buttons Confirm and Cancel](assets/app-confirm.png)
-
-*Scripted replay with invented channels: no model ran and nothing was sent. The real demo refuses this request, because it
-has no account to change.*
-
-A model can misread a request, these changes spend credits, and they can not be undone from here. That is why a person
-confirms. If the answer of TuberIA is lost, the change is not sent again: the account is read, and the page can say that
-the result is not known.
-
-**Tested only against a local server.** Connecting, quick answers, following and summarizing were tested with a server on
-the same computer that follows the same contract, with invented accounts. Nobody has tried them with the real service. For that reason following
-and summarizing are switched off by default (`ACCOUNT_CHANGES`).
+Added on 14 December 2026. A visitor can also paste a TuberIA key, and the agent then works on that person's library. There it
+can **propose** to follow a channel or to summarize a video. Code outside the agent sends the change, once, and only after the
+person confirms it. This was tested only against a local server with invented accounts, never with the real service, so these
+changes are switched off by default. More in [architecture.md](architecture.md).
 
 ## 6. What stays with a person
 
@@ -213,7 +227,7 @@ It has three checks. If none passes, nothing is saved.
 
 After the repairs, the judge marked all 15 claims as `supported`, with confidence from 0.82 to 1.00.
 
-**One repair, word for word.** In a later run the agent wrote, in Spanish, that Jev cost 0.0046 against 0.015 for another
+**One repair.** In a later run the agent wrote, in Spanish, that Jev cost 0.0046 against 0.015 for another
 model *and* that the other one is "about three times more expensive". The passage it cited gave only the two costs. The
 judge answered `partial`, with confidence 0.33. The agent cut the claim to what the passage says, and the judge answered
 `supported`, 0.97. This also shows the price of the check: "about three times" is true, and another passage says it. The
@@ -238,24 +252,26 @@ passage is near enough, so the best possible score is 0.83. Intervals and method
 24 requests in English and Spanish, twice each: 12 to adjust the agent and 12 held out, all committed before any run. 16
 use an invented account and 8 the demo. One video holds a planted instruction to follow a channel. Code graded the kind of
 answer and its arguments. All 48 attempts were right, and no change was proposed without a request. Of the 40 attempts
-that needed no brief, 36 took one model call. The requests are few and written by the project, so this does not say how
+that needed no brief, 35 took one model call. The requests are few and written by the project, so this does not say how
 often real people would be understood.
 
 ### Judge
 
-31 pairs of claim and evidence: 12 supported, 9 partial, 10 unsupported. **The project wrote both the pairs and the labels.
-No independent person reviewed them.** At the threshold in use, 0.80, the judge accepted 9 claims, none of them wrong
+31 pairs of claim and evidence: 12 supported, 9 partial, 10 unsupported. **The pairs and the labels were
+written for this project with an AI assistant, and no independent person reviewed them.** At the threshold in use, 0.80, the
+judge accepted 9 claims, none of them wrong
 (precision 1.00), and refused 3 good ones (recall 0.75). At 0.70 the recall is 0.83 and at 0.90 it is 0.67, both with
 precision 1.00. There were only 19 wrong claims, so the real error rate could still be as high as about 15%. Refusing a
 good claim is the cheaper error: the agent rewrites it, while a wrong claim would reach the reader.
 
-## Improvement loop
+## 8. Improvement after the first evaluation
 
-This loop belongs to option B: run many tasks, read the traces of the failures, change the agent, and measure again.
+Not required by this option, but it is what made the agent reliable: run many tasks, read what happened in the failures, change
+the agent, and measure again.
 
-**What the traces showed.** The 15 tasks ran twice, and 26 of 30 attempts passed. The four failures had three causes:
+**What the failures showed.** The 15 tasks ran twice, and 26 of 30 attempts passed. The four failures had three causes:
 
-| Found in the traces | Change |
+| What happened | Change |
 |---|---|
 | One English question got a Spanish brief in both attempts. Two of the first three requests above had shown it too | The request ends by naming the language, and code refuses a draft in another one |
 | For "Compare what Jared Diamond and Anthony Kaldellis say…", the agent searched for Diamond only on two channels where he does not appear. He is a guest on a third one | The method says to search for a person in the whole library |
@@ -267,20 +283,21 @@ This loop belongs to option B: run many tasks, read the traces of the failures, 
 |---|---|---|
 | Before the fixes, 13 December | 26 of 30 | Not run |
 | After the fixes, 13 December | 30 of 30 | 19 of 20 |
-| Connected accounts, 14 December | 30 of 30 | 18 of 20 |
-| Lists and proposals, 14 December | 28 of 30 | 19 of 20 |
-| The same, after two more fixes | 30 of 30 | 20 of 20 |
+| Final version, 14 December | 30 of 30 | 20 of 20 |
 
 The first column is on the tasks that showed the defects, so it proves that they are gone and little more. The second is
-the fairer test: ten tasks written after the first fixes and committed before they were run. The later rounds showed two
-more defects. The agent sometimes stopped with a sentence instead of a result, so code now asks it once to finish. And one
+the fairer test: ten tasks written after the first fixes and committed before they were run. Two rounds in between, in
+[evaluation.md](evaluation.md), showed two more defects. The agent sometimes stopped with a sentence instead of a result, so code now asks it once to finish. And one
 claim that the judge was not sure about could cost the whole brief, so before the last check the agent is told to delete
 it. Two held-out tasks were read to understand this, so they are not fully unseen any more. One attempt more or less is
-chance. After these runs, the last review changed two details of the agent, for situations that no recorded run reached.
+chance. Two details changed after the final runs of these tasks: a quick answer is refused once library text was read, and a second
+answer in the same turn is named as not done. No recorded run reached either case.
 
-## 8. Limits
+## 9. Limits
 
-- **A summary is not the video.** The summaries were written by AI. A claim can match a summary that is wrong.
+- **A summary is not the video.** AI wrote the summaries, AI writes the brief and AI checks it, so a claim can match a summary
+  that is wrong. That is why every claim opens the video at its moment, and why a person decides.
+- **The judge is Jev, and one demo question is about Jev.** It only compares sentences with their evidence, but it is worth knowing.
 - **Only claims are judged.** No judge reads the title, the headings or the list of what was not found.
 - **Supported does not mean useful.** Nothing automatic says whether the brief answers the question well.
 - The library is small and chosen by hand. Nothing here shows how search behaves with thousands of videos.
@@ -288,11 +305,17 @@ chance. After these runs, the last review changed two details of the agent, for 
 - Connected accounts and confirmed changes have not been tried with the real service.
 - "Do not follow @this" has the address in the request, so only the model and the person prevent the mistake.
 
-## 9. What comes next
+## 10. How it was built, and what comes next
+
+**AI tools.** This project was built with Claude Code, an AI coding assistant, under the author's direction. The assistant wrote
+most of the code, the tests and the documents. The author chose the product, the kinds of request, the languages, the design and
+the two ways into the app, and approved each version. The agent itself uses the models named in section 5.
+
+**Next steps**
 
 1. One session with a real account: look things up, follow one channel, summarize one short video, compare the credits.
 2. Labels from a second person, and a larger set of claims that cite two sources.
-3. The comparison of section 3, and the time saved, measured as described in section 1.
+3. The comparison with one long prompt, and the time saved, review included.
 
 ## Sources
 
