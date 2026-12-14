@@ -48,9 +48,9 @@ def test_an_unverified_quote_has_no_quotation_marks() -> None:
     assert "“the decade" not in text
 
 
-def test_demo_is_labelled_in_the_file() -> None:
-    text = to_markdown(brief(), model="some-model", demo=True)
-    assert "Scripted demo" in text
+def test_a_scripted_replay_is_labelled_in_the_file() -> None:
+    text = to_markdown(brief(), model="some-model", scripted=True)
+    assert "Scripted replay" in text
     assert "AI-generated" not in text
     assert "An AI agent wrote" not in text
 

@@ -1,4 +1,4 @@
-"""What the scripted demo says. The briefs were written by hand. The passages come from the snapshot."""
+"""What the scripted replay says. The briefs were written by hand. The passages come from the snapshot."""
 
 from dataclasses import dataclass
 
@@ -17,21 +17,21 @@ class Script:
 
 
 _KARPATHY = Video(
-    video_id="demo-1",
+    video_id="scripted-1",
     youtube_id="LCEmiRjPEtQ",
     title="Andrej Karpathy: Software Is Changing (Again)",
     channel="Y Combinator",
     duration_sec=2371,
 )
 _KURZGESAGT = Video(
-    video_id="demo-2",
+    video_id="scripted-2",
     youtube_id="ujkD4SxPKOI",
     title="AI Just Crossed the Terrifying Line - Now What?",
     channel="Kurzgesagt \N{EN DASH} In a Nutshell",
     duration_sec=1304,
 )
 _JEV = Video(
-    video_id="demo-3",
+    video_id="scripted-3",
     youtube_id="AwYYpXfFM9k",
     title="¿Qué es JEV? El NUEVO MODELO GENERALISTA del que todos hablan",
     channel="Dot CSV Lab",

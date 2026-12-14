@@ -91,7 +91,8 @@ class App:
     """Who can read the trace of a run. None when runs are not traced."""
     run_seconds: int | None = None
     """When a run stops by itself. None when the page should not say it."""
-    demo: bool = False
+    scripted: bool = False
+    """A replay of fixed texts for work on the interface. Not the demo, which runs the real agent."""
 
 
 @dataclass
@@ -134,10 +135,10 @@ def render_page(app: App) -> None:
     script = here.with_name("page.js").read_text(encoding="utf-8")
     st.html(f"<script>{script}</script>", unsafe_allow_javascript=True)
     session: Session = st.session_state.setdefault("session", Session())
-    if app.demo:
+    if app.scripted:
         st.html(
-            '<p class="tr-demo"><strong>Demo without a model.</strong> The steps, the briefs and the '
-            "verdicts are scripted. The videos and the passages are real.</p>"
+            '<p class="tr-scripted"><strong>Scripted replay without a model.</strong> The steps, the briefs and '
+            "the verdicts are scripted. The videos and the passages are real.</p>"
         )
     st.html(
         '<div class="tr-bar"><p class="tr-logo" translate="no"><i aria-hidden="true"></i>'
@@ -258,10 +259,10 @@ def _request(app: App, session: Session) -> None:
             )
             asked = st.button("Write the brief", type="primary")
         session.language = language
-        fixed = "This demo has fixed texts, so the language does not change them."
+        fixed = "This replay has fixed texts, so the language does not change them."
         spoken = f"The brief will be written in {language.english_name}."
         st.html(
-            f'<p class="tr-tongue">{fixed if app.demo else spoken}</p>'
+            f'<p class="tr-tongue">{fixed if app.scripted else spoken}</p>'
             '<p class="tr-small tr-quiet">It takes a minute or two. You approve or reject the result. '
             f"{count(session.runs_left, 'run')} left in this session.</p>"
         )
@@ -385,7 +386,9 @@ def _read(app: App, session: Session, item: Finished, brief: Brief) -> None:
                     st.button("Change the request", type="primary", on_click=_open, args=(session, None))
                 st.download_button(
                     "Download as Markdown" if approved else "Download the draft as Markdown",
-                    to_markdown(brief, model=app.agent_model, trace_url=result.trace_url, demo=app.demo),
+                    to_markdown(
+                        brief, model=app.agent_model, trace_url=result.trace_url, scripted=app.scripted
+                    ),
                     file_name(brief),
                     "text/markdown",
                     on_click="ignore",

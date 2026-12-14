@@ -114,8 +114,8 @@ cloudflared tunnel --url http://localhost:8501
 
 It prints a public address that works without an account until you stop it. It has no uptime guarantee and changes every time, so do not hand it in as the link of the project. Set `APP_ACCESS_CODE` here too. The tunnel has not been tried with this app yet: rehearse it before you rely on it.
 
-Without a connection, the scripted demo still shows the interface. It is labelled as a demo and calls no model:
+Without a connection, a scripted replay still shows the interface. It is labelled as a replay and calls no model:
 
 ```bash
-TUBERIA_UI_DEMO=1 uv run streamlit run streamlit_app.py
+TUBERIA_UI_SCRIPTED=1 uv run streamlit run streamlit_app.py
 ```

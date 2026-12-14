@@ -13,7 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Briefs in the chosen language, or in the language of the question by default, for six languages. A draft that is clearly in another language is sent back.
 - Review by a person. A brief stays a draft until someone approves or rejects it, and the agent has no tool to do it.
 - Limits on model calls, tool calls, searches, checks and time in every run.
-- A web app to ask, follow the steps, read the evidence, decide and download the brief as Markdown. It has an optional access code and a scripted demo that needs no key.
+- A web app to ask, follow the steps, read the evidence, decide and download the brief as Markdown. It has an optional access code and a scripted replay that needs no key.
 - A command line with `ask`, `review` and `rebuild`.
 - A library of 12 video summaries, served inside the process through the TuberIA MCP contract, with search by meaning and by words.
 - A live mode that uses the same client with a TuberIA server. Tested only against a local server.

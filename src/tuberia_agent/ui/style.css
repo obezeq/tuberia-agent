@@ -52,7 +52,7 @@
 [data-testid="stStatusWidget"] { display: none; }
 [data-testid="stElementContainer"]:has(> .stHtml > style), [data-testid="stElementContainer"]:has(> .stHtml > script) { display: none; }
 
-:root:has(.tr-demo) { --above: 7rem; }
+:root:has(.tr-scripted) { --above: 7rem; }
 
 /* ---- Reset for our own HTML */
 .stHtml { color: inherit; font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
@@ -72,7 +72,7 @@
 .tr-dark { color-scheme: dark; color: var(--ink); }
 
 /* ---- Top of the page */
-.stHtml .tr-demo { background: var(--surface-2); padding: .625rem var(--gutter); font-size: var(--sm); line-height: 1.45; }
+.stHtml .tr-scripted { background: var(--surface-2); padding: .625rem var(--gutter); font-size: var(--sm); line-height: 1.45; }
 .tr-bar { padding: 1.125rem var(--gutter); }
 .stHtml .tr-logo { display: inline-flex; align-items: center; gap: .4rem; font-size: 1.25rem; line-height: 1.4; letter-spacing: -.03em; }
 .tr-logo i { width: 1.75rem; height: 1.75rem; margin-right: .1rem; background: var(--accent); mask: var(--icon-logo) center / contain no-repeat; }
@@ -318,4 +318,4 @@
   *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 @media (forced-colors: active) { .tr-pin, .tr-rest, .tr-tick, .tr-seg { forced-color-adjust: none; } }
-@media print { .tr-bar, .tr-demo, .st-key-back, .st-key-decide { display: none; } }
+@media print { .tr-bar, .tr-scripted, .st-key-back, .st-key-decide { display: none; } }

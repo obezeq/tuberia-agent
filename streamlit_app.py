@@ -12,32 +12,33 @@ import streamlit as st
 from tuberia_agent.agent.limits import AgentLimits
 from tuberia_agent.config import Settings
 from tuberia_agent.ports import Researcher
-from tuberia_agent.ui.demo import DemoResearcher
 from tuberia_agent.ui.overview import LibraryOverview
 from tuberia_agent.ui.page import App, Recording, render_page
+from tuberia_agent.ui.scripted import ScriptedResearcher
 from tuberia_agent.ui.snapshot import chapter_starts, snapshot_overview
 
 log = logging.getLogger(__name__)
 
 
 @st.cache_resource(show_spinner=False)
-def demo_researcher() -> DemoResearcher:
-    return DemoResearcher(bundled_data())
+def scripted_researcher() -> ScriptedResearcher:
+    return ScriptedResearcher(bundled_data())
 
 
 @st.cache_resource(show_spinner=False)
-def demo_library() -> LibraryOverview:
+def scripted_library() -> LibraryOverview:
     return snapshot_overview(bundled_data())
 
 
 def bundled_data() -> Path:
-    """Beside this file, so the demo starts from any folder."""
+    """Beside this file, so the replay starts from any folder."""
     return Path(__file__).parent / "data"
 
 
-def demo_app() -> App:
+def scripted_app() -> App:
     code = Settings(_env_file=None).app_access_code
-    return App(demo_researcher, demo_library, code.get_secret_value() if code else None, demo=True)
+    access_code = code.get_secret_value() if code else None
+    return App(scripted_researcher, scripted_library, access_code, scripted=True)
 
 
 @st.cache_resource(show_spinner=False)
@@ -73,7 +74,7 @@ def library() -> LibraryOverview:
 
 
 def bootstrap() -> ModuleType:
-    """Imported late, so the demo starts without the agent."""
+    """Imported late, so the replay starts without the agent."""
     return import_module("tuberia_agent.bootstrap")
 
 
@@ -94,7 +95,7 @@ def real_app() -> App:
 def main() -> None:
     """Community Cloud shows tracebacks to visitors whatever config.toml says, so every error stops here."""
     try:
-        render_page(demo_app() if os.environ.get("TUBERIA_UI_DEMO") == "1" else real_app())
+        render_page(scripted_app() if os.environ.get("TUBERIA_UI_SCRIPTED") == "1" else real_app())
     except Exception:
         log.exception("The page could not be shown")
         st.error("This page could not be shown. Reload it to try again.")

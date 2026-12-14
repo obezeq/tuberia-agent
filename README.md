@@ -76,10 +76,10 @@ uv run tuberia-agent ask "Compare what Karpathy and Kurzgesagt say about letting
 
 A run calls paid models, so set a credit limit on the key. The first run also downloads a model for search by meaning (about 220 MB). Until it is ready, search uses words only.
 
-No key? Look at the web app with a scripted run, which calls no model:
+No key? Look at a scripted replay in the web app, which calls no model:
 
 ```bash
-TUBERIA_UI_DEMO=1 uv run streamlit run streamlit_app.py
+TUBERIA_UI_SCRIPTED=1 uv run streamlit run streamlit_app.py
 ```
 
 ### Command line

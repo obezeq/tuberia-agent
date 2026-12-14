@@ -16,9 +16,9 @@ from tuberia_agent.config import Settings
 from tuberia_agent.domain.brief import Brief
 from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Outcome, RunEvent, RunResult
-from tuberia_agent.ui.demo import DemoResearcher
 from tuberia_agent.ui.overview import LibraryOverview
 from tuberia_agent.ui.page import EXAMPLES
+from tuberia_agent.ui.scripted import ScriptedResearcher
 from tuberia_agent.ui.snapshot import snapshot_overview
 from tuberia_agent.ui.tapes import opening_library_html
 
@@ -28,7 +28,7 @@ DATA = ROOT / "data"
 OVERSIGHT = "What do Karpathy and Kurzgesagt say about supervision?"
 
 
-class Spy(DemoResearcher):
+class Spy(ScriptedResearcher):
     def __init__(self) -> None:
         super().__init__(DATA, pause=0)
         self.questions: list[str] = []
@@ -63,7 +63,7 @@ def spy(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Spy:
     fake.describe_library = describe_library
     monkeypatch.setitem(sys.modules, "tuberia_agent.bootstrap", fake)
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delenv("TUBERIA_UI_DEMO", raising=False)
+    monkeypatch.delenv("TUBERIA_UI_SCRIPTED", raising=False)
     for name in (
         "APP_ACCESS_CODE",
         "LANGFUSE_PUBLIC_KEY",
@@ -370,12 +370,12 @@ def test_an_unexpected_error_shows_no_traceback(spy: Spy, monkeypatch: pytest.Mo
     assert [item.value for item in at.error] == ["This page could not be shown. Reload it to try again."]
 
 
-def test_the_demo_is_explicit_and_labelled(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
-    assert "Demo without a model" not in page(start())
-    monkeypatch.setenv("TUBERIA_UI_DEMO", "1")
+def test_the_scripted_replay_is_explicit_and_labelled(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert "Scripted replay without a model" not in page(start())
+    monkeypatch.setenv("TUBERIA_UI_SCRIPTED", "1")
     monkeypatch.delenv("OPENROUTER_API_KEY")
     at = start()
-    assert "Demo without a model" in page(at)
+    assert "Scripted replay without a model" in page(at)
     assert "Write the brief" in labels(at)
 
 

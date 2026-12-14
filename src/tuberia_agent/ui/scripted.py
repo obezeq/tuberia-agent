@@ -23,16 +23,16 @@ from tuberia_agent.domain.brief import (
 from tuberia_agent.domain.evidence import Evidence, Passage
 from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Outcome, RunEvent, RunResult, StepFinished, StepStarted, Usage
-from tuberia_agent.ui.demo_scripts import DIABETES, JEV, OVERSIGHT, Hits
 from tuberia_agent.ui.labels import count
+from tuberia_agent.ui.scripted_texts import DIABETES, JEV, OVERSIGHT, Hits
 from tuberia_agent.ui.snapshot import passages_of, snapshot_overview
 
-JUDGE = "demo judge (scripted)"
+JUDGE = "no judge (scripted)"
 _FIRST_FREE_NUMBER = 100
 """Passages that no script cites are numbered from here, so they never share a number with one that is."""
 
 
-class DemoResearcher:
+class ScriptedResearcher:
     """Implements ports.Researcher with scripted events."""
 
     def __init__(self, data_dir: Path, *, pause: float = 0.7) -> None:

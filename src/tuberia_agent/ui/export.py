@@ -34,22 +34,22 @@ def _link(passage: Passage) -> str:
 
 
 def to_markdown(
-    brief: Brief, *, model: str | None = None, trace_url: str | None = None, demo: bool = False
+    brief: Brief, *, model: str | None = None, trace_url: str | None = None, scripted: bool = False
 ) -> str:
     """`model` is the one that wrote the brief. Leave it out when it is not known."""
     draft = brief.draft
     evidence = {item.evidence_id: item.passage for item in brief.evidence}
     by = f" by {plain(model)}" if model else ""
     origin = (
-        "**Scripted demo: no model and no judge ran.**"
-        if demo
+        "**Scripted replay: no model and no judge ran.**"
+        if scripted
         else f"**AI-generated**{by} on {date_label(brief.created_at.date())}"
     )
     lines = [f"# {plain(draft.title)}", "", origin, "", f"Request: {plain(brief.question)}", ""]
     lines += [f"Status: {status_label(brief)}", ""]
     if brief.review and brief.review.note:
         lines += [f"Review note: {plain(brief.review.note)}", ""]
-    if not demo:
+    if not scripted:
         lines += [f"> {AI_NOTICE}", ""]
     for section in draft.sections:
         lines += [f"## {plain(section.heading)}", ""]
