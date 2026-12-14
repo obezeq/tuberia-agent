@@ -20,11 +20,13 @@ from tuberia_agent.agent.usage import UsageCounter
 from tuberia_agent.domain.brief import Brief, Review
 from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Outcome, RunEvent, RunResult, StepFinished, StepStarted, Usage
-from tuberia_agent.ports import BriefStore, Library
+from tuberia_agent.ports import BriefStore, Library, LibraryError
 from tuberia_agent.research.checking import BriefChecker
 from tuberia_agent.research.saving import BriefSaver
 
 log = logging.getLogger(__name__)
+
+_REFUSED_KEY = ("API_KEY_INVALID", "INSUFFICIENT_SCOPE", "FEATURE_NOT_IN_PLAN", "RESOURCE_OVER_PLAN_LIMIT")
 
 _MESSAGES = {
     Outcome.SAVED: "The brief is saved as a draft and waits for a person to review it.",
@@ -69,7 +71,7 @@ class AgentResearcher:
                 run_id=run_id,
                 question=question,
                 outcome=Outcome.INCOMPLETE,
-                message="The video library can not be reached right now.",
+                message=_no_library(error),
                 usage=Usage(seconds=round(self._clock() - started, 1)),
             )
             return
@@ -152,6 +154,12 @@ class AgentResearcher:
 
 class _TimeUp(Exception):
     pass
+
+
+def _no_library(error: Exception) -> str:
+    if isinstance(error, LibraryError) and error.code in _REFUSED_KEY:
+        return "The video library does not accept its key any more, so nothing was read."
+    return "The video library can not be reached right now."
 
 
 def _outcome(tools: ResearchTools) -> Outcome:
