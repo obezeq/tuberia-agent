@@ -337,6 +337,48 @@
 @media (width >= 56rem) { .st-key-decide-page { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
 @media (width < 56rem) { .stHtml .tr-weak .tr-proofs { margin-left: 0; } }
 
+/* ---- Lists, summaries and quick answers: the page of a brief, without its decision */
+.tr-answer .tr-sheet { padding-block: 2rem 1rem; }
+.stHtml .tr-answer .tr-notice { margin-bottom: 2rem; }
+.tr-answer .tr-top { padding-bottom: .5rem; }
+.tr-answer .tr-band { margin-top: 1.5rem; }
+.tr-answer .tr-note { max-width: 44rem; margin-bottom: 2rem; }
+.tr-answer .tr-top .tr-note { margin: 1.5rem 0 0; }
+.stHtml a.tr-name { text-decoration: none; }
+.stHtml a.tr-name:hover { text-decoration: underline; }
+.stHtml .tr-sheet .tr-item { font-size: 1.125rem; line-height: 1.35; letter-spacing: -.008em; }
+.tr-item + .tr-small { margin-top: .25rem; }
+.tr-item ~ .tr-claim { margin-top: .75rem; }
+.stHtml .tr-channels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.5rem 2.5rem; }
+.tr-channels .tr-name { display: block; font-weight: 640; overflow-wrap: anywhere; }
+.tr-channels .tr-small { display: block; margin-top: .125rem; overflow-wrap: anywhere; }
+.stHtml .tr-points { row-gap: 1rem; }
+.tr-points .tr-said + .tr-small { margin-top: .25rem; }
+.tr-points .tr-said { padding-top: .2rem; }
+.stHtml .tr-sheet section > h2 + .tr-points { margin-top: 1.25rem; }
+.tr-more { margin-top: 3rem; }
+.stHtml .tr-more h3 { margin: 2rem 0 .625rem; font-size: 1.0625rem; line-height: 1.4; }
+.tr-more + .tr-made, section + .tr-made, .tr-channels + .tr-made { margin-top: 2.5rem; }
+.tr-more + .tr-made { margin-top: .5rem; }
+.tr-prose > * + * { margin-top: 1rem; }
+.stHtml .tr-item + .tr-proofs { margin-top: 1rem; row-gap: 1rem; }
+.st-key-after { width: 100%; max-width: 80rem; margin-inline: auto; padding: 1rem var(--gutter) 3rem; }
+
+/* ---- A change to confirm, and what came of it */
+.stHtml .tr-targets { margin-top: 1.5rem; display: grid; gap: .5rem; font-weight: 640; }
+.tr-address { overflow-wrap: anywhere; }
+.tr-targets + .tr-small { margin-top: 1rem; max-width: 56ch; }
+:is(.st-key-confirm, .st-key-go-on) { flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+:is(.st-key-confirm, .st-key-go-on) > * { flex: none; }
+.stHtml .tr-results { margin-top: 1.75rem; display: grid; gap: 1.5rem; max-width: 56ch; }
+.stHtml .tr-results li { position: relative; padding-left: 2rem; }
+.tr-results li::before { content: ""; position: absolute; left: 0; top: .15rem; width: 1.25rem; height: 1.25rem; background: var(--danger); mask: var(--icon-no) center / contain no-repeat; }
+.tr-results .tr-done::before { background: var(--success); mask-image: var(--icon-ok); }
+.tr-results .tr-open::before { left: .25rem; top: .4rem; width: .75rem; height: .75rem; border: .125rem solid var(--ink); border-radius: 50%; background: none; mask: none; animation: tr-wait 1.6s ease-in-out infinite; }
+.tr-results strong { display: block; }
+.tr-results strong + .tr-address { font-size: var(--sm); color: var(--muted); }
+.stHtml .tr-results p { margin-top: .25rem; }
+
 /* ---- Runs without a brief */
 .stHtml .tr-fails { margin-top: 1.25rem; display: grid; gap: 2rem; }
 .tr-fails .tr-note { margin-block: .75rem 1rem; }

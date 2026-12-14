@@ -1,11 +1,11 @@
 """Domain values as short texts. Nothing here returns HTML, so the Markdown export uses it too."""
 
 import re
-from datetime import date
+from datetime import UTC, date, datetime
 from urllib.parse import urlsplit
 
 from tuberia_agent.domain.brief import Brief, BriefStatus, Claim, Verdict
-from tuberia_agent.domain.evidence import Passage, PassageKind
+from tuberia_agent.domain.evidence import Channel, Passage, PassageKind
 from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Usage
 
@@ -14,6 +14,10 @@ AI_NOTICE = (
     "Open a time link and listen before you rely on a claim."
 )
 NOT_FOUND_HEADING = "What the agent did not find"
+
+_YOUTUBE = "https://www.youtube.com/"
+_HANDLE = re.compile(r"@?([A-Za-z0-9._-]{3,30})")
+_CHANNEL_ID = re.compile(r"UC[A-Za-z0-9_-]{22}")
 
 _UNSAFE_IN_URL = re.compile(r"[\s<>\"'()\\\x00-\x1f]")
 
@@ -30,6 +34,16 @@ def date_label(value: str | date) -> str:
     except ValueError:
         return str(value)
     return f"{day.day} {day:%B %Y}"
+
+
+def time_of_day_label(value: str) -> str:
+    """An ISO moment in words. The time zone is said, because the server does not know the visitor's."""
+    try:
+        moment = datetime.fromisoformat(value)
+    except ValueError:
+        return value
+    moment = moment.astimezone(UTC) if moment.tzinfo else moment.replace(tzinfo=UTC)
+    return f"{date_label(moment.date())} at {moment:%H:%M} UTC"
 
 
 def count(number: int, noun: str) -> str:
@@ -61,6 +75,21 @@ def safe_url(url: str) -> str | None:
     except ValueError:
         return None
     return url if parts.scheme in ("http", "https") and parts.netloc else None
+
+
+def address_url(address: str) -> str | None:
+    """The page of an address in its standard form: a @handle, a channel id, or a link to YouTube."""
+    if address.startswith("@") and _HANDLE.fullmatch(address):
+        return f"{_YOUTUBE}{address}"
+    if _CHANNEL_ID.fullmatch(address):
+        return f"{_YOUTUBE}channel/{address}"
+    return safe_url(address) if address.startswith(_YOUTUBE) else None
+
+
+def channel_url(channel: Channel) -> str | None:
+    """Made here from the handle or the id. The address that came with the channel is not used."""
+    handle = _HANDLE.fullmatch(channel.handle or "")
+    return address_url(f"@{handle[1]}") if handle else address_url(channel.youtube_id or "")
 
 
 def moment_label(passage: Passage) -> str:
