@@ -5,8 +5,8 @@ import json
 import logging
 import re
 import time
-from collections.abc import Callable
-from contextlib import AbstractContextManager, suppress
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager, suppress
 from functools import partial
 from threading import Lock
 from types import TracebackType
@@ -67,6 +67,7 @@ class McpLibrary:
         self._search_by_meaning = search_by_meaning
         self._timeout_sec = timeout_sec
         self._sleep = sleep
+        self._retry = True
         self._lock = Lock()
         self._portal_manager: AbstractContextManager[BlockingPortal] | None = None
         self._portal: BlockingPortal | None = None
@@ -82,10 +83,25 @@ class McpLibrary:
     def __exit__(
         self, kind: type[BaseException] | None, error: BaseException | None, trace: TracebackType | None
     ) -> None:
-        self._close_session()
-        if self._portal_manager:
-            self._portal_manager.__exit__(kind, error, trace)
-        self._portal_manager = self._portal = None
+        self.close()
+
+    def close(self) -> None:
+        """End the session. Safe from any thread, also while a call is running: that call fails."""
+        with self._lock:
+            # First, so that a call that retries can not open a new session.
+            portal_manager, self._portal_manager, self._portal = self._portal_manager, None, None
+            self._close_session()
+        if portal_manager:
+            portal_manager.__exit__(None, None, None)
+
+    @contextmanager
+    def impatient(self) -> Iterator[None]:
+        """Try every call once, for when a person is looking at a form and wants to know why it failed."""
+        self._retry = False
+        try:
+            yield
+        finally:
+            self._retry = True
 
     def info(self) -> LibraryInfo:
         if self._channels is None or callable(self._as_of):
@@ -152,7 +168,7 @@ class McpLibrary:
             try:
                 return _parse(tool, shape, self._call(tool, given))
             except LibraryError as error:
-                wait = _wait_before_retry(error, attempt)
+                wait = _wait_before_retry(error, attempt) if self._retry else None
                 if wait is None:
                     raise
                 logger.info("%s failed (%s). Trying again in %.1f s.", tool, error.code, wait)
@@ -257,6 +273,8 @@ def _problem_text(response: httpx2.Response, body: bytes) -> str:
     if not isinstance(problem, dict):
         problem = {}
     usual = {401: "API_KEY_INVALID", 403: "ACCESS_DENIED", 429: "RATE_LIMITED"}
+    if not problem:
+        usual[401] = "ACCESS_DENIED"  # A page in front of the server, so the key was not even read.
     code = problem.get("code") or usual.get(response.status_code, "SERVICE_UNAVAILABLE")
     detail = problem.get("detail") or f"The server answered HTTP {response.status_code}."
     retry_after = response.headers.get("retry-after", "")

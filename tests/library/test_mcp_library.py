@@ -3,8 +3,10 @@
 import datetime as dt
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
+from threading import Event, Thread
 from typing import Any
 
+import anyio
 import pytest
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
@@ -179,3 +181,91 @@ def test_a_lost_connection_is_opened_again() -> None:
 def test_the_preview_key_is_sent_only_when_there_is_one() -> None:
     assert live_target("https://example.test/mcp", "key", "open").headers == {"X-Preview-Key": "open"}
     assert live_target("https://example.test/mcp", "key").headers == {}
+
+
+def test_a_redirect_to_another_address_is_not_followed_so_no_key_reaches_it() -> None:
+    reached: list[str] = []
+
+    async def other(request: Request) -> Response:
+        reached.append(request.url.path)
+        return JSONResponse({})
+
+    with http_server(Starlette(routes=[Route("/mcp", other, methods=["POST", "GET"])])) as elsewhere:
+
+        async def moved(request: Request) -> Response:
+            return Response(status_code=307, headers={"Location": f"{elsewhere}/mcp"})
+
+        with (
+            http_server(Starlette(routes=[Route("/mcp", moved, methods=["POST"])])) as url,
+            opened(live_target(f"{url}/mcp", "key", "open")) as library,
+            pytest.raises(LibraryError),
+        ):
+            library.info()
+    assert reached == []
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_a_closed_door_in_front_of_the_server_does_not_blame_the_key(status: int) -> None:
+    async def wall(request: Request) -> Response:
+        return Response("Private preview", status)
+
+    with (
+        http_server(Starlette(routes=[Route("/mcp", wall, methods=["POST"])])) as url,
+        opened(live_target(f"{url}/mcp", "key")) as library,
+        pytest.raises(LibraryError) as caught,
+    ):
+        library.info()
+    assert caught.value.code == "ACCESS_DENIED"
+
+
+def test_when_someone_is_waiting_a_call_is_tried_once() -> None:
+    server = Scripted(*[ToolError("RATE_LIMITED: Too many requests. Retry in 17 s.")] * 4)
+    waits: list[float] = []
+    with opened(server.server, waits) as library:
+        with library.impatient(), pytest.raises(LibraryError, match="17 s"):
+            library.info()
+        assert waits == []
+        with pytest.raises(LibraryError):
+            library.info()
+    assert waits == [17.0, 17.0]
+
+
+def test_a_closed_library_opens_no_new_session() -> None:
+    server = Scripted(EXAMPLES["list_followed_channels"])
+    with opened(server.server) as library:
+        library.info()
+    with pytest.raises(ValueError, match="Open the library first"):
+        library.search_summaries("bread")
+    assert len(server.calls) == 1
+
+
+def test_closing_during_a_call_ends_the_call_and_the_session() -> None:
+    """A visitor can leave in the middle of a run. The close comes from another thread."""
+    started, errors = Event(), list[Exception]()
+    server = FastMCP("slow")
+
+    @server.tool
+    async def list_followed_channels(limit: int) -> dict[str, Any]:
+        started.set()
+        await anyio.sleep(30)
+        return {}
+
+    library = McpLibrary(server, mode="live", as_of=SNAPSHOT_DATE, sleep=lambda _: None)
+    library.__enter__()
+
+    def read() -> None:
+        try:
+            library.info()
+        except Exception as error:
+            errors.append(error)
+
+    reader = Thread(target=read)
+    reader.start()
+    assert started.wait(5)
+    closer = Thread(target=library.close)
+    closer.start()
+    closer.join(5)
+    reader.join(5)
+    assert not closer.is_alive()
+    assert not reader.is_alive()
+    assert len(errors) == 1
