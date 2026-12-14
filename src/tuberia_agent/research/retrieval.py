@@ -9,13 +9,16 @@ from tuberia_agent.domain.evidence import Passage, SearchHit, Video
 from tuberia_agent.ports import Library, LibraryError
 
 RRF_K = 60
+NOT_NAMED = (
+    "No summary uses these words. These passages are the nearest in meaning, and may be about something else."
+)
 
 
 @dataclass(frozen=True)
 class SearchResult:
     hits: tuple[SearchHit, ...]
     warning: str | None = None
-    """Set when one of the two searches did not run."""
+    """Set when the results are weaker than usual, and why."""
 
 
 def search_library(
@@ -28,6 +31,35 @@ def search_library(
     max_passages: int = 5,
 ) -> SearchResult:
     """Run both searches. One may fail; when both do, the error of the word search is raised."""
+    by_meaning, by_words, warning = _search(library, query, keywords, channel)
+    return SearchResult(_merge([by_meaning, by_words], max_videos, max_passages), warning)
+
+
+def find_moments(
+    library: Library,
+    query: str,
+    keywords: Sequence[str] = (),
+    channel: str | None = None,
+    *,
+    max_videos: int = 8,
+    max_passages: int = 5,
+) -> SearchResult:
+    """Where something is said, for a person who reads the list as it is.
+
+    Search by meaning always returns its nearest passages, even when nothing is near. An agent that reads them
+    can tell, a list can not. So the words decide which videos belong, and meaning finds the moment in them.
+    """
+    by_meaning, by_words, warning = _search(library, query, keywords, channel)
+    merged = _merge([by_meaning, by_words], len(by_meaning) + len(by_words), max_passages)
+    named = {hit.video.video_id for hit in by_words}
+    if named:
+        return SearchResult(tuple(hit for hit in merged if hit.video.video_id in named)[:max_videos], warning)
+    return SearchResult(merged[:max_videos], warning or (NOT_NAMED if merged else None))
+
+
+def _search(
+    library: Library, query: str, keywords: Sequence[str], channel: str | None
+) -> tuple[list[SearchHit], list[SearchHit], str | None]:
     warning: str | None = None
     by_meaning: list[SearchHit] = []
     try:
@@ -41,7 +73,7 @@ def search_library(
             raise
         by_words = []
         warning = f"Word search failed ({error.code}). These results come from search by meaning only."
-    return SearchResult(_merge([by_meaning, by_words], max_videos, max_passages), warning)
+    return by_meaning, by_words, warning
 
 
 def word_query(query: str, keywords: Sequence[str]) -> str:
