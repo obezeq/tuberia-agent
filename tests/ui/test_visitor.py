@@ -238,11 +238,11 @@ def test_an_unexpected_error_while_connecting_shows_and_logs_no_detail(
     assert "secret detail" not in page(at) + caplog.text
 
 
-def test_an_empty_account_spends_no_run(world: pytest.MonkeyPatch) -> None:
+def test_an_empty_account_can_still_follow_its_first_channel(world: pytest.MonkeyPatch) -> None:
     at = connect(start(), NEW)
     assert "Your TuberIA has no summaries to read yet." in page(at)
-    assert "You do not follow any channel." in page(at)
-    assert "Send the request" not in labels(at)
+    assert "You can already follow a channel or summarize a video." in page(at)
+    assert "Send the request" in labels(at)
 
 
 def test_without_search_by_meaning_the_page_and_the_steps_say_so(world: pytest.MonkeyPatch) -> None:

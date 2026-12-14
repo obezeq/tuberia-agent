@@ -12,7 +12,7 @@ import streamlit as st
 from app_fakes import ask, every_page_is_a_session, healthy, labels, page, press, start
 from pydantic import SecretStr
 from streamlit.testing.v1 import AppTest
-from test_answers import quick, summary
+from test_answer_pages import quick, summary
 
 from tuberia_agent.connection import Connection
 from tuberia_agent.domain.action import ActionKind, ActionResult, ActionStatus, Proposal
