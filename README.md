@@ -14,6 +14,8 @@
 
 An agent that researches a library of video summaries, checks each claim it writes against the passages it cites, and leaves a brief that a person approves or rejects. It also looks things up, and it can propose a change to your TuberIA account, which happens only if you confirm it.
 
+See it work: public traces of [a comparison](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/4fd542d6dd39e9605354e28b9fe97539), [a report in Spanish](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/8a561effa510a8fcdd44f7acb31688cd) and [a search for moments](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/3f841ea652d3e0f51a0ca3323a98db59). The course document is the [project report](docs/project-report.md).
+
 ## What you can ask
 
 There are two libraries: the **demo**, a fixed copy of 12 summaries, and **your own TuberIA**, connected with a key.

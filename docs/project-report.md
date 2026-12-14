@@ -9,6 +9,9 @@ every claim cites the moment of a video. A second model checks each claim agains
 fails. **Without being asked at each step, it then saves the checked draft as a file. That is its autonomous action.** A
 person opens the evidence and approves or rejects the draft. The agent has no tool to approve it.
 
+**Links:** [repository](https://github.com/obezeq/tuberia-agent), and public traces of
+[a comparison](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/4fd542d6dd39e9605354e28b9fe97539), [a report in Spanish](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/8a561effa510a8fcdd44f7acb31688cd) and [a search for moments](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/3f841ea652d3e0f51a0ca3323a98db59).
+
 | The assignment asks for | Where it is |
 |---|---|
 | A company and a task that saves time | Section 1 |
@@ -218,17 +221,18 @@ changes are switched off by default. More in [architecture.md](architecture.md).
 receives only the claims that failed, with the reason and the evidence, and is told to repair those and keep the rest.
 It has three checks. If none passes, nothing is saved.
 
-### First three requests with the real model
+### Three requests, with their public traces
 
-13 December 2026. The cost covers the agent model only, not the judge.
+Run on 14 December 2026 with the final version. Each link opens without an account. The cost covers the agent model only.
 
-| Request | Result | Model calls | Time | Cost |
-|---|---|---|---|---|
-| "Prepárame un informe en español sobre Jev: precio, puntos fuertes y fallos" | 9 claims, saved. **2 failed the first check** and were repaired | 8 | 27 s | $0.0022 |
-| "Compare what Andrej Karpathy and Kurzgesagt say about letting AI work without supervision" | 6 claims, saved. **1 failed the first check** and was repaired | 9 | 26 s | $0.0021 |
-| "How do lithium batteries lose capacity over time?" | No claims. Saved as not covered | 5 | 11 s | $0.0010 |
+| Request | What the trace shows | Result |
+|---|---|---|
+| "Compare what Karpathy and Kurzgesagt say about letting AI work without supervision." | [Trace 1](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/4fd542d6dd39e9605354e28b9fe97539). Two searches and two summaries, one per side. **One claim failed the check twice**, the agent removed it, and the third check passed | 4 claims, saved. 8 model calls, 68 s, $0.0019 |
+| "Prepárame un informe en español sobre Jev: precio, puntos fuertes y fallos." | [Trace 2](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/8a561effa510a8fcdd44f7acb31688cd). Four searches in English for a brief in Spanish. **Two claims failed the first check** and were repaired | 7 claims, saved. 7 model calls, 26 s, $0.0019 |
+| "Where do the videos talk about dark energy?" | [Trace 3](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/3f841ea652d3e0f51a0ca3323a98db59). One model call that picks another tool, `show_moments`. No brief is needed | 5 moments of one video. 1 model call, 5 s, less than $0.0001 |
 
-After the repairs, the judge marked all 15 claims as `supported`, with confidence from 0.82 to 1.00.
+In each trace, `search_library` and `get_summary` contain the MCP calls they made, and `check_brief` contains one
+`judge-claim` per claim, with the claim, its evidence, the label and the confidence. `save_brief` is the autonomous action.
 
 **One repair.** In a later run the agent wrote, in Spanish, that Jev cost 0.0046 against 0.015 for another
 model *and* that the other one is "about three times more expensive". The passage it cited gave only the two costs. The
@@ -276,7 +280,7 @@ the agent, and measure again.
 
 | What happened | Change |
 |---|---|
-| One English question got a Spanish brief in both attempts. Two of the first three requests above had shown it too | The request ends by naming the language, and code refuses a draft in another one |
+| One English question got a Spanish brief in both attempts. Two earlier requests had shown it too | The request ends by naming the language, and code refuses a draft in another one |
 | For "Compare what Jared Diamond and Anthony Kaldellis say…", the agent searched for Diamond only on two channels where he does not appear. He is a guest on a third one | The method says to search for a person in the whole library |
 | A comparison ended with nothing saved. One sentence said what Boyle *and* Carlos claim, and the judge gave it a confidence of 0.19, far below the threshold | The method says one speaker per claim |
 

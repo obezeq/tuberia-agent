@@ -89,4 +89,4 @@ Anyone with the link can then read the whole trace without an account, including
 
 ## Tested, and not tested yet
 
-The tests in `tests/observability/` use the real Langfuse client with its network replaced. They cover the trace content, the scores, key removal, sharing, missing keys and Langfuse being down. Sending a trace to a real Langfuse project has not been checked by these tests.
+The tests in `tests/observability/` use the real Langfuse client with its network replaced. They cover the trace content, the scores, key removal, sharing, missing keys and Langfuse being down. Traces also arrive in a real Langfuse project: three are public and open without an account, [a comparison](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/4fd542d6dd39e9605354e28b9fe97539), [a report in Spanish](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/8a561effa510a8fcdd44f7acb31688cd) and [a search for moments](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/3f841ea652d3e0f51a0ca3323a98db59).
