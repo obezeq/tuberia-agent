@@ -24,7 +24,7 @@ def visible(html: str) -> str:
 
 
 def without_keys(text: str) -> str:
-    """For text of the model. Invisible characters go first: a key with one inside does not look like a key."""
+    """For text of a model. Invisible characters go first, or a key with one inside would not be seen."""
     return redact(visible(text))
 
 
