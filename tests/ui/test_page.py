@@ -17,6 +17,8 @@ from tuberia_agent.config import Settings
 from tuberia_agent.domain.brief import Brief
 from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Outcome, RunEvent, RunResult
+from tuberia_agent.ui import page as page_module
+from tuberia_agent.ui import state
 from tuberia_agent.ui.examples import EXAMPLES
 from tuberia_agent.ui.overview import LibraryOverview
 from tuberia_agent.ui.scripted import ScriptedResearcher
@@ -51,6 +53,8 @@ class Spy(ScriptedResearcher):
 
 @pytest.fixture
 def spy(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Spy:
+    for module in (state, page_module):
+        monkeypatch.setattr(module, "MAX_RUNS", 3)  # so a test reaches the limit quickly
     """The real entry point, with a fake bootstrap module and no .env in sight."""
     researcher = Spy()
 
@@ -221,7 +225,7 @@ def test_a_run_without_steps_does_not_list_them(spy: Spy, monkeypatch: pytest.Mo
 
     monkeypatch.setattr(spy, "run", unreachable)
     text = page(ask(start(), OVERSIGHT))
-    assert "No library. Try again in a few minutes." in text
+    assert "No library. If it happens again, tell the person who runs this app." in text
     assert "narrower" not in text
     assert "What the agent did" not in text
 

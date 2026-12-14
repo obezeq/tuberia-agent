@@ -15,6 +15,7 @@ from tuberia_agent.agent.answer_tools import AnswerTools
 from tuberia_agent.agent.builder import build_agent
 from tuberia_agent.agent.ending import Ending
 from tuberia_agent.agent.limits import AgentLimits
+from tuberia_agent.agent.model import is_refused
 from tuberia_agent.agent.prompt import opening_message
 from tuberia_agent.agent.proposal_tools import ProposalTools
 from tuberia_agent.agent.recorder import StepRecorder
@@ -131,6 +132,8 @@ class AgentResearcher:
                 # Only the type: the text of a provider error can hold account details.
                 log.warning("Run %s stopped by %s.", run_id, type(error).__name__)
                 stopped = "The run was stopped by an error."
+                if is_refused(error):
+                    stopped = "The model key of this app was refused or has no credit."
             total = usage.total(self._clock() - started)
             # A saved brief is never hidden by an answer given in the same turn.
             answer = None if research.brief else ending.answer

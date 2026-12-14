@@ -77,7 +77,8 @@ def render_page(app: App) -> None:
     if app.scripted:
         st.html(
             '<p class="tr-scripted"><strong>Scripted replay without a model.</strong> The steps, their calls '
-            "and times, the briefs and the verdicts are scripted. The videos and the passages are real.</p>"
+            "and times, the briefs and the verdicts are scripted. The videos and the passages are real. A "
+            "request without a script of its own gets the brief about supervision.</p>"
         )
     st.html(
         '<div class="tr-bar"><p class="tr-logo" translate="no"><i aria-hidden="true"></i>'
@@ -245,7 +246,11 @@ def _ask_or_say_why_not(app: App, session: Session, space: Space) -> None:
             kind="plain",
         )
     elif not session.runs_left:
-        _notice(f"You have used the {MAX_RUNS} runs of this session.", kind="plain")
+        _notice(
+            f"You have used the {MAX_RUNS} runs of this session.",
+            "Download what you want to keep, then reload the page to start again.",
+            kind="plain",
+        )
     elif limit:
         who = "This app has" if limit is Limit.APP else "Your TuberIA key has"
         told = f"{who} reached its limit of runs for today."
@@ -585,7 +590,7 @@ def _stopped(app: App, session: Session, item: Finished) -> None:
     elif item.steps:
         advice = "Ask for something narrower, or try again."
     else:
-        advice = "Try again in a few minutes."
+        advice = "If it happens again, tell the person who runs this app."
     with st.container(key="desk"):
         with st.container(key="left"):
             st.html(

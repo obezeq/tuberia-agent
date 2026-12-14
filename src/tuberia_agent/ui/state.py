@@ -16,7 +16,7 @@ from tuberia_agent.ports import ActionDesk, Researcher
 from tuberia_agent.ui.overview import LibraryOverview
 from tuberia_agent.ui.progress import Step
 
-MAX_RUNS = 3
+MAX_RUNS = 6
 DEMO = "demo"
 
 Recording = Literal["public", "private"]

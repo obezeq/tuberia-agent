@@ -31,6 +31,11 @@ def build_model(name: str, api_key: SecretStr, *, effort: str) -> ChatOpenRouter
     return model
 
 
+def is_refused(error: Exception) -> bool:
+    """The key is wrong or has no credit. Asking again never helps."""
+    return isinstance(error, OpenRouterError) and error.status_code in (401, 402, 403)
+
+
 def is_transient(error: Exception) -> bool:
     """Worth asking again: the network, a busy provider or a server error. Never a refused key or credit."""
     if isinstance(error, OpenRouterError):

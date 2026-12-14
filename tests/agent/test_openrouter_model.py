@@ -11,7 +11,7 @@ import pytest
 from openrouter.errors import OpenRouterError
 from pydantic import SecretStr
 
-from tuberia_agent.agent.model import build_model, is_transient
+from tuberia_agent.agent.model import build_model, is_refused, is_transient
 from tuberia_agent.deadline import TotalDeadline
 
 
@@ -60,6 +60,11 @@ def test_a_busy_provider_is_asked_once_and_the_agent_decides_about_retries(
 )
 def test_only_passing_problems_are_retried(status: int, again: bool) -> None:
     assert is_transient(OpenRouterError("x", httpx.Response(status, text="x"))) is again
+
+
+@pytest.mark.parametrize(("status", "refused"), [(401, True), (402, True), (429, False), (502, False)])
+def test_a_refused_key_is_told_apart_from_a_busy_provider(status: int, refused: bool) -> None:
+    assert is_refused(OpenRouterError("x", httpx.Response(status, text="x"))) is refused
 
 
 def test_network_errors_are_retried_and_bugs_are_not() -> None:
