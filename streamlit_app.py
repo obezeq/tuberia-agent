@@ -5,6 +5,7 @@ import os
 from dataclasses import replace
 from importlib import import_module
 from pathlib import Path
+from traceback import format_tb
 from types import ModuleType
 from typing import Any
 
@@ -127,8 +128,10 @@ def main() -> None:
     """Community Cloud shows tracebacks to visitors whatever config.toml says, so every error stops here."""
     try:
         render_page(scripted_app() if os.environ.get("TUBERIA_UI_SCRIPTED") == "1" else real_app())
-    except Exception:
-        log.exception("The page could not be shown")
+    except Exception as error:
+        # Where it broke and not its text, which can hold something about an account.
+        place = "".join(format_tb(error.__traceback__))
+        log.error("The page could not be shown (%s)\n%s", type(error).__name__, place)
         st.error("This page could not be shown. Reload it to try again.")
 
 
