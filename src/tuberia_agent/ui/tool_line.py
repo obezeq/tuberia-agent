@@ -18,11 +18,13 @@ LONGEST_VALUE = 220
 _NOTHING_THERE = ("VIDEO_NOT_FOUND", "CHANNEL_NOT_FOUND", "SUMMARY_NOT_READY")
 """Codes with which the server did answer: what was asked for is not there."""
 
-_CALLED = '<span class="tr-sr">called</span><span aria-hidden="true">→</span>'
-LEGEND = (
-    '<p class="tr-small tr-quiet tr-legend">Under each step: the tool the agent chose, what it called over '
-    "MCP and the time. Open a line to read what the model sent.</p>"
-)
+
+def legend_html(*, finished: bool) -> str:
+    more = " Open a line to read what the model sent." if finished else ""
+    return (
+        '<p class="tr-small tr-quiet tr-legend">Under each step: the agent&#x27;s tool, the MCP tools or the '
+        f"judge it called, and the time.{more}</p>"
+    )
 
 
 def tool_line_html(
@@ -35,11 +37,16 @@ def tool_line_html(
 ) -> str:
     """One line. With `arguments`, it opens to show them."""
     called = _calls_html(calls) + ([_judged_html(judged)] if judged else [])
-    line = _text(tool)
+    time = [_time(seconds)] if seconds is not None else []
+    first = _text(tool)
     if called:
-        line += f" {_CALLED}&nbsp;{', '.join(called)}"
-    if seconds is not None:
-        line += f", {_time(seconds)}"
+        first += '&nbsp;<span class="tr-sr">called</span><span aria-hidden="true">→</span>'
+        *others, last = called + time
+        parts = [first, *(f"{one}," for one in others), last]
+    else:
+        parts = [f"{first},", *time] if time else [first]
+    # Each part stays on one line as long as it fits, with its comma.
+    line = " ".join(f'<span class="tr-part">{part}</span>' for part in parts)
     if not arguments:
         return f'<p class="tr-tool">{line}</p>'
     return (

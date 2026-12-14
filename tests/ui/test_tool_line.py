@@ -13,7 +13,8 @@ from tuberia_agent.ui.tool_line import LONGEST_VALUE, tool_line_html
 
 
 def words(html: str) -> str:
-    """The text as it looks, without what only a screen reader gets."""
+    """The text as it looks, without the legend and what only a screen reader gets."""
+    html = re.sub(r'<p class="[^"]*tr-legend">.*?</p>', "", html)
     seen = re.sub(r'<span class="tr-sr">.*?</span>', "", html)
     return " ".join(unescape(re.sub(r"<[^>]+>", "", seen)).split())
 

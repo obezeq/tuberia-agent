@@ -8,7 +8,7 @@ from typing import Any
 from tuberia_agent.domain.evidence import Evidence
 from tuberia_agent.domain.run import JudgedClaims, ServerCall, StepFinished, StepStarted
 from tuberia_agent.ui.labels import count
-from tuberia_agent.ui.tool_line import LEGEND, tool_line_html
+from tuberia_agent.ui.tool_line import legend_html, tool_line_html
 
 
 @dataclass(frozen=True)
@@ -113,7 +113,8 @@ def steps_html(steps: Iterable[Step], *, finished: bool = False) -> str:
             arguments=step.arguments if finished else None,
         )
         items.append(f'<li class="tr-{state}"><strong>{_title(step)}</strong>{lines}{tools}</li>')
-    return f'{LEGEND if finished else ""}<ol class="tr-steps">{"".join(items)}</ol>'
+    legend = legend_html(finished=finished) if items else ""
+    return f'{legend}<ol class="tr-steps">{"".join(items)}</ol>'
 
 
 def now_label(steps: tuple[Step, ...]) -> str:

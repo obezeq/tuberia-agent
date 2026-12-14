@@ -76,8 +76,8 @@ def render_page(app: App) -> None:
     session: Session = st.session_state.setdefault("session", Session())
     if app.scripted:
         st.html(
-            '<p class="tr-scripted"><strong>Scripted replay without a model.</strong> The steps, the briefs '
-            "and the verdicts are scripted. The videos and the passages are real.</p>"
+            '<p class="tr-scripted"><strong>Scripted replay without a model.</strong> The steps, their calls '
+            "and times, the briefs and the verdicts are scripted. The videos and the passages are real.</p>"
         )
     st.html(
         '<div class="tr-bar"><p class="tr-logo" translate="no"><i aria-hidden="true"></i>'
