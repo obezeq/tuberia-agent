@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 from library_fakes import EXAMPLES
 
-from tuberia_agent.domain.evidence import PassageKind
+from tuberia_agent.domain.evidence import Channel, PassageKind
 from tuberia_agent.library import contract, parsing
 from tuberia_agent.ports import LibraryError
 
@@ -109,6 +109,14 @@ def test_a_summary_that_is_not_ready_is_an_error_with_the_reason() -> None:
 
 def test_listed_channels_and_videos_parse() -> None:
     channels = contract.ChannelList.model_validate(EXAMPLES["list_followed_channels"])
-    assert [channel.title for channel in channels.channels] == ["Solar Lab"]
+    assert [parsing.channel(channel) for channel in channels.channels] == [
+        Channel(
+            channel_id="0192f1c4-0000-7000-8000-000000000101",
+            title="Solar Lab",
+            youtube_id="UCsolarLabExample0000001",
+            handle="@solarlabexample",
+            url="https://www.youtube.com/channel/UCsolarLabExample0000001",
+        )
+    ]
     latest = contract.LatestSummaries.model_validate(EXAMPLES["get_latest_summaries"])
     assert parsing.listed_video(latest.items[0]).duration_sec == 2460

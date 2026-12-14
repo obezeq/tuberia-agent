@@ -3,11 +3,21 @@
 import re
 from collections.abc import Iterator
 
-from tuberia_agent.domain.evidence import Passage, PassageKind, SearchHit, Video, VideoSummary
+from tuberia_agent.domain.evidence import Channel, Passage, PassageKind, SearchHit, Video, VideoSummary
 from tuberia_agent.library import contract
 from tuberia_agent.ports import LibraryError
 
 _LINK_SECOND = re.compile(r"[?&]t=(\d+)")
+
+
+def channel(item: contract.FollowedChannel) -> Channel:
+    return Channel(
+        channel_id=item.id,
+        title=item.title,
+        youtube_id=item.youtube_channel_id,
+        handle=item.handle,
+        url=item.url,
+    )
 
 
 def moment_hits(result: contract.MomentSearchResult) -> list[SearchHit]:

@@ -25,7 +25,7 @@ from tuberia_agent.domain.evidence import Channel, LibraryInfo, SearchHit, Video
 from tuberia_agent.library import contract, parsing
 from tuberia_agent.ports import LibraryError
 
-# Reads only, so a retry is always safe. A switched-off search is asked once more, not twice.
+# For reads only, where a retry is always safe. A switched-off search is asked once more, not twice.
 _RETRIES = {"RATE_LIMITED": 2, "INTERNAL_ERROR": 2, "CONNECTION_FAILED": 2, "SERVICE_UNAVAILABLE": 1}
 _FIRST_WAIT_SEC = 0.5
 _RATE_LIMIT_WAIT_SEC = 5.0
@@ -109,34 +109,37 @@ class McpLibrary:
 
     def info(self) -> LibraryInfo:
         if self._channels is None or callable(self._as_of):
-            channels: list[Channel] = []
-            cursor: str | None = None
-            while True:
-                page = self._read("list_followed_channels", contract.ChannelList, limit=100, cursor=cursor)
-                channels += [Channel(channel_id=channel.id, title=channel.title) for channel in page.channels]
-                cursor = page.next_cursor
-                if cursor is None:
-                    break
-            self._channels = tuple(channels)
+            self._channels = self.channels()
         return LibraryInfo(mode=self._mode, as_of=self._today().isoformat(), channels=self._channels)
+
+    def channels(self) -> tuple[Channel, ...]:
+        """The followed channels at this moment, newest follow first. `info` may remember an older list."""
+        channels: list[Channel] = []
+        cursor: str | None = None
+        while True:
+            page = self.read("list_followed_channels", contract.ChannelList, limit=100, cursor=cursor)
+            channels += map(parsing.channel, page.channels)
+            cursor = page.next_cursor
+            if cursor is None:
+                return tuple(channels)
 
     def search_moments(self, query: str, *, channel: str | None = None, limit: int = 20) -> list[SearchHit]:
         if not self._search_by_meaning:
             return []
-        result = self._read(
+        result = self.read(
             "search_moments", contract.MomentSearchResult, query=query, channel=channel, limit=limit
         )
         return parsing.moment_hits(result)
 
     def search_summaries(self, query: str, *, channel: str | None = None, limit: int = 25) -> list[SearchHit]:
-        result = self._read(
+        result = self.read(
             "search_summaries", contract.SummarySearchResult, query=query, channel=channel, limit=limit
         )
         return [parsing.summary_hit(item) for item in result.items]
 
     def get_summary(self, video: str, *, detail: Literal["full", "compact"] = "full") -> VideoSummary:
         return parsing.video_summary(
-            self._read("get_summary", contract.SummaryAnswer, video=video, detail=detail)
+            self.read("get_summary", contract.SummaryAnswer, video=video, detail=detail)
         )
 
     def latest(self, *, days: int, channel: str | None = None, limit: int = 50) -> list[Video]:
@@ -152,7 +155,7 @@ class McpLibrary:
         found: list[VideoSummary] = []
         cursor: str | None = None
         while len(found) < limit:
-            page = self._read(
+            page = self.read(
                 "get_latest_summaries",
                 contract.LatestSummaries,
                 since=since,
@@ -166,16 +169,12 @@ class McpLibrary:
                 break
         return found
 
-    def _today(self) -> dt.date:
-        return self._as_of() if callable(self._as_of) else self._as_of
-
-    def _read[T: BaseModel](self, tool: str, shape: type[T], **arguments: object) -> T:
-        """Call a tool, waiting and trying again when that can help."""
-        given = {name: value for name, value in arguments.items() if value is not None}
+    def read[T: BaseModel](self, tool: str, shape: type[T], **arguments: object) -> T:
+        """Call a tool that changes nothing, waiting and trying again when that can help."""
         attempt = 0
         while True:
             try:
-                return _parse(tool, shape, self._call(tool, given))
+                return _parse(tool, shape, self._call(tool, arguments, self._timeout_sec))
             except LibraryError as error:
                 wait = _wait_before_retry(error, attempt) if self._retry else None
                 if wait is None:
@@ -184,13 +183,27 @@ class McpLibrary:
             self._sleep(wait)
             attempt += 1
 
-    def _call(self, tool: str, arguments: dict[str, object]) -> dict[str, Any] | None:
+    def call_once[T: BaseModel](
+        self, tool: str, shape: type[T], *, timeout_sec: float, **arguments: object
+    ) -> T:
+        """Call a tool that changes or spends something. Never sent again, whatever the error is.
+
+        After CONNECTION_FAILED or INVALID_RESPONSE the change may have been made: read it back.
+        """
+        return _parse(tool, shape, self._call(tool, arguments, timeout_sec))
+
+    def _today(self) -> dt.date:
+        return self._as_of() if callable(self._as_of) else self._as_of
+
+    def _call(self, tool: str, arguments: dict[str, object], timeout_sec: float) -> dict[str, Any] | None:
+        # The contract refuses null: an argument without a value is left out.
+        given = {name: value for name, value in arguments.items() if value is not None}
         client = None
         try:
             with suppress_fastmcp_telemetry() if self._private else nullcontext():
                 portal, client = self._connected()
                 result: mcp_types.CallToolResult = portal.call(
-                    partial(client.call_tool_mcp, tool, arguments, timeout=self._timeout_sec)
+                    partial(client.call_tool_mcp, tool, given, timeout=timeout_sec)
                 )
         except MCPError as error:
             raise _protocol_error(error) from error

@@ -231,5 +231,102 @@
       "aiGenerated": true
     },
     "wait": null
+  },
+  "follow_channel": {
+    "channel": {
+      "id": "0192f1c4-0000-7000-8000-000000000102",
+      "youtubeChannelId": "UCgridTalksExample000001",
+      "title": "Grid Talks",
+      "handle": "@gridtalksexample",
+      "thumbnailUrl": null,
+      "url": "https://www.youtube.com/channel/UCgridTalksExample000001"
+    },
+    "alreadyFollowing": false
+  },
+  "summarize_video": {
+    "status": "running",
+    "jobId": "0192f1c4-0000-7000-8000-000000000501",
+    "cached": false,
+    "creditsCharged": 0,
+    "summary": null,
+    "video": null,
+    "error": null,
+    "wait": {
+      "reason": "processing",
+      "estimatedReadyAt": "2026-12-13T21:30:00.000Z",
+      "note": "Still processing. Usually ready within a few hours, sometimes up to two days."
+    }
+  },
+  "ask": {
+    "threadId": "0192f1c4-0000-7000-8000-000000000601",
+    "scope": {
+      "kind": "library"
+    },
+    "answer": {
+      "id": "0192f1c4-0000-7000-8000-000000000602",
+      "question": "How long do battery projects wait for a grid connection?",
+      "suggestionId": null,
+      "segments": [
+        {
+          "text": "Two to four years for a typical project, according to Dana Reyes.",
+          "refs": [
+            1
+          ],
+          "style": "paragraph",
+          "paragraphStart": true
+        }
+      ],
+      "citations": [
+        {
+          "ref": 1,
+          "moment": {
+            "videoId": "0192f1c4-0000-7000-8000-000000000201",
+            "youtubeVideoId": "Ab3dEf6hIj9",
+            "startSec": 754,
+            "label": "12:34",
+            "url": "https://www.youtube.com/watch?v=Ab3dEf6hIj9&t=754s"
+          },
+          "video": {
+            "id": "0192f1c4-0000-7000-8000-000000000201",
+            "youtubeVideoId": "Ab3dEf6hIj9",
+            "title": "What grid batteries really cost in 2026",
+            "url": "https://www.youtube.com/watch?v=Ab3dEf6hIj9",
+            "thumbnailUrl": "https://i.ytimg.com/vi/Ab3dEf6hIj9/hqdefault.jpg",
+            "publishedAt": "2026-12-11T16:00:00.000Z",
+            "durationSec": 2460,
+            "kind": "video",
+            "channel": {
+              "id": "0192f1c4-0000-7000-8000-000000000101",
+              "youtubeChannelId": "UCsolarLabExample0000001",
+              "title": "Solar Lab",
+              "handle": "@solarlabexample",
+              "thumbnailUrl": null
+            }
+          }
+        }
+      ],
+      "followups": [
+        "Which regions have the shortest queues?"
+      ],
+      "covered": true,
+      "detailLevel": "full",
+      "cached": false,
+      "feedback": null,
+      "createdAt": "2026-12-13T18:20:11.000Z",
+      "aiGenerated": true
+    },
+    "quota": {
+      "limit": 50,
+      "used": 4,
+      "remaining": 46,
+      "resetsAt": "2026-12-14T00:00:00.000Z"
+    },
+    "focus": {
+      "channels": [],
+      "period": null,
+      "overview": false,
+      "searched": 42,
+      "videos": 1
+    }
   }
 }
