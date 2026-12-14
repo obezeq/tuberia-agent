@@ -13,8 +13,29 @@ from tuberia_agent import bootstrap
 from tuberia_agent.cli import app
 from tuberia_agent.config import Settings
 from tuberia_agent.data import embedding, pipeline
+from tuberia_agent.domain.action import ActionKind, Proposal
+from tuberia_agent.domain.answer import (
+    Answer,
+    AnswerPart,
+    ChannelList,
+    CitedMoment,
+    LatestList,
+    LimitTopic,
+    MomentList,
+    NotAvailable,
+    QuickAnswer,
+    SummaryView,
+)
 from tuberia_agent.domain.brief import Brief, BriefDraft, CheckReport, Claim, ClaimProblem, Review, Section
-from tuberia_agent.domain.evidence import Evidence, Passage, PassageKind, Video
+from tuberia_agent.domain.evidence import (
+    Channel,
+    Evidence,
+    Passage,
+    PassageKind,
+    SearchHit,
+    Video,
+    VideoSummary,
+)
 from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Outcome, RunEvent, RunResult, StepFinished, StepStarted, Usage
 
@@ -52,6 +73,12 @@ REFUSED = RunResult(
     report=CheckReport(draft_id="d1", passed=False, problems=(PROBLEM,), checks_left=0),
     message="Nothing was saved.",
 )
+
+ANSWERED = RunResult(
+    run_id="r1", question="What is new?", outcome=Outcome.ANSWERED, message="From the library."
+)
+MOMENT = "https://www.youtube.com/watch?v=abcdefghijk&t=60s"
+SUMMARY = VideoSummary(video=VIDEO, headline="Sleep after lunch", passages=(EVIDENCE.passage,))
 
 
 class FakeResearcher:
@@ -154,6 +181,65 @@ def test_ask_fails_and_names_the_claims_when_nothing_was_saved(monkeypatch: pyte
     assert result.stdout == '- Naps cure all.\n  Remove this claim.\n  E1 says "Naps help."\n'
     assert "check_failed: Nothing was saved." in result.stderr
     assert "agent model cost unknown" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("answer", "printed"),
+    [
+        (
+            ChannelList(as_of="2026-10-24", channels=(Channel(channel_id="c1", title="Sleep Lab"),)),
+            ["Channels: 1, as of 2026-10-24", "- Sleep Lab"],
+        ),
+        (
+            LatestList(as_of="2026-10-24", days=7, channel=None, items=(SUMMARY,)),
+            [
+                "New videos: 1, last 7 days",
+                "- Sleep Lab, On naps: https://www.youtube.com/watch?v=abcdefghijk",
+            ],
+        ),
+        (SummaryView(summary=SUMMARY), ["Summary: Sleep after lunch", f"- Naps help. ({MOMENT})"]),
+        (
+            MomentList(query="naps", hits=(SearchHit(video=VIDEO, passages=(EVIDENCE.passage,)),)),
+            ["Moments: 1 in 1 video for: naps", f"- Naps help. ({MOMENT})"],
+        ),
+        (
+            QuickAnswer(
+                question="Do naps help?",
+                parts=(AnswerPart(text="Yes.", cites=(1,)), AnswerPart(text="Short ones.", bullet=True)),
+                moments=(CitedMoment(number=1, video=VIDEO, start_sec=60),),
+                covered=True,
+            ),
+            ["not checked by this agent", f"- [1] Sleep Lab, On naps: {MOMENT}", "Yes. [1]\n- Short ones."],
+        ),
+        (
+            NotAvailable(topic=LimitTopic.NEEDS_VIDEO_LINK),
+            ["Not available: needs_video_link"],
+        ),
+    ],
+    ids=lambda one: "" if isinstance(one, list) else one.kind,
+)
+def test_ask_prints_every_kind_of_answer(
+    answer: Answer, printed: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    use(monkeypatch, ANSWERED.model_copy(update={"answer": answer}))
+
+    result = run("ask", "What is new?")
+
+    assert result.exit_code == 0
+    for text in printed:
+        assert text in result.stdout
+    assert "answered: From the library." in result.stderr
+
+
+def test_a_proposal_is_shown_and_never_confirmed(monkeypatch: pytest.MonkeyPatch) -> None:
+    proposal = Proposal(run_id="r1", action=ActionKind.FOLLOW, targets=("@sleeplab",))
+    use(monkeypatch, ANSWERED.model_copy(update={"answer": proposal, "outcome": Outcome.NEEDS_CONFIRMATION}))
+
+    result = run("ask", "Follow @sleeplab")
+
+    assert result.exit_code == 0
+    assert result.stdout == "Proposed, not done: follow 1\n- @sleeplab\n"
+    assert "The command line can not confirm a change. Nothing was changed." in result.stderr
 
 
 @pytest.mark.parametrize("command", [("ask", "Do naps help?"), ("review", "b1", "--approve")])

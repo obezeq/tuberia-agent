@@ -1,4 +1,4 @@
-"""The command line: ask for a brief, review one, rebuild the snapshot."""
+"""The command line: ask the agent, review a brief, rebuild the snapshot."""
 
 from collections.abc import Callable
 from pathlib import Path
@@ -7,11 +7,15 @@ from typing import Annotated
 import typer
 
 from tuberia_agent.config import Settings
-from tuberia_agent.domain.evidence import SearchHit
+from tuberia_agent.domain.action import Proposal
+from tuberia_agent.domain.answer import Answer, AnswerPart, MomentList, QuickAnswer, SummaryView
+from tuberia_agent.domain.evidence import Passage, SearchHit
 from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import RunResult, StepFinished, StepStarted
+from tuberia_agent.observability.run_report import one_line, readable_output
 from tuberia_agent.ports import LibraryError, Researcher
 from tuberia_agent.ui.export import to_markdown
+from tuberia_agent.ui.labels import passage_text
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="TuberIA Research on the command line.")
 
@@ -24,7 +28,7 @@ def ask(
     ] = None,
     share: Annotated[bool, typer.Option(help="Give the trace a public link. Snapshot only.")] = False,
 ) -> None:
-    """Research a question and print the brief it leaves. Calls paid models."""
+    """Ask the agent and print the brief, list or summary it gives. Calls paid models, changes no account."""
     settings = Settings().model_copy(update={"share_traces": share})
     for event in _researcher(settings).run(question, session_id="cli", language=language):
         match event:
@@ -34,7 +38,7 @@ def ask(
                 typer.echo(f"    {'ok' if event.ok else 'failed'}: {event.detail}", err=True)
             case RunResult():
                 _print_result(event, settings.agent_model)
-                if event.brief is None:
+                if event.brief is None and event.answer is None:
                     raise typer.Exit(1)
 
 
@@ -108,6 +112,8 @@ def _researcher(settings: Settings) -> Researcher:
 def _print_result(result: RunResult, model: str) -> None:
     if result.brief:
         typer.echo(to_markdown(result.brief, trace_url=result.trace_url, model=model))
+    elif result.answer:
+        typer.echo("\n".join([readable_output(result), *_texts(result.answer)]))
     elif result.report:
         for problem in result.report.problems:
             typer.echo(f"- {problem.claim}\n  {problem.reason.replace('\n', '\n  ')}")
@@ -119,7 +125,30 @@ def _print_result(result: RunResult, model: str) -> None:
         f"agent model cost {cost}",
         err=True,
     )
+    if isinstance(result.answer, Proposal):
+        typer.echo("The command line can not confirm a change. Nothing was changed.", err=True)
     if result.brief:
         typer.echo(f"Brief id: {result.brief.brief_id}", err=True)
     if result.trace_url:
         typer.echo(f"Trace: {result.trace_url}", err=True)
+
+
+def _texts(answer: Answer) -> list[str]:
+    """What there is to read in an answer, one line for each piece."""
+    match answer:
+        case SummaryView():
+            return [_passage(one) for one in answer.summary.passages]
+        case MomentList():
+            return [_passage(one) for hit in answer.hits for one in hit.passages]
+        case QuickAnswer():
+            return [_sentence(part) for part in answer.parts]
+    return []
+
+
+def _passage(passage: Passage) -> str:
+    return one_line(f"- {passage_text(passage)} ({passage.link})")
+
+
+def _sentence(part: AnswerPart) -> str:
+    cites = "".join(f" [{number}]" for number in part.cites)
+    return one_line(f"{'- ' if part.bullet else ''}{part.text}{cites}")
