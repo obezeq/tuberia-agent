@@ -4,24 +4,24 @@ Only a live server has them: the bundled snapshot does not, so nothing there can
 """
 
 from tuberia_agent.library import contract
-from tuberia_agent.library.contract import _Shape
+from tuberia_agent.library.contract import Shape
 
 
 class NewChannel(contract.ChannelRef):
     url: str | None = None
 
 
-class FollowAnswer(_Shape):
+class FollowAnswer(Shape):
     channel: NewChannel
     already_following: bool
 
 
-class JobError(_Shape):
+class JobError(Shape):
     code: str
     message: str = ""
 
 
-class JobAnswer(_Shape):
+class JobAnswer(Shape):
     """A job that failed is a normal answer, not a tool error."""
 
     status: str
@@ -33,7 +33,7 @@ class JobAnswer(_Shape):
     wait: contract.Wait | None = None
 
 
-class Segment(_Shape):
+class Segment(Shape):
     text: str
     refs: tuple[int, ...] = ()
     """Numbers of citations, from 1."""
@@ -41,24 +41,24 @@ class Segment(_Shape):
     paragraph_start: bool = False
 
 
-class Citation(_Shape):
+class Citation(Shape):
     ref: int
     moment: contract.Moment
     video: contract.VideoCard
 
 
-class AskedAnswer(_Shape):
+class AskedAnswer(Shape):
     question: str
     segments: tuple[Segment, ...]
     citations: tuple[Citation, ...] = ()
     covered: bool
 
 
-class Quota(_Shape):
+class Quota(Shape):
     remaining: int | None = None
     """Null means that there is no limit."""
 
 
-class AskAnswer(_Shape):
+class AskAnswer(Shape):
     answer: AskedAnswer
     quota: Quota = Quota()

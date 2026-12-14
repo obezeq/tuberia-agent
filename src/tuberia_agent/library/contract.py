@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 
-class _Shape(BaseModel):
+class Shape(BaseModel):
     model_config = ConfigDict(
         frozen=True,
         extra="ignore",
@@ -23,7 +23,7 @@ class _Shape(BaseModel):
     )
 
 
-class FollowedChannel(_Shape):
+class FollowedChannel(Shape):
     id: str
     title: str
     youtube_channel_id: str | None = None
@@ -35,12 +35,12 @@ class FollowedChannel(_Shape):
     last_video_published_at: str | None = None
 
 
-class ChannelList(_Shape):
+class ChannelList(Shape):
     channels: tuple[FollowedChannel, ...]
     next_cursor: str | None = None
 
 
-class ChannelRef(_Shape):
+class ChannelRef(Shape):
     id: str
     title: str
     youtube_channel_id: str | None = None
@@ -48,7 +48,7 @@ class ChannelRef(_Shape):
     thumbnail_url: str | None = None
 
 
-class VideoCard(_Shape):
+class VideoCard(Shape):
     id: str
     youtube_video_id: str
     title: str
@@ -60,13 +60,13 @@ class VideoCard(_Shape):
     kind: str = "video"
 
 
-class LinkedPoint(_Shape):
+class LinkedPoint(Shape):
     text: str
     url: str
     """Opens the video at the second of the point."""
 
 
-class CompactSummary(_Shape):
+class CompactSummary(Shape):
     video_id: str
     youtube_video_id: str
     title: str
@@ -84,7 +84,7 @@ class CompactSummary(_Shape):
     ai_generated: bool = True
 
 
-class LatestSummaries(_Shape):
+class LatestSummaries(Shape):
     items: tuple[CompactSummary, ...]
     next_cursor: str | None = None
 
@@ -93,11 +93,11 @@ class FoundSummary(CompactSummary):
     snippet: str
 
 
-class SummarySearchResult(_Shape):
+class SummarySearchResult(Shape):
     items: tuple[FoundSummary, ...]
 
 
-class Moment(_Shape):
+class Moment(Shape):
     video_id: str
     youtube_video_id: str
     start_sec: int
@@ -105,7 +105,7 @@ class Moment(_Shape):
     url: str
 
 
-class MomentHit(_Shape):
+class MomentHit(Shape):
     moment: Moment
     video: VideoCard
     snippet: str
@@ -114,18 +114,18 @@ class MomentHit(_Shape):
     """Relative to the best hit of the same search. Not a confidence."""
 
 
-class MomentSearchResult(_Shape):
+class MomentSearchResult(Shape):
     query: str
     hits: tuple[MomentHit, ...]
     channel: ChannelRef | None = None
 
 
-class KeyPoint(_Shape):
+class KeyPoint(Shape):
     text: str
     start_sec: float | None = None
 
 
-class Quote(_Shape):
+class Quote(Shape):
     text: str
     start_sec: float | None = None
     speaker: str | None = None
@@ -139,7 +139,7 @@ class TranslatedQuote(Quote):
     original_text: str
 
 
-class Sentence(_Shape):
+class Sentence(Shape):
     text: str
     refs: tuple[int, ...] = ()
 
@@ -148,21 +148,21 @@ class ListItem(Sentence):
     lead: str | None = None
 
 
-class Block(_Shape):
+class Block(Shape):
     kind: str = "paragraph"
     lead: str | None = None
     sentences: tuple[Sentence, ...] = ()
     items: tuple[ListItem, ...] = ()
 
 
-class Section(_Shape):
+class Section(Shape):
     start_sec: int
     heading: str | None = None
     also_at_sec: tuple[int, ...] = ()
     blocks: tuple[Block, ...] = ()
 
 
-class Remark(_Shape):
+class Remark(Shape):
     """A piece of advice, a prediction or an open question."""
 
     text: str
@@ -174,34 +174,34 @@ class Story(Remark):
     title: str
 
 
-class Position(_Shape):
+class Position(Shape):
     speaker: str
     position: str
 
 
-class Disagreement(_Shape):
+class Disagreement(Shape):
     topic: str
     positions: tuple[Position, ...]
     resolved: str = "unclear"
     start_sec: int | None = None
 
 
-class OtherTopic(_Shape):
+class OtherTopic(Shape):
     text: str
     start_sec: int | None = None
 
 
-class TimelineEntry(_Shape):
+class TimelineEntry(Shape):
     start_sec: int
     title: str
 
 
-class Mention(_Shape):
+class Mention(Shape):
     name: str
     kind: str = "other"
 
 
-class SummaryBody(_Shape):
+class SummaryBody(Shape):
     organization: str = "video_order"
     intro: str | None = None
     sections: tuple[Section, ...] = ()
@@ -216,7 +216,7 @@ class SummaryBody(_Shape):
     word_count: int = 0
 
 
-class Summary(_Shape):
+class Summary(Shape):
     id: str
     video_id: str
     tldr: str
@@ -237,13 +237,13 @@ class Summary(_Shape):
     ai_generated: bool = True
 
 
-class Wait(_Shape):
+class Wait(Shape):
     reason: str
     note: str
     estimated_ready_at: str | None = None
 
 
-class SummaryAnswer(_Shape):
+class SummaryAnswer(Shape):
     video: VideoCard
     summary_state: str
     summary: Summary | None = None
