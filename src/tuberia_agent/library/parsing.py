@@ -3,14 +3,30 @@
 import re
 from collections.abc import Iterator
 
+from tuberia_agent.domain.action import JobState, VideoJob
+from tuberia_agent.domain.answer import AnswerPart, CitedMoment, QuickAnswer
 from tuberia_agent.domain.evidence import Channel, Passage, PassageKind, SearchHit, Video, VideoSummary
-from tuberia_agent.library import contract
+from tuberia_agent.library import account_contract, contract
 from tuberia_agent.ports import LibraryError
 
 _LINK_SECOND = re.compile(r"[?&]t=(\d+)")
 
+# A state that is not here means that nobody started a summary that this account could read.
+_JOB_STATES = {
+    "pending": JobState.PROCESSING,
+    "processing": JobState.PROCESSING,
+    "failed": JobState.FAILED,
+    "unavailable": JobState.FAILED,
+    "not_summarizable": JobState.FAILED,
+    "insufficient_credits": JobState.FAILED,
+}
+_STATE_CODES = {
+    "not_summarizable": "VIDEO_NOT_SUMMARIZABLE",
+    "insufficient_credits": "INSUFFICIENT_CREDITS",
+}
 
-def channel(item: contract.FollowedChannel) -> Channel:
+
+def channel(item: contract.FollowedChannel | account_contract.NewChannel) -> Channel:
     return Channel(
         channel_id=item.id,
         title=item.title,
@@ -77,11 +93,76 @@ def video_summary(answer: contract.SummaryAnswer) -> VideoSummary:
     if answer.summary is None:
         note = answer.wait.note if answer.wait else f"Its state is {answer.summary_state}."
         raise LibraryError("SUMMARY_NOT_READY", f"This video has no readable summary. {note}")
-    video = _video(answer.video)
-    return VideoSummary(
+    return _summary(answer.video, answer.summary)
+
+
+def submitted_job(answer: account_contract.JobAnswer) -> VideoJob:
+    """What `summarize_video` answered."""
+    video = _video(answer.video) if answer.video else None
+    if answer.status in ("failed", "canceled"):
+        return VideoJob(state=JobState.FAILED, video=video, code=answer.error.code if answer.error else "")
+    if answer.status == "succeeded" and answer.video and answer.summary:
+        return VideoJob(
+            state=JobState.READY,
+            video=video,
+            summary=_summary(answer.video, answer.summary),
+            credits=answer.credits_charged,
+        )
+    return VideoJob(
+        state=JobState.PROCESSING,
         video=video,
-        headline=answer.summary.headline,
-        passages=tuple(_summary_passages(video, answer.summary)),
+        credits=answer.credits_charged or None,  # 0 only means not charged yet
+        ready_at=_ready_at(answer.wait),
+    )
+
+
+def read_job(answer: contract.SummaryAnswer) -> VideoJob:
+    """What `get_summary` says about a video, ready or not."""
+    video = _video(answer.video)
+    if answer.summary:
+        return VideoJob(state=JobState.READY, video=video, summary=_summary(answer.video, answer.summary))
+    state = _JOB_STATES.get(answer.summary_state, JobState.NOT_STARTED)
+    return VideoJob(
+        state=JobState.PROCESSING if answer.wait else state,
+        video=video,
+        ready_at=_ready_at(answer.wait),
+        code=_STATE_CODES.get(answer.summary_state, ""),
+    )
+
+
+def quick_answer(result: account_contract.AskAnswer) -> QuickAnswer:
+    answer = result.answer
+    numbers = {citation.ref for citation in answer.citations}
+    return QuickAnswer(
+        question=answer.question,
+        parts=tuple(
+            AnswerPart(
+                text=segment.text,
+                bullet=segment.style == "bullet",
+                new_paragraph=segment.paragraph_start,
+                cites=tuple(ref for ref in segment.refs if ref in numbers),
+            )
+            for segment in answer.segments
+        ),
+        moments=tuple(
+            CitedMoment(
+                number=citation.ref, video=_video(citation.video), start_sec=citation.moment.start_sec
+            )
+            for citation in answer.citations
+        ),
+        covered=answer.covered,
+        left_today=result.quota.remaining,
+    )
+
+
+def _ready_at(wait: contract.Wait | None) -> str | None:
+    return wait.estimated_ready_at if wait else None
+
+
+def _summary(card: contract.VideoCard, summary: contract.Summary) -> VideoSummary:
+    video = _video(card)
+    return VideoSummary(
+        video=video, headline=summary.headline, passages=tuple(_summary_passages(video, summary))
     )
 
 
