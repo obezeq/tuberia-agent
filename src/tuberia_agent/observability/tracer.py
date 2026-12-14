@@ -12,8 +12,9 @@ from opentelemetry import context
 
 from tuberia_agent.config import Settings
 from tuberia_agent.domain.run import RunResult
+from tuberia_agent.keys import redact
 from tuberia_agent.observability.callback import RunCallback
-from tuberia_agent.observability.redaction import mask_spans, redact, should_export
+from tuberia_agent.observability.redaction import mask_spans, should_export
 from tuberia_agent.observability.run_report import Score, readable_output, run_scores
 
 log = logging.getLogger(__name__)

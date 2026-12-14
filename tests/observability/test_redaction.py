@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from tuberia_agent.observability.redaction import REDACTED, redact
+from tuberia_agent.keys import REDACTED, redact
 
 KEYS = [
     "sk-or-v1-0123456789abcdef0123456789abcdef",
@@ -10,6 +10,7 @@ KEYS = [
     "pk-lf-01234567-89ab-cdef-0123-456789abcdef",
     "tbr_live_0123456789abcdefghijABCDEFGHIJ01234567",
     "tbr_test_0123456789abcdefghijABCDEFGHIJ01234567",
+    "tbr_test_0123456789-abcdefghij_ABCDEFGHIJ01234567",
 ]
 
 
