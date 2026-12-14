@@ -27,3 +27,4 @@ The agent has two tools that **propose**: `propose_follow` and `propose_summary`
 - A message that a person pastes from somewhere else counts as theirs.
 - Asking for two things takes two requests. The page keeps the rest and puts it in the box.
 - A person can still press Confirm without reading.
+- Changes stay off (`ACCOUNT_CHANGES`) until they have been tried with the real service. Then the app only reads accounts.

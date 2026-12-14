@@ -77,7 +77,7 @@ To remove the feature from the code, delete `ui/demo_door.py` with the tests tha
 
 A visitor needs no code: a TuberIA key with the permissions `channels:read` and `summaries:read`, on a plan with MCP access, opens their own library. Nothing has to be configured.
 
-With that key nothing in the account can change. A visitor who also wants to follow channels needs `channels:write`, and `summaries:create` to summarize new videos. Each change waits for their **Confirm**. There is no setting to switch this off in a deployment.
+With that key nothing in the account can change. A visitor who also wants to follow channels needs `channels:write`, and `summaries:create` to summarize new videos. Each change waits for their **Confirm**. **Changes are off by default**, and the app then only reads accounts. Turn them on with `ACCOUNT_CHANGES = "true"` in the secrets, after trying them once with an account of your own.
 
 - `TUBERIA_MCP_URL` is where the keys of your visitors are sent. Leave it out to use `https://tuberia.app/mcp`.
 - While the TuberIA site is a private preview, set `TUBERIA_PREVIEW_KEY` in the secrets. Visitors never see it.

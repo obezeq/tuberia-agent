@@ -56,7 +56,7 @@ flowchart TD
 | Library | The 12 bundled summaries | The channels and summaries of the visitor's own TuberIA |
 | What opens it | A code from the settings. Without one it is closed | A TuberIA key that the visitor pastes |
 | Agent | One for all sessions | One for each connection |
-| Quick answers, following channels, new summaries | No. The page says that they need an account | Yes, with the permissions of the key |
+| Quick answers, following channels, new summaries | No. The page says that they need an account | Quick answers, yes. The other two only with `ACCOUNT_CHANGES=true`, the permissions of the key and a Confirm |
 | Briefs | Files in `var/briefs/` | In memory, until the visitor disconnects or reloads |
 | Traces | Langfuse, if it is configured | None |
 

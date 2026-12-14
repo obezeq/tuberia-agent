@@ -243,7 +243,8 @@ and 8 in the demo. The account is invented and records what is asked of it. One 
 
 ### Results
 
-Every request twice, on 14 December 2026. Nothing was adjusted between the two halves.
+Every request twice, on 14 December 2026. Nothing was adjusted between the two halves. The whole set ran again on the last
+version of the code, with the same result, and those are the files kept.
 
 | | With an account | Demo |
 |---|---|---|

@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Requests that need no brief get a direct answer: the channels, the newest summaries, one summary, or the moments where something is said. The data comes from the library, not from the model.
 - With a connected account, a person can ask for a quick answer from TuberIA. It is marked as not checked, and a brief can not cite it.
-- With a connected account, a person can follow up to 10 channels or ask for the summary of a video. The agent only proposes it, and nothing changes until the person confirms. Each change is sent once, and the result is read back when the answer is not clear. Tested only against a local server.
+- With a connected account, a person can follow up to 10 channels or ask for the summary of a video. The agent only proposes it, and nothing changes until the person confirms. Each change is sent once, and the result is read back when the answer is not clear. Tested only against a local server, so it is off until `ACCOUNT_CHANGES=true`.
 - A request that nothing here can do, such as unfollowing a channel, gets an explanation.
 - A test with the command line: `tuberia-agent library` shows which library is in use and tries a search.
 - Evaluation of the kind of answer, on 24 requests.

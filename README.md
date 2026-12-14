@@ -130,7 +130,7 @@ There are two ways in: the **demo**, which opens with a code (`DEMO_WITHOUT_CODE
 | `channels:write` | Follow channels |
 | `summaries:create` | Summarize new videos |
 
-Give the key only what you will use. Without one of the last two, research still works, and the page names the missing permission when you confirm.
+Give the key only what you will use. The last two matter only where the app has changes turned on. Without one of them, research still works, and the page names the missing permission when you confirm.
 
 Ask, watch the steps, open each claim beside its evidence, then approve or reject the draft and download it as Markdown. [Deployment](docs/deployment.md) explains how to publish it, hand out codes and close the demo.
 
@@ -169,8 +169,7 @@ understand a defect, so they are not fully unseen any more.
 ### Kind of answer
 
 24 requests, twice each, half of them held out. The agent chose the right kind of answer with the right arguments in 48 of
-48 attempts, and it never proposed a change that nobody asked for. The account in this test is invented. The results of
-14 December are from just before the last review fixes, which change two situations that the recorded runs never reached.
+48 attempts, and it never proposed a change that nobody asked for. The account in this test is invented.
 
 The checks do not say whether a brief is useful: a person has to read it. The judge accepted no wrong claim in 31 labelled
 pairs, which the project wrote and labelled itself. Small sets like these show that known defects are gone, not how often
@@ -187,7 +186,7 @@ the agent is right. Method, intermediate versions and limits are in [docs/evalua
 
 ## Limits
 
-- **Connected accounts have been tested only against a local server** with the same contract and invented accounts. That includes following, summarizing and quick answers. Nobody has tried them with the real service yet.
+- **Connected accounts have been tested only against a local server** with the same contract and invented accounts. That includes following, summarizing and quick answers. Nobody has tried them with the real service yet, so following and summarizing are **off by default**. `ACCOUNT_CHANGES=true` turns them on.
 - **A proposal takes 10 channels or 1 video**, by @handle, link or channel id. A name is not enough, because two channels can share it.
 - **"Do not follow @this" depends on the model and on you.** The address is in your message, so code accepts it. Read the addresses before you confirm.
 - **One kind of answer per request.** If you ask for two things, the page names what was left and puts it in the box for you to send.

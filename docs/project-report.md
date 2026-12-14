@@ -182,7 +182,8 @@ confirms. If the answer of TuberIA is lost, the change is not sent again: the ac
 the result is not known.
 
 **Tested only against a local server.** Connecting, quick answers, following and summarizing were tested with a server on
-the same computer that follows the same contract, with invented accounts. Nobody has tried them with the real service.
+the same computer that follows the same contract, with invented accounts. Nobody has tried them with the real service. For that reason following
+and summarizing are switched off by default (`ACCOUNT_CHANGES`).
 
 ## 6. What stays with a person
 
