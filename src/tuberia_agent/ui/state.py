@@ -9,9 +9,10 @@ from pydantic import SecretStr
 
 from tuberia_agent.budget import RunBudget
 from tuberia_agent.connection import Account, Connection, ConnectionRefused
+from tuberia_agent.domain.action import ActionResult
 from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import RunResult
-from tuberia_agent.ports import Researcher
+from tuberia_agent.ports import ActionDesk, Researcher
 from tuberia_agent.ui.overview import LibraryOverview
 from tuberia_agent.ui.progress import Step
 
@@ -50,6 +51,8 @@ class App:
     """When a run stops by itself. None when the page should not say it."""
     scripted: bool = False
     """A replay of fixed texts for work on the interface. Not the demo, which runs the real agent."""
+    scripted_desk: ActionDesk | None = None
+    """Where the replay confirms. The demo has none: nothing in it can be changed."""
 
 
 @dataclass(frozen=True)
@@ -60,6 +63,8 @@ class Space:
     researcher: Callable[[], Researcher]
     library: Callable[[], LibraryOverview]
     connection: Connection | None = None
+    desk: ActionDesk | None = None
+    """Where a person confirms a change. None when nothing can be changed."""
 
     @property
     def account(self) -> str | None:
@@ -73,6 +78,16 @@ class Finished:
     language: Language
     space: str
     """The id of the space that made it. Its agent is not kept here, because an agent holds a connection."""
+    confirming: bool = False
+    """Confirm was pressed. It stays on until the results are here, also when the page is drawn again."""
+    cancelled: bool = False
+    results: tuple[ActionResult, ...] = ()
+    looks: int = 0
+    """How often the page looked by itself whether a summary is ready."""
+
+    @property
+    def open_to_confirm(self) -> bool:
+        return not (self.confirming or self.cancelled or self.results)
 
     @property
     def written_in(self) -> Language:
@@ -116,6 +131,14 @@ class Session:
     def runs_left(self) -> int:
         return max(MAX_RUNS - self.started, 0)
 
+    @property
+    def shown(self) -> Finished | None:
+        return None if self.opened is None else self.finished[self.opened]
+
+    def ask(self, question: str) -> None:
+        """Back to the page that asks, with this in the field. Nothing runs until the person sends it."""
+        self.opened, self.question = None, question
+
 
 def current_space(app: App, session: Session) -> Space | None:
     """The account when one is connected, else the demo when it is open. None: the visitor has to choose."""
@@ -137,11 +160,18 @@ def demo_is_open(app: App, session: Session) -> bool:
 
 
 def _demo(app: App) -> Space:
-    return Space(DEMO, app.researcher, app.library)
+    return Space(DEMO, app.researcher, app.library, desk=app.scripted_desk)
 
 
 def _account(app: App) -> Space | None:
     connection = app.account().connection if app.account else None
     if connection is None:
         return None
-    return Space(connection.id, lambda: connection.researcher, lambda: connection.overview, connection)
+    return Space(
+        connection.id,
+        lambda: connection.researcher,
+        lambda: connection.overview,
+        connection,
+        # Not every connection can make changes.
+        getattr(connection, "desk", None),
+    )
