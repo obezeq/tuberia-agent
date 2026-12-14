@@ -6,7 +6,7 @@ import logging
 import re
 import time
 from collections.abc import Callable, Iterator
-from contextlib import AbstractContextManager, contextmanager, suppress
+from contextlib import AbstractContextManager, contextmanager, nullcontext, suppress
 from functools import partial
 from threading import Lock
 from types import TracebackType
@@ -17,6 +17,7 @@ import mcp_types
 from anyio.from_thread import BlockingPortal, start_blocking_portal
 from fastmcp import Client, FastMCP
 from fastmcp.client.transports import ClientTransport, StreamableHttpTransport
+from fastmcp.telemetry import suppress_fastmcp_telemetry
 from mcp import MCPError
 from pydantic import BaseModel, ValidationError
 
@@ -57,6 +58,7 @@ class McpLibrary:
         mode: str,
         as_of: dt.date | Callable[[], dt.date],
         search_by_meaning: bool = True,
+        private: bool = False,
         timeout_sec: float = 15,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -65,6 +67,8 @@ class McpLibrary:
         self._as_of = as_of
         """A fixed date for a library that never changes, or a function for one that does."""
         self._search_by_meaning = search_by_meaning
+        self._private = private
+        """Leave no trace of the calls. FastMCP would report them to whatever the process traces to."""
         self._timeout_sec = timeout_sec
         self._sleep = sleep
         self._retry = True
@@ -178,10 +182,11 @@ class McpLibrary:
     def _call(self, tool: str, arguments: dict[str, object]) -> dict[str, Any] | None:
         client = None
         try:
-            portal, client = self._connected()
-            result: mcp_types.CallToolResult = portal.call(
-                partial(client.call_tool_mcp, tool, arguments, timeout=self._timeout_sec)
-            )
+            with suppress_fastmcp_telemetry() if self._private else nullcontext():
+                portal, client = self._connected()
+                result: mcp_types.CallToolResult = portal.call(
+                    partial(client.call_tool_mcp, tool, arguments, timeout=self._timeout_sec)
+                )
         except MCPError as error:
             raise _protocol_error(error) from error
         except (RuntimeError, OSError, httpx2.HTTPError) as error:

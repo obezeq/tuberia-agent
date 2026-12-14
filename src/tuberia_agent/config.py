@@ -55,7 +55,7 @@ class Settings(BaseSettings):
     @field_validator("tuberia_mcp_url")
     @classmethod
     def _safe_for_a_key(cls, address: str) -> str:
-        """A key is only sent safe, or to this machine."""
+        """A key is only sent encrypted, or to this machine."""
         with suppress(ValueError):
             parts = urlsplit(address)
             safe = parts.scheme == "https" or (parts.scheme == "http" and parts.hostname in _THIS_MACHINE)
