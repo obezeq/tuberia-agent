@@ -22,6 +22,7 @@ from mcp import MCPError
 from pydantic import BaseModel, ValidationError
 
 from tuberia_agent.domain.evidence import Channel, LibraryInfo, SearchHit, Video, VideoSummary
+from tuberia_agent.domain.run import ServerCall
 from tuberia_agent.library import contract, parsing
 from tuberia_agent.ports import LibraryError
 
@@ -61,7 +62,9 @@ class McpLibrary:
         private: bool = False,
         timeout_sec: float = 15,
         sleep: Callable[[float], None] = time.sleep,
+        observer: Callable[[ServerCall], None] | None = None,
     ) -> None:
+        """`observer` hears about every request, in the thread and context of the caller."""
         self._target = client_target
         self._mode = mode
         self._as_of = as_of
@@ -71,6 +74,7 @@ class McpLibrary:
         """Leave no trace of the calls. FastMCP would report them to whatever the process traces to."""
         self._timeout_sec = timeout_sec
         self._sleep = sleep
+        self._observer = observer
         self._retry = True
         self._lock = Lock()
         self._portal_manager: AbstractContextManager[BlockingPortal] | None = None
@@ -174,7 +178,7 @@ class McpLibrary:
         attempt = 0
         while True:
             try:
-                return _parse(tool, shape, self._call(tool, arguments, self._timeout_sec))
+                return self._ask(tool, shape, arguments, self._timeout_sec)
             except LibraryError as error:
                 wait = _wait_before_retry(error, attempt) if self._retry else None
                 if wait is None:
@@ -190,7 +194,23 @@ class McpLibrary:
 
         After CONNECTION_FAILED or INVALID_RESPONSE the change may have been made: read it back.
         """
-        return _parse(tool, shape, self._call(tool, arguments, timeout_sec))
+        return self._ask(tool, shape, arguments, timeout_sec)
+
+    def _ask[T: BaseModel](
+        self, tool: str, shape: type[T], arguments: dict[str, object], timeout_sec: float
+    ) -> T:
+        """One request, and the word of it to whoever watches."""
+        error = "CONNECTION_FAILED"  # for what is no LibraryError, such as closing while this waits
+        try:
+            answer = _parse(tool, shape, self._call(tool, arguments, timeout_sec))
+            error = ""
+            return answer
+        except LibraryError as problem:
+            error = problem.code
+            raise
+        finally:
+            if self._observer:
+                self._observer(ServerCall(tool=tool, error=error))
 
     def _today(self) -> dt.date:
         return self._as_of() if callable(self._as_of) else self._as_of

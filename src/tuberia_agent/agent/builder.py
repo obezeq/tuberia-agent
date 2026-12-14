@@ -26,6 +26,7 @@ from langchain_core.tools import BaseTool
 from tuberia_agent.agent.limits import AgentLimits
 from tuberia_agent.agent.model import is_transient
 from tuberia_agent.agent.prompt import SYSTEM_PROMPT
+from tuberia_agent.agent.recorder import StepRecorder
 from tuberia_agent.agent.reminder import FinishReminder
 
 SKILLS_DIR = Path(__file__).parent / "skills"
@@ -42,7 +43,11 @@ register_harness_profile(
 
 
 def build_agent(
-    model: BaseChatModel, tools: Sequence[BaseTool], limits: AgentLimits, has_result: Callable[[], bool]
+    model: BaseChatModel,
+    tools: Sequence[BaseTool],
+    limits: AgentLimits,
+    has_result: Callable[[], bool],
+    recorder: StepRecorder,
 ) -> Any:
     backend = CompositeBackend(
         default=StateBackend(),
@@ -58,6 +63,7 @@ def build_agent(
         ),
         SkillsMiddleware(backend=backend, sources=[("/skills/", "Research")], system_prompt=SKILLS_PROMPT),
         FinishReminder(has_result),
+        recorder,
         ModelCallLimitMiddleware(thread_limit=limits.model_calls, exit_behavior="end"),
         ModelRetryMiddleware(max_retries=limits.model_retries, retry_on=is_transient, on_failure="error"),
         ToolCallLimitMiddleware(thread_limit=limits.tool_calls, exit_behavior="end"),

@@ -17,6 +17,7 @@ from tuberia_agent.agent.ending import Ending
 from tuberia_agent.agent.limits import AgentLimits
 from tuberia_agent.agent.prompt import opening_message
 from tuberia_agent.agent.proposal_tools import ProposalTools
+from tuberia_agent.agent.recorder import StepRecorder
 from tuberia_agent.agent.steps import StepFeed
 from tuberia_agent.agent.tools import ResearchTools
 from tuberia_agent.agent.tracing import Tracer
@@ -172,14 +173,15 @@ class AgentResearcher:
         started: float,
         has_result: Callable[[], bool],
     ) -> Iterator[StepStarted | StepFinished]:
-        agent = build_agent(self._model, tools, self._limits, has_result)
+        recorder = StepRecorder()
+        agent = build_agent(self._model, tools, self._limits, has_result, recorder)
         stream = agent.stream(
             {"messages": [("user", opening)]},
             {"callbacks": callbacks, "run_name": "research-agent"},
             stream_mode=["tools", "values"],
             version="v2",
         )
-        feed = StepFeed()
+        feed = StepFeed(recorder)
         with closing(stream):
             for part in stream:
                 if part["type"] == "tools":
