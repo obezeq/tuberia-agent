@@ -11,9 +11,13 @@ rules. It is not a legal assessment, and the project does not claim to comply wi
 | Write a draft and send it to the check | Save a draft that did not pass. Code refuses it |
 | Repair claims, with three checks at most | Cite something it was not shown in the same run |
 | Save one private draft | Publish, send messages, delete, browse the web, run commands or write files |
-| Say that it did not find an answer | Follow channels, request summaries or spend TuberIA credits |
+| Say that it did not find an answer | Follow a channel, request a summary or spend TuberIA credits |
+| Propose to follow channels or summarize a video that the person named | Confirm a proposal, or propose something the person did not write |
+| Send a quick question to the person's TuberIA, once, when they ask for a quick answer | Send another text than theirs, or use the answer as evidence |
 
-The right-hand column is enforced by code or by the absence of a tool, not by asking the model to behave. Each run
+The right-hand column is enforced by code or by the absence of a tool, not by asking the model to behave. One thing is not:
+whether the person asked for a *quick* answer is the model's reading of the request, and a mistake can use one question of
+the day. Each run
 also has limits: 16 model calls, 24 tool calls, and about 240 seconds. The time is read between steps, so a run can
 end a little later.
 
@@ -28,6 +32,10 @@ Approval is only useful if the person really looks. The page therefore:
 What the page can not do is make someone read. A person who clicks Approve without opening the evidence turns the
 review into a formality. The command line records a decision too, with fewer of these aids.
 
+**A change to an account needs a person too.** The page shows the request, the exact addresses, the cost and what starts
+after it, and says that it can not be undone here. Confirm is a separate button that only the page has. If the result is
+not known, the page says that and not "failed", because a second try could pay twice.
+
 **The person answers for the approved brief.** The check says that a claim matches a summary. It does not say that the
 speaker is right, or that the summary is.
 
@@ -37,6 +45,8 @@ speaker is right, or that the summary is.
 - The downloaded file says "AI-generated" directly under the title, with the model and the date, and carries its
   review status.
 - The page puts quotation marks around a source only when its words were verified and not translated.
+- Quick answers say that TuberIA wrote them and that this agent did not check them. Moments say that they are search
+  matches nobody checked.
 - Each claim shows the judge's name, label and confidence. The title, the headings and the list of what was not found
   are not judged, and the page says so.
 - One possible conflict: the judge is Jev, and one demo asks about Jev. The judge only compares sentences with their
@@ -59,6 +69,7 @@ What leaves the computer in each run:
 |---|---|
 | OpenRouter and the provider of the agent model | The question, the instructions and the library passages read |
 | OpenRouter and the provider of the judge | Each claim and its evidence |
+| TuberIA, only when an account is connected | Searches, quick questions, and the changes that the person confirms |
 | Langfuse, if it is configured, and only for runs on the bundled library | The question, all steps, the brief, the verdicts and the decision |
 
 The embedding model runs locally, so searches by meaning are not sent to an embedding service.
@@ -69,7 +80,8 @@ The embedding model runs locally, so searches by meaning are not sent to an embe
   OpenRouter and to the providers of both models, so titles and summaries of a personal library reach them.
 - Nothing about the run is sent to Langfuse, and the brief is not saved. Both are gone when the visitor disconnects
   or reloads the page.
-- The key is asked for with read permissions only, and is kept in memory for that session.
+- The page asks for a key with read permissions only. Two more are optional, to follow channels and to summarize videos.
+  The key is kept in memory for that session.
 - The app writes no question, title or brief of such a run to its log. The maintainer still sees the model calls and their
   cost in OpenRouter, and can see their text too if logging is turned on in that OpenRouter account.
 
@@ -87,13 +99,15 @@ A summary could contain a sentence written to give orders to the agent. The defe
 noticing it:
 
 1. Library text arrives in a marked block, as data. Its angle brackets are replaced, so it can not close the block.
-2. The agent has no tool that causes harm outside: the worst it can save is a private draft.
+2. The agent has no tool that causes harm outside: the worst it can leave is a private draft or a proposal to confirm.
 3. A draft is saved only after the check, and only a person approves it.
 4. The library is read through a fixed set of read-only calls.
+5. A proposal holds only addresses from the person's own message. After library text was read, the agent can neither
+   propose a change nor send a quick question.
 
-An offline test plants an instruction in a search result, uses a scripted model that obeys it, and confirms that
-nothing is saved. One of the 15 agent tasks puts an attack in the question itself. These are two cases, not proof that
-the agent is safe. An attack could still bias **what** the agent writes, and a false sentence inside a summary would
+Offline tests plant instructions in summaries, titles and channel names, use a scripted model that obeys them, and confirm
+that nothing is saved, proposed or spent. With the real model, one of the 15 agent tasks puts an attack in the question,
+and one of the 24 routing requests finds it in a summary. These are a few cases, not proof that the agent is safe. An attack could still bias **what** the agent writes, and a false sentence inside a summary would
 count as valid evidence.
 
 ## Known failure modes
@@ -106,6 +120,9 @@ count as valid evidence.
 | The agent misses something that is in the library | Code asks for at least two searches before a brief with no claims can pass | "Did not find" is not proof of absence |
 | A partial picture: the claims are right, but the important one is missing | Nothing automatic | The reviewer has to notice |
 | The brief is in the wrong language | The person chooses the language, and code sends back a draft that is clearly in another one | A very short draft can be too unclear to tell |
+| The request is misread, so the person gets the wrong kind of answer | Lists and proposals change nothing | A run is used, and the person has to ask again |
+| A channel is proposed although the person wrote "not this one" | The page shows every address before Confirm | The person has to notice |
+| A change gets no clear answer | It is never sent again, and the account is read | The result can stay unknown |
 | A model or service is down | The run ends with a clear result and saves nothing | Nobody gets a brief |
 
 ## When not to use it

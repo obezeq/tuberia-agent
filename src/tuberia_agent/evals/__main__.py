@@ -1,4 +1,4 @@
-"""`python -m tuberia_agent.evals`: one command per evaluation. Only `agent` and `judge` cost money."""
+"""`python -m tuberia_agent.evals`: one command each. Only `agent`, `routing` and `judge` cost money."""
 
 import json
 from collections.abc import Callable
@@ -9,13 +9,14 @@ from typing import Annotated, Any, Literal
 import typer
 from pydantic import TypeAdapter
 
-from tuberia_agent.evals import comparison, judging, retrieval, runner, searches, tasks
+from tuberia_agent.evals import comparison, judging, retrieval, routing, runner, searches, tasks
 
 app = typer.Typer(no_args_is_help=True, pretty_exceptions_show_locals=False, help=__doc__)
 
 DataDir = Annotated[Path, typer.Option(help="The folder of the bundled library.")]
 Factory = Annotated[str, typer.Option(help="`module:function` that builds it without arguments.")]
 OUTPUT = Path("var/evals")
+BUNDLED = "tuberia_agent.bootstrap:build_researcher"
 
 
 @app.command("retrieval")
@@ -60,28 +61,54 @@ def run_agent(
     held_out: Annotated[
         bool, typer.Option("--held-out", help="The tasks that were never used to improve the agent.")
     ] = False,
-    researcher: Factory = "tuberia_agent.bootstrap:build_researcher",
+    researcher: Factory = BUNDLED,
 ) -> None:
     """Run the agent on the task suite and grade it with code. Calls paid models."""
-    from tuberia_agent.agent.prompt import PROMPT_VERSION
-    from tuberia_agent.config import Settings
-
     cases = tasks.load_cases(data_dir / "evals" / ("tasks-held_out.json" if held_out else "tasks.json"))
-    if case:
-        if unknown := set(case) - {c.id for c in cases}:
-            raise typer.BadParameter(f"No such case: {', '.join(sorted(unknown))}")
-        cases = tuple(c for c in cases if c.id in case)
-    settings = Settings()
-    setup = {
-        "agent model": settings.agent_model,
-        "agent effort": settings.agent_effort,
-        "judge model": settings.judge_model,
-        "judge threshold": str(settings.judge_threshold),
-        "prompt version": PROMPT_VERSION,
-    }
     out = OUTPUT / f"{label}.json"
     done = runner.run_suite(
-        build(researcher), cases, out, label=label, repeat=repeat, setup=setup, on_attempt=_show
+        build(researcher),
+        _chosen(cases, case),
+        out,
+        grade=tasks.grade,
+        label=label,
+        repeat=repeat,
+        setup=_setup(),
+        on_attempt=_show,
+    )
+    typer.echo(f"\n{comparison.summarise(done)}\n\nWritten to {out}")
+
+
+@app.command("routing")
+def run_routing(
+    mode: Annotated[
+        Literal["demo", "connected"], typer.Option(help="With or without an account behind the agent.")
+    ],
+    label: Annotated[str, typer.Option(help="Names the run and its file.")],
+    repeat: Annotated[int, typer.Option(min=1, help="Attempts per case.")] = 1,
+    case: Annotated[list[str] | None, typer.Option(help="Only this case. Can be given again.")] = None,
+    data_dir: DataDir = Path("data"),
+    held_out: Annotated[
+        bool, typer.Option("--held-out", help="The cases that were never used to improve the agent.")
+    ] = False,
+    researcher: Factory = BUNDLED,
+) -> None:
+    """Grade whether each request gets the right kind of answer. Calls paid models, changes no account."""
+    if mode == "connected" and researcher == BUNDLED:
+        raise typer.BadParameter("The bundled agent has no account. Give a --researcher that has a fake one.")
+    file = "routing-held_out.json" if held_out else "routing.json"
+    cases = tuple(c for c in routing.load_cases(data_dir / "evals" / file) if c.mode == mode)
+    out = OUTPUT / f"{label}.json"
+    done = runner.run_suite(
+        build(researcher),
+        _chosen(cases, case),
+        out,
+        grade=routing.grade,
+        language=lambda one: one.lang,  # the page always sends one
+        label=label,
+        repeat=repeat,
+        setup=_setup() | {"mode": mode},
+        on_attempt=_show,
     )
     typer.echo(f"\n{comparison.summarise(done)}\n\nWritten to {out}")
 
@@ -121,11 +148,32 @@ def build(factory: str) -> Any:
     return make()
 
 
+def _chosen[C: runner.Case](cases: tuple[C, ...], ids: list[str] | None) -> tuple[C, ...]:
+    if unknown := set(ids or ()) - {c.id for c in cases}:
+        raise typer.BadParameter(f"No such case: {', '.join(sorted(unknown))}")
+    return tuple(c for c in cases if c.id in ids) if ids else cases
+
+
+def _setup() -> dict[str, str]:
+    """What is being measured, kept with the results."""
+    from tuberia_agent.agent.prompt import PROMPT_VERSION
+    from tuberia_agent.config import Settings
+
+    settings = Settings()
+    return {
+        "agent model": settings.agent_model,
+        "agent effort": settings.agent_effort,
+        "judge model": settings.judge_model,
+        "judge threshold": str(settings.judge_threshold),
+        "prompt version": PROMPT_VERSION,
+    }
+
+
 def _show(attempt: runner.Attempt) -> None:
     failed = [name for name, ok in attempt.checks.items() if not ok]
-    typer.echo(
-        f"{attempt.case_id} #{attempt.number}: {'ok' if not failed else 'failed ' + ', '.join(failed)}"
-    )
+    if attempt.error:
+        failed.append("broke")
+    typer.echo(f"{attempt.case_id} #{attempt.number}: {'failed ' + ', '.join(failed) if failed else 'ok'}")
 
 
 _JUDGED = TypeAdapter(list[judging.JudgedPair])

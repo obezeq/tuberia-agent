@@ -4,7 +4,7 @@ Start with the [README](../README.md) in the root of the repository. It says wha
 
 | Page | Read it to |
 | --- | --- |
-| [Architecture](architecture.md) | Understand the parts, one run from start to end, the check, the limits and the security model |
+| [Architecture](architecture.md) | Understand the parts, how a request ends, the check, a confirmed change, the limits and the security model |
 | [Decisions](decisions/README.md) | Know why it is built this way, and what each choice costs |
 | [Deployment](deployment.md) | Publish the web app, wake it up, or show it from a laptop |
 | [Data](data.md) | See what the library holds, what was left out and how to rebuild it |

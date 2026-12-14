@@ -3,11 +3,37 @@
 import re
 from collections.abc import Iterator
 
-from tuberia_agent.domain.evidence import Passage, PassageKind, SearchHit, Video, VideoSummary
-from tuberia_agent.library import contract
+from tuberia_agent.domain.action import JobState, VideoJob
+from tuberia_agent.domain.answer import AnswerPart, CitedMoment, QuickAnswer
+from tuberia_agent.domain.evidence import Channel, Passage, PassageKind, SearchHit, Video, VideoSummary
+from tuberia_agent.library import account_contract, contract
 from tuberia_agent.ports import LibraryError
 
 _LINK_SECOND = re.compile(r"[?&]t=(\d+)")
+
+# A state that is not here means that nobody started a summary that this account could read.
+_JOB_STATES = {
+    "pending": JobState.PROCESSING,
+    "processing": JobState.PROCESSING,
+    "failed": JobState.FAILED,
+    "unavailable": JobState.FAILED,
+    "not_summarizable": JobState.FAILED,
+    "insufficient_credits": JobState.FAILED,
+}
+_STATE_CODES = {
+    "not_summarizable": "VIDEO_NOT_SUMMARIZABLE",
+    "insufficient_credits": "INSUFFICIENT_CREDITS",
+}
+
+
+def channel(item: contract.FollowedChannel | account_contract.NewChannel) -> Channel:
+    return Channel(
+        channel_id=item.id,
+        title=item.title,
+        youtube_id=item.youtube_channel_id,
+        handle=item.handle,
+        url=item.url,
+    )
 
 
 def moment_hits(result: contract.MomentSearchResult) -> list[SearchHit]:
@@ -30,19 +56,27 @@ def moment_hits(result: contract.MomentSearchResult) -> list[SearchHit]:
 
 def summary_hit(item: contract.FoundSummary) -> SearchHit:
     """The passage that matched comes first, then the rest of the short summary."""
-    video = listed_video(item)
-    passages = [
-        Passage(video=video, text=item.tldr, kind=PassageKind.OVERVIEW),
-        *(
-            Passage(video=video, text=point.text, kind=PassageKind.KEY_POINT, start_sec=_second(point.url))
-            for point in item.key_points
-        ),
-    ]
+    video, passages = listed_video(item), _short_passages(item)
     # The snippet has no second of its own. When it is cut from a passage that has one, show that passage.
     words = item.snippet.removesuffix("…").strip()
     source = next((passage for passage in passages if words in passage.text), None)
     matched = source or Passage(video=video, text=item.snippet, kind=PassageKind.SUMMARY)
     return SearchHit(video=video, passages=(matched, *(p for p in passages if p is not source)))
+
+
+def listed_summary(item: contract.CompactSummary) -> VideoSummary:
+    return VideoSummary(
+        video=listed_video(item), headline=item.headline, passages=tuple(_short_passages(item))
+    )
+
+
+def _short_passages(item: contract.CompactSummary) -> list[Passage]:
+    video = listed_video(item)
+    points = (
+        Passage(video=video, text=point.text, kind=PassageKind.KEY_POINT, start_sec=_second(point.url))
+        for point in item.key_points
+    )
+    return [Passage(video=video, text=item.tldr, kind=PassageKind.OVERVIEW), *points]
 
 
 def listed_video(item: contract.CompactSummary) -> Video:
@@ -59,11 +93,76 @@ def video_summary(answer: contract.SummaryAnswer) -> VideoSummary:
     if answer.summary is None:
         note = answer.wait.note if answer.wait else f"Its state is {answer.summary_state}."
         raise LibraryError("SUMMARY_NOT_READY", f"This video has no readable summary. {note}")
-    video = _video(answer.video)
-    return VideoSummary(
+    return _summary(answer.video, answer.summary)
+
+
+def submitted_job(answer: account_contract.JobAnswer) -> VideoJob:
+    """What `summarize_video` answered."""
+    video = _video(answer.video) if answer.video else None
+    if answer.status in ("failed", "canceled"):
+        return VideoJob(state=JobState.FAILED, video=video, code=answer.error.code if answer.error else "")
+    if answer.status == "succeeded" and answer.video and answer.summary:
+        return VideoJob(
+            state=JobState.READY,
+            video=video,
+            summary=_summary(answer.video, answer.summary),
+            credits=answer.credits_charged,
+        )
+    return VideoJob(
+        state=JobState.PROCESSING,
         video=video,
-        headline=answer.summary.headline,
-        passages=tuple(_summary_passages(video, answer.summary)),
+        credits=answer.credits_charged or None,  # 0 only means not charged yet
+        ready_at=_ready_at(answer.wait),
+    )
+
+
+def read_job(answer: contract.SummaryAnswer) -> VideoJob:
+    """What `get_summary` says about a video, ready or not."""
+    video = _video(answer.video)
+    if answer.summary:
+        return VideoJob(state=JobState.READY, video=video, summary=_summary(answer.video, answer.summary))
+    state = _JOB_STATES.get(answer.summary_state, JobState.NOT_STARTED)
+    return VideoJob(
+        state=JobState.PROCESSING if answer.wait else state,
+        video=video,
+        ready_at=_ready_at(answer.wait),
+        code=_STATE_CODES.get(answer.summary_state, ""),
+    )
+
+
+def quick_answer(result: account_contract.AskAnswer) -> QuickAnswer:
+    answer = result.answer
+    numbers = {citation.ref for citation in answer.citations}
+    return QuickAnswer(
+        question=answer.question,
+        parts=tuple(
+            AnswerPart(
+                text=segment.text,
+                bullet=segment.style == "bullet",
+                new_paragraph=segment.paragraph_start,
+                cites=tuple(ref for ref in segment.refs if ref in numbers),
+            )
+            for segment in answer.segments
+        ),
+        moments=tuple(
+            CitedMoment(
+                number=citation.ref, video=_video(citation.video), start_sec=citation.moment.start_sec
+            )
+            for citation in answer.citations
+        ),
+        covered=answer.covered,
+        left_today=result.quota.remaining,
+    )
+
+
+def _ready_at(wait: contract.Wait | None) -> str | None:
+    return wait.estimated_ready_at if wait else None
+
+
+def _summary(card: contract.VideoCard, summary: contract.Summary) -> VideoSummary:
+    video = _video(card)
+    return VideoSummary(
+        video=video, headline=summary.headline, passages=tuple(_summary_passages(video, summary))
     )
 
 

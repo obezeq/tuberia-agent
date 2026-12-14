@@ -43,6 +43,14 @@ _WORDS = {
     "list_recent": ("Looking at the newest videos", "Looked at the newest videos"),
     "check_brief": ("Checking the draft against its evidence", "Checked the draft against its evidence"),
     "save_brief": ("Saving the draft", "Saved the draft"),
+    "show_channels": ("Listing the channels", "Listed the channels"),
+    "show_latest": ("Listing the new videos", "Listed the new videos"),
+    "show_summary": ("Opening the summary", "Opened the summary"),
+    "show_moments": ("Looking for the moments", "Looked for the moments"),
+    "ask_tuberia": ("Asking TuberIA for a quick answer", "Asked TuberIA for a quick answer"),
+    "propose_follow": ("Preparing what you have to confirm", "Prepared what you have to confirm"),
+    "propose_summary": ("Preparing what you have to confirm", "Prepared what you have to confirm"),
+    "explain_limit": ("Checking what is possible here", "Checked what is possible here"),
     "read_file": ("Reading the research method", "Read the research method"),
 }
 
@@ -57,7 +65,7 @@ def _lines(step: Step) -> list[tuple[str, bool]]:
     if step.ok is False:
         return [(step.found, False)]
     match step.tool:
-        case "search_library":
+        case "search_library" | "show_moments":
             asked, *rest = step.detail.split(" | ")
             rest = [part.replace("words: ", "Also by word: ", 1) for part in rest]
             rest = [f"Only {part}" if part.startswith("in ") else part for part in rest]
@@ -65,9 +73,9 @@ def _lines(step: Step) -> list[tuple[str, bool]]:
         case "get_summary" if step.evidence:
             video = step.evidence[0].passage.video
             return [(video.title, False), (count(len(step.evidence), "passage"), True)]
-        case "list_recent":
+        case "list_recent" | "show_latest":
             return [(step.detail, False), (step.found, True)]
-        case "get_summary" | "check_brief":
+        case "get_summary" | "check_brief" | "show_channels" | "show_summary":
             return [(step.found, True)]
     return []
 

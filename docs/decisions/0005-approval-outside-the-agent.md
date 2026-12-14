@@ -17,4 +17,4 @@ The agent may save a private draft without asking, because that changes nothing 
 - The person decides with the evidence beside the claims, not in the middle of a run.
 - A wrong click can not be undone. The question has to be asked again.
 - Code can not make someone read. A person can still approve without opening the evidence.
-- A later tool that spends credits or changes an account would need permission during the run. This design does not cover that.
+- A later tool that spends credits or changes an account would need permission too. [0010](0010-proposals-confirmed-outside-the-agent.md) solves that in the same way: the agent proposes, and a person confirms after the run.

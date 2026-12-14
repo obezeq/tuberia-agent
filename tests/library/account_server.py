@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from time import monotonic, sleep
 from typing import Any
 
+from account_fakes import serve
 from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
 from fastmcp.server.dependencies import get_access_token
 from library_fakes import SNAPSHOT_DATE, TopicEmbedder, gold, http_server, videos
@@ -15,7 +16,6 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from tuberia_agent.library import contract
-from tuberia_agent.library.server import create_server
 from tuberia_agent.library.snapshot import SnapshotLibrary
 from tuberia_agent.ports import LibraryError
 
@@ -79,10 +79,13 @@ class _ByKey:
     def __init__(self, accounts: Mapping[str, Any]) -> None:
         self._accounts = accounts
 
-    def __getattr__(self, tool: str) -> Any:
+    def current(self) -> Any:
         token = get_access_token()
         assert token is not None
-        return getattr(self._accounts[token.token], tool)
+        return self._accounts[token.token]
+
+    def __getattr__(self, tool: str) -> Any:
+        return getattr(self.current(), tool)
 
 
 @dataclass
@@ -97,8 +100,12 @@ class AccountServer:
 
 @contextmanager
 def account_server(accounts: Mapping[str, Any], *, port: int = 0) -> Iterator[AccountServer]:
-    """Serve one account for each key. A `Problem` in place of an account is answered before MCP starts."""
-    server = create_server(_ByKey(accounts))  # type: ignore[arg-type]
+    """Serve one account for each key. A `Problem` in place of an account is answered before MCP starts.
+
+    A `FakeTuberia` can also follow, summarize and ask.
+    """
+    by_key = _ByKey(accounts)
+    server = serve(by_key, by_key.current)
     server.auth = StaticTokenVerifier(tokens={key: {"client_id": key, "scopes": []} for key in accounts})
     seen = AccountServer()
     inner: ASGIApp = server.http_app(stateless_http=True, json_response=True)

@@ -37,7 +37,7 @@ from streamlit.testing.v1 import AppTest
 
 from tuberia_agent import bootstrap
 from tuberia_agent.ui import connect as connect_page
-from tuberia_agent.ui.page import ACCOUNT_EXAMPLES, EXAMPLES
+from tuberia_agent.ui.examples import ACCOUNT_EXAMPLES, EXAMPLES
 from tuberia_agent.ui.state import Session
 
 CONNECT = "Connect your TuberIA"
@@ -101,7 +101,7 @@ def everything(at: AppTest) -> str:
 def test_the_first_screen_offers_both_ways_and_hides_nothing(world: pytest.MonkeyPatch) -> None:
     at = start()
     assert {"Open the demo", CONNECT} <= set(labels(at))
-    assert "Write the brief" not in labels(at)
+    assert "Send the request" not in labels(at)
     assert "The demo library" in page(at)
     assert "12 videos from 9 channels" in page(at)
     assert all(example.shows in page(at) for example in EXAMPLES)
@@ -109,7 +109,7 @@ def test_the_first_screen_offers_both_ways_and_hides_nothing(world: pytest.Monke
 
 def test_any_code_of_the_list_opens_the_demo(world: pytest.MonkeyPatch) -> None:
     for code in ("open", "sesame"):
-        assert "Write the brief" in labels(unlock(start(), code))
+        assert "Send the request" in labels(unlock(start(), code))
 
 
 def test_a_wrong_code_says_so_and_then_makes_every_session_wait(world: pytest.MonkeyPatch) -> None:
@@ -135,7 +135,7 @@ def test_without_a_code_the_demo_is_closed_and_only_the_connection_is_offered(
 def test_development_can_open_the_demo_without_a_code(world: pytest.MonkeyPatch) -> None:
     world.delenv("APP_ACCESS_CODE")
     world.setenv("DEMO_WITHOUT_CODE", "true")
-    assert "Write the brief" in labels(start())
+    assert "Send the request" in labels(start())
 
 
 def test_without_a_model_key_no_way_is_offered(world: pytest.MonkeyPatch) -> None:
@@ -157,9 +157,18 @@ def test_the_account_of_the_owner_is_never_lent(world: pytest.MonkeyPatch, tuber
 
 
 def test_before_connecting_the_page_says_what_it_needs_and_what_leaves(world: pytest.MonkeyPatch) -> None:
+    world.setenv("ACCOUNT_CHANGES", "true")
     at = press(start(), CONNECT)
     text = page(at)
-    for said in ("channels:read", "summaries:read", "MCP access", "Settings, then Developer", "OpenRouter"):
+    for said in (
+        "channels:read",
+        "summaries:read",
+        "channels:write",
+        "summaries:create",
+        "MCP access",
+        "Settings, then Developer",
+        "OpenRouter",
+    ):
         assert said in text
     assert "sends it only to 127.0.0.1:" in text
     assert "Reloading the page or disconnecting forgets it" in text
@@ -175,7 +184,7 @@ def test_a_connected_visitor_sees_and_asks_their_own_library(world: pytest.Monke
     assert "Ana: Bread at home" in text
     assert "Connected to your TuberIA, with 2 channels." in text
     assert "This run is not recorded." in text
-    assert {ACCOUNT_EXAMPLES[0].text, "Disconnect", "Write the brief"} <= set(labels(at))
+    assert {ACCOUNT_EXAMPLES[0].text, "Disconnect", "Send the request"} <= set(labels(at))
     assert EXAMPLES[0].text not in labels(at)
     at = ask(at, "How is bread made?")
     assert "The video says it: Ana: Bread at home" in page(at)
@@ -230,11 +239,19 @@ def test_an_unexpected_error_while_connecting_shows_and_logs_no_detail(
     assert "secret detail" not in page(at) + caplog.text
 
 
-def test_an_empty_account_spends_no_run(world: pytest.MonkeyPatch) -> None:
+def test_an_empty_account_that_can_only_be_read_spends_no_run(world: pytest.MonkeyPatch) -> None:
     at = connect(start(), NEW)
     assert "Your TuberIA has no summaries to read yet." in page(at)
     assert "You do not follow any channel." in page(at)
-    assert "Write the brief" not in labels(at)
+    assert "Send the request" not in labels(at)
+
+
+def test_an_empty_account_can_still_follow_its_first_channel(world: pytest.MonkeyPatch) -> None:
+    world.setenv("ACCOUNT_CHANGES", "true")
+    at = connect(start(), NEW)
+    assert "Your TuberIA has no summaries to read yet." in page(at)
+    assert "You can already follow a channel or summarize a video." in page(at)
+    assert "Send the request" in labels(at)
 
 
 def test_without_search_by_meaning_the_page_and_the_steps_say_so(world: pytest.MonkeyPatch) -> None:
@@ -292,7 +309,7 @@ def test_disconnecting_forgets_the_runs_on_the_account_and_keeps_the_demo(world:
     at = press(at, "Disconnect")
     assert labels(at).count("What the bread says") == 1
     assert "Ana" not in page(at) + repr(vars(at.session_state["session"]))
-    assert "Write the brief" in labels(at), "the demo stays open"
+    assert "Send the request" in labels(at), "the demo stays open"
     assert CONNECT in labels(at)
 
 
@@ -316,7 +333,7 @@ def test_a_question_for_an_account_that_has_gone_never_runs_on_the_demo(world: p
     """The demo can be traced, also in public. The click was made beside a promise that it is not."""
     at = connect(unlock(start(), "open"), ANA)
     at.text_area(key="question").input("Something private?")
-    send = next(button for button in at.button if button.label == "Write the brief")
+    send = next(button for button in at.button if button.label == "Send the request")
     st.cache_resource.clear()
     at = healthy(send.click().run())
     assert at.session_state["session"].started == 0
@@ -379,9 +396,9 @@ def test_an_account_has_its_own_limit_in_every_session(world: pytest.MonkeyPatch
     press(ask(at, "How is bread made?"), "New request")
     again = connect(start(), ANA)
     assert "Your TuberIA key has reached its limit of runs for today." in page(again)
-    assert "Write the brief" not in labels(again)
-    assert "Write the brief" in labels(connect(start(), LUIS))
-    assert "Write the brief" in labels(unlock(start(), "open"))
+    assert "Send the request" not in labels(again)
+    assert "Send the request" in labels(connect(start(), LUIS))
+    assert "Send the request" in labels(unlock(start(), "open"))
 
 
 def test_the_whole_app_has_a_limit_for_both_ways_in(world: pytest.MonkeyPatch) -> None:

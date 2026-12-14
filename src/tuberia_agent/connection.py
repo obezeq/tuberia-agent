@@ -19,7 +19,7 @@ from uuid import uuid4
 
 from pydantic import SecretStr
 
-from tuberia_agent.ports import Library, LibraryError, Researcher
+from tuberia_agent.ports import ActionDesk, Library, LibraryError, Researcher
 from tuberia_agent.ui.overview import LibraryOverview
 
 NEWEST = 25
@@ -75,10 +75,14 @@ class Connection:
     """Whether search by meaning answered. Without it the agent searches by words and says so."""
     library: AccountLibrary = field(repr=False)
     researcher: Researcher = field(repr=False)
+    desk: ActionDesk | None = field(default=None, repr=False)
+    """Where the person confirms changes to this account."""
     id: str = field(default_factory=lambda: uuid4().hex)
 
     def close(self) -> None:
         """Returns at once: ending the session talks to the server, and the caller may serve every visitor."""
+        if self.desk:
+            self.desk.close()  # first, so nothing is sent to an account that is being forgotten
         Thread(target=self.library.close, name="close-account", daemon=True).start()
 
 
@@ -88,14 +92,17 @@ class Connector:
     def __init__(
         self,
         open_library: Callable[[SecretStr], AccountLibrary],
-        build_researcher: Callable[[Library], Researcher],
+        build_agent: Callable[[AccountLibrary], tuple[Researcher, ActionDesk | None]],
         *,
         host: str,
+        changes: bool = False,
     ) -> None:
         self.host = host
         """Where keys are sent, to say it on the page."""
+        self.changes = changes
+        """Whether a person can change their account from here, to say it on the page."""
         self._open_library = open_library
-        self._build_researcher = build_researcher
+        self._build_agent = build_agent
         self._salt = secrets.token_bytes(32)
 
     def connect(self, typed: SecretStr) -> Connection:
@@ -107,12 +114,14 @@ class Connector:
         try:
             with library.impatient():
                 overview, by_meaning = _look(library)
+            researcher, desk = self._build_agent(library)
             return Connection(
                 account=hmac.new(self._salt, secret.encode(), hashlib.sha256).hexdigest(),
                 overview=overview,
                 by_meaning=by_meaning,
                 library=library,
-                researcher=self._build_researcher(library),
+                researcher=researcher,
+                desk=desk,
             )
         except BaseException:
             Thread(target=library.close, name="close-account", daemon=True).start()
@@ -158,6 +167,10 @@ class Account:
     @property
     def host(self) -> str:
         return self._connector.host
+
+    @property
+    def changes(self) -> bool:
+        return self._connector.changes
 
     @property
     def connection(self) -> Connection | None:

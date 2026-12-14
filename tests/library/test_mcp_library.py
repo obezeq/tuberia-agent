@@ -19,6 +19,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
+from tuberia_agent.library import contract
 from tuberia_agent.library.client import McpLibrary, live_target
 from tuberia_agent.library.server import create_server
 from tuberia_agent.ports import LibraryError
@@ -77,6 +78,32 @@ def test_channels_are_read_once_page_by_page() -> None:
     with opened(server.server) as library:
         assert len(library.info().channels) == len(library.info().channels) == 2
     assert server.calls == [{"limit": 100}, {"limit": 100, "cursor": "next"}]
+
+
+def test_channels_can_be_read_again_after_a_change() -> None:
+    page = EXAMPLES["list_followed_channels"]
+    server = Scripted(page, {"channels": []})
+    with opened(server.server) as library:
+        assert len(library.info().channels) == 1
+        assert library.channels() == ()
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        "RATE_LIMITED: Too many requests. Retry in 1 s.",
+        "INTERNAL_ERROR: Something broke.",
+        "SERVICE_UNAVAILABLE: Try later.",
+    ],
+)
+def test_a_call_that_changes_something_is_never_sent_again(error: str) -> None:
+    server = Scripted(*[ToolError(error)] * 3)
+    waits: list[float] = []
+    with opened(server.server, waits) as library, pytest.raises(LibraryError) as caught:
+        library.call_once("follow_channel", contract.ChannelList, timeout_sec=5, channel="@a", notify=None)
+    assert str(caught.value) == error
+    assert server.calls == [{"channel": "@a"}]
+    assert waits == []
 
 
 @pytest.mark.parametrize(

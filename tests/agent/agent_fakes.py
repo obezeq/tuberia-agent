@@ -11,6 +11,7 @@ from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from pydantic import Field
 
+from tuberia_agent.domain.answer import AnswerPart, CitedMoment, QuickAnswer
 from tuberia_agent.domain.brief import Claim, Support, Verdict
 from tuberia_agent.domain.evidence import (
     Channel,
@@ -22,6 +23,7 @@ from tuberia_agent.domain.evidence import (
     Video,
     VideoSummary,
 )
+from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import RunResult
 from tuberia_agent.ports import LibraryError
 
@@ -75,6 +77,11 @@ class FakeLibrary:
 
     def latest(self, *, days: int, channel: str | None = None, limit: int = 50) -> list[Video]:
         return [summary.video for summary in self.summaries.values()]
+
+    def latest_summaries(
+        self, *, days: int, channel: str | None = None, limit: int = 20
+    ) -> list[VideoSummary]:
+        return list(self.summaries.values())[:limit]
 
     @staticmethod
     def _hits(hits: Sequence[SearchHit] | LibraryError) -> list[SearchHit]:
@@ -191,3 +198,24 @@ class FakeTracer:
 
     def score_review(self, trace_id: str | None, approved: bool, note: str) -> None:
         self.reviews.append((trace_id, approved, note))
+
+
+_video = video  # `ask` has an argument with that name
+
+
+class FakeQuickAnswers:
+    """Records every question, and gives one fixed answer or raises the scripted error."""
+
+    def __init__(self, error: LibraryError | None = None) -> None:
+        self.error = error
+        self.asked: list[tuple[str, Language]] = []
+
+    def ask(
+        self, question: str, *, language: Language, video: str | None = None, channel: str | None = None
+    ) -> QuickAnswer:
+        self.asked.append((question, language))
+        if self.error:
+            raise self.error
+        part = AnswerPart(text="Yes, for 20 minutes.", cites=(1,))
+        moment = CitedMoment(number=1, video=_video("naps"), start_sec=120)
+        return QuickAnswer(question=question, parts=(part,), moments=(moment,), covered=True, left_today=4)

@@ -73,6 +73,9 @@ class VideoSummary(Frozen):
 class Channel(Frozen):
     channel_id: str
     title: str
+    youtube_id: str | None = None
+    handle: str | None = None
+    url: str | None = None
 
 
 class LibraryInfo(Frozen):

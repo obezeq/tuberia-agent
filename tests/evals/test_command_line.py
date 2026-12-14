@@ -5,12 +5,14 @@ import json
 from pathlib import Path
 
 import pytest
-from eval_fakes import FakeResearcher, brief, run
+from eval_fakes import FakeResearcher, answered, brief, run
 from typer.testing import CliRunner
 
+from tuberia_agent.domain.answer import LatestList
 from tuberia_agent.domain.brief import Claim, Support, Verdict
 from tuberia_agent.domain.evidence import Evidence
 from tuberia_agent.evals import __main__ as command_line
+from tuberia_agent.evals import routing
 from tuberia_agent.evals.retrieval import Row, load_questions, render
 from tuberia_agent.evals.runner import load_run
 from tuberia_agent.evals.tasks import load_cases
@@ -30,9 +32,12 @@ class YesJudge:
 def call(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-untyped-def]
     monkeypatch.chdir(tmp_path)
     request = load_cases(DATA / "evals/tasks.json")[0].request
+    latest = next(c for c in routing.load_cases(DATA / "evals/routing.json") if c.id == "new-this-week-es")
+    week = LatestList(as_of="2026-12-12", days=7, channel=None, items=())
     made = {
         "agent": FakeResearcher({request: run(brief(("The person is in control.", "LCEmiRjPEtQ")))}),
         "judge": YesJudge(),
+        "router": FakeResearcher({latest.request: [answered(week)]}),
     }
     monkeypatch.setattr(command_line, "build", made.__getitem__)
 
@@ -58,6 +63,20 @@ def test_an_unknown_case_stops_before_anything_is_paid(call) -> None:  # type: i
     call(
         "agent", "--data-dir", str(DATA), "--researcher", "agent", "--label", "x", "--case", "nope", ok=False
     )
+
+
+def test_routing_runs_the_cases_of_one_mode_in_their_language(call, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    common = ("routing", "--data-dir", str(DATA), "--researcher", "router", "--mode", "demo")
+
+    shown = call(*common, "--case", "new-this-week-es", "--label", "routes")
+
+    assert "new-this-week-es #1: ok" in shown
+    assert load_run(tmp_path / "var/evals/routes.json").setup["mode"] == "demo"
+    call(*common, "--case", "channels-now", "--label", "other", ok=False)
+
+
+def test_connected_routing_needs_an_agent_with_a_fake_account(call) -> None:  # type: ignore[no-untyped-def]
+    assert "has no account" in call("routing", "--mode", "connected", "--label", "x", ok=False)
 
 
 def test_kept_verdicts_give_the_same_threshold_report(call) -> None:  # type: ignore[no-untyped-def]

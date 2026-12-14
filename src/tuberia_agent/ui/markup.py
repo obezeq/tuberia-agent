@@ -3,11 +3,22 @@
 Every text that enters a tag goes through `esc`, and only `link_html` writes an address from outside.
 """
 
+import re
 from collections.abc import Iterable, Sequence
 from html import escape as esc
 
 from tuberia_agent.domain.evidence import Evidence, Passage, PassageKind
 from tuberia_agent.ui.labels import exact_words, moment_label, passage_text, safe_url
+
+_INVISIBLE = re.compile(
+    r"[\u200b\u200e\u200f\u061c\u2060\ufeff\u202a-\u202e\u2066-\u2069\x00-\x08\x0e-\x1f\x7f]"
+)
+"""Characters that hide, or that turn the text after them around. Not the joiners of an emoji."""
+
+
+def visible(html: str) -> str:
+    """Without the characters that could make one name or address look like another."""
+    return _INVISIBLE.sub("", html)
 
 
 def link_html(url: str, label: str, *, css: str = "", name: str = "") -> str:
@@ -61,6 +72,19 @@ def proofs_html(cited: Iterable[Evidence]) -> str:
             f'<p class="tr-said">{esc(passage_text(passage))}</p></div></li>'
         )
     return f'<ul class="tr-proofs">{"".join(items)}</ul>'
+
+
+def points_html(passages: Iterable[Passage]) -> str:
+    """Passages of one video that is already named above them, each with its time."""
+    items = []
+    for passage in passages:
+        who = f'<p class="tr-small tr-quiet">{esc(_kind(passage))}</p>'
+        items.append(
+            f"<li>{moment_html(passage, css='tr-jump')}<div>"
+            f'<p class="tr-said">{esc(passage_text(passage))}</p>'
+            f"{who if passage.kind is PassageKind.QUOTE else ''}</div></li>"
+        )
+    return f'<ul class="tr-proofs tr-points">{"".join(items)}</ul>'
 
 
 def _by_video(passages: Sequence[Passage]) -> list[Passage]:

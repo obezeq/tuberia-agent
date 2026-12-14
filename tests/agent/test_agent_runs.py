@@ -75,8 +75,8 @@ class Bench:
             **options,
         )
 
-    def run(self) -> tuple[list[RunEvent], RunResult]:
-        *steps, result = self.researcher.run(QUESTION, session_id="s1")
+    def run(self, request: str = QUESTION) -> tuple[list[RunEvent], RunResult]:
+        *steps, result = self.researcher.run(request, session_id="s1")
         assert isinstance(result, RunResult)
         assert not any(isinstance(step, RunResult) for step in steps)
         assert self.tracer.finished == [result.model_copy(update={"trace_url": None})]
@@ -153,7 +153,9 @@ def test_the_model_sees_only_our_tools_and_reads_the_skill() -> None:
     _, result = bench.run()
 
     ours = ["search_library", "get_summary", "list_recent", "check_brief", "save_brief"]
-    assert sorted(bench.model.offered[0]) == sorted(["read_file", *ours])
+    answers = ["show_channels", "show_latest", "show_summary", "show_moments", "ask_tuberia", "explain_limit"]
+    proposals = ["propose_follow", "propose_summary"]
+    assert sorted(bench.model.offered[0]) == sorted(["read_file", *ours, *answers, *proposals])
     skill, write = bench.answers()
     assert "check_brief" in skill.text
     assert write.status == "error"
@@ -450,11 +452,11 @@ def test_a_model_error_still_ends_with_one_result() -> None:
 
 
 def test_a_passing_network_error_is_retried() -> None:
-    bench = Bench(httpx.ReadTimeout("slow"), call("search_library", query="naps"), DONE)
+    bench = Bench(httpx.ReadTimeout("slow"), call("search_library", query="naps"), DONE, DONE)
 
     _, result = bench.run()
 
-    assert result.usage.model_calls == 2
+    assert result.usage.model_calls == 3
     assert "error" not in result.message
 
 
@@ -537,3 +539,55 @@ def test_a_person_reviews_the_brief_and_the_trace_hears_about_it() -> None:
     assert bench.tracer.reviews == [(result.trace_id, True, "Good.")]
     with pytest.raises(LookupError):
         bench.researcher.review("missing", approved=True)
+
+
+def test_a_model_that_only_talks_is_asked_once_to_finish() -> None:
+    nothing = call("check_brief", draft={"title": "Naps", "not_covered": ["Marathon training"]})
+    search = call("search_library", query="marathon")
+    talks = AIMessage("I could not find anything about that.")
+    bench = Bench(search, search, talks, nothing, save_last_checked, DONE)
+
+    _, result = bench.run()
+
+    assert result.outcome is Outcome.SAVED_NOT_COVERED
+    assert "Finish with a tool" in str(bench.model.calls[3][-1].content)
+
+
+def test_a_model_that_keeps_talking_ends_the_run() -> None:
+    bench = Bench(AIMessage("Hello."), AIMessage("Hello again."))
+
+    _, result = bench.run()
+
+    assert result.outcome is Outcome.INCOMPLETE
+    assert len(bench.model.calls) == 2
+
+
+def test_before_the_last_check_stubborn_claims_are_dropped_and_the_rest_is_saved() -> None:
+    good = ("A nap of 20 minutes helps.", ["E1"])
+    bench = Bench(
+        call("search_library", query="naps"),
+        draft(good, ("Naps cure everything.", ["E1"])),
+        draft(good, ("Naps cure most things.", ["E1"])),
+        draft(good),
+        save_last_checked,
+        DONE,
+        judge=FakeJudge(reject="cure"),
+    )
+
+    _, result = bench.run()
+
+    first, second = (answer.text for answer in bench.answers()[1:3])
+    assert "Repair only these" in first
+    assert "delete them, keep every other claim word for word" in second
+    assert result.outcome is Outcome.SAVED
+    assert result.brief is not None
+    assert [claim.text for claim in result.brief.draft.claims] == [good[0]]
+
+
+def test_a_brief_is_not_emptied_to_pass_its_last_check() -> None:
+    bad = draft(("Naps cure everything.", ["E1"]))
+    bench = Bench(call("search_library", query="naps"), bad, bad, DONE, DONE, judge=FakeJudge(reject="cure"))
+
+    bench.run()
+
+    assert "delete them" not in bench.answers()[2].text

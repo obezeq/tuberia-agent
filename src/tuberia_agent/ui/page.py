@@ -1,7 +1,6 @@
 """The page: choose a library, ask, watch, read, decide. All state lives in the Streamlit session."""
 
 import logging
-from dataclasses import dataclass
 from html import escape as esc
 from pathlib import Path
 
@@ -9,10 +8,16 @@ import streamlit as st
 
 from tuberia_agent.budget import Limit
 from tuberia_agent.connection import Connection
+from tuberia_agent.domain.action import Proposal
+from tuberia_agent.domain.answer import LimitTopic, NotAvailable, SummaryView
 from tuberia_agent.domain.brief import Brief
 from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Outcome, RunResult
+from tuberia_agent.ui.action_texts import ready_text
+from tuberia_agent.ui.actions import BACK, confirming_view, decide_view, go_on, proposal_of, ready_result
+from tuberia_agent.ui.answers import Shown, answer_html, not_available_html
 from tuberia_agent.ui.connect import connect_button, connect_view, connecting_view, disconnect_button
+from tuberia_agent.ui.examples import EXAMPLES, Example, examples_for
 from tuberia_agent.ui.export import file_name, plain, to_markdown
 from tuberia_agent.ui.labels import count, language_label, time_label
 from tuberia_agent.ui.markup import note_html
@@ -27,6 +32,7 @@ from tuberia_agent.ui.render import (
     run_html,
 )
 from tuberia_agent.ui.state import (
+    DEMO,
     MAX_RUNS,
     App,
     Asked,
@@ -50,40 +56,6 @@ from tuberia_agent.ui.tapes import (
 
 MAX_REQUEST_CHARS = 600
 MAX_NOTE_CHARS = 500
-BACK = "Back to your runs"
-
-
-@dataclass(frozen=True)
-class Example:
-    text: str
-    shows: str
-    language: Language | None = None
-    """None keeps the language that is chosen."""
-
-
-EXAMPLES = (
-    Example(
-        "Compare what Karpathy and Kurzgesagt say about letting AI work without supervision.",
-        "Compares two videos",
-        Language.ENGLISH,
-    ),
-    Example(
-        "Prepárame un informe en español sobre Jev: precio, puntos fuertes y fallos.",
-        "Reports on one video, in Spanish",
-        Language.SPANISH,
-    ),
-    Example(
-        "What do the videos recommend eating to control type 2 diabetes?",
-        "Shows what happens when the agent finds no answer",
-        Language.ENGLISH,
-    ),
-)
-
-# Fixed texts on purpose. A title from the library would reach the agent as the words of the person.
-ACCOUNT_EXAMPLES = (
-    Example("What are the main points of my newest videos?", "Reads the newest summaries"),
-    Example("On what do the channels I follow disagree?", "Compares several channels"),
-)
 
 _RECORDING_NOTICE: dict[Recording, str] = {
     "public": "Your question and the whole run will be published: anyone with the link can read them. "
@@ -128,15 +100,20 @@ def render_page(app: App) -> None:
             view.empty()
             _run(app, session, space, asked.question)
             return
+    item = session.shown
+    if item and item.confirming:
+        view.empty()
+        _confirming(app, item)
+        return
     with view.container():
         if account and session.connecting:
             connect_view(app, session, account)
-        elif session.opened is None:
+        elif item is None:
             _ask(app, session, space)
-        elif (item := session.finished[session.opened]).result.brief is None:
-            _stopped(app, session, item)
-        else:
+        elif item.result.brief is not None:
             _read(app, session, item, item.result.brief)
+        else:
+            _without_a_brief(app, session, item)
 
 
 def _may_start(app: App, session: Session, space: Space) -> bool:
@@ -193,20 +170,21 @@ def _ask(app: App, session: Session, space: Space | None) -> None:
         with st.container(key="left"):
             # A new name moves the page to its top, where an example has just filled the request.
             view = f"{space.id if space else 'choose'}-{len(session.finished)}-{session.examples_used}"
-            what = "a library of AI-written video summaries"
+            whose, what = "these", "a library of AI-written video summaries"
             connected = ""
             if space and space.connection:
                 channels = count(len(space.connection.overview.info.channels), "channel")
-                what = "your summaries"
+                whose, what = "your", "your summaries"
                 connected = f'<span data-tr-say="1">Connected to your TuberIA, with {channels}.</span> '
             st.html(
-                f'<h1 class="tr-head" tabindex="-1" data-tr-focus="ask-{view}">What should the brief answer?'
-                f'</h1><p class="tr-why">{connected}An AI agent reads {what}, has each claim checked against '
-                "its evidence, and leaves you a draft to approve or reject.</p>"
+                f'<h1 class="tr-head" tabindex="-1" data-tr-focus="ask-{view}">What do you need from {whose} '
+                f'videos?</h1><p class="tr-why">{connected}An AI agent looks things up in {what}, or '
+                "writes you a brief: each claim checked against its evidence, for you to approve or reject."
+                "</p>"
             )
             if session.crashed:
                 _notice(
-                    "The run stopped because of an error, and no brief came back.",
+                    "The run stopped because of an error, and nothing came back.",
                     "Your request is still here, so you can send it again." if session.runs_left else "",
                 )
             if session.connected and not (space and space.connection):
@@ -217,7 +195,7 @@ def _ask(app: App, session: Session, space: Space | None) -> None:
                 )
             if not app.model_ready:
                 _notice(
-                    "This app has no model key, so it cannot write a brief.",
+                    "This app has no model key, so it cannot answer.",
                     "Set OPENROUTER_API_KEY in the environment or the app secrets, then restart it.",
                 )
             elif space is None:
@@ -256,7 +234,8 @@ def _choose(app: App, session: Session) -> None:
 
 def _ask_or_say_why_not(app: App, session: Session, space: Space) -> None:
     limit = app.budget.reached(space.account) if app.budget else None
-    if space.connection and not space.connection.overview.videos:
+    empty = space.connection is not None and not space.connection.overview.videos
+    if empty and space.connection and not space.desk:
         follows = space.connection.overview.info.channels
         _notice(
             "Your TuberIA has no summaries to read yet.",
@@ -272,6 +251,12 @@ def _ask_or_say_why_not(app: App, session: Session, space: Space) -> None:
         told = f"{who} reached its limit of runs for today."
         _notice(told, "It starts again at midnight UTC.", kind="plain")
     else:
+        if empty:
+            _notice(
+                "Your TuberIA has no summaries to read yet.",
+                "You can already follow a channel or summarize a video.",
+                kind="plain",
+            )
         _request(app, session, space)
 
 
@@ -298,22 +283,27 @@ def _request(app: App, session: Session, space: Space) -> None:
             "Your request",
             key="question",
             height=136,
-            placeholder="Ask about one video, or compare several",
+            placeholder="Ask, look something up, or name a channel to follow"
+            if space.desk
+            else "Ask, compare, or look something up",
             label_visibility="collapsed",
         )
         with st.container(key="send", horizontal=True, vertical_alignment="center"):
             language = st.selectbox(
-                "Write it in", languages, key="language", format_func=language_label, filter_mode=None
+                "Answer in", languages, key="language", format_func=language_label, filter_mode=None
             )
             # Named after the library, so a click made for one is not taken as a click for another.
-            asked = st.button("Write the brief", type="primary", key=f"write-{space.id}")
+            asked = st.button("Send the request", type="primary", key=f"write-{space.id}")
         session.language = language
         fixed = "This replay has fixed texts, so the language does not change them."
-        spoken = f"The brief will be written in {language.english_name}."
+        spoken = (
+            f"Briefs and answers will be in {language.english_name}. Lists and summaries stay as they are in "
+            "the library."
+        )
         left = min(session.runs_left, app.budget.left(space.account)) if app.budget else session.runs_left
         st.html(
             f'<p class="tr-tongue">{fixed if app.scripted else spoken}</p>'
-            '<p class="tr-small tr-quiet">It takes a minute or two. You approve or reject the result. '
+            '<p class="tr-small tr-quiet">A brief takes a minute or two. '
             f"{count(left, 'run')} left in this session.</p>"
         )
         if space.connection:
@@ -324,13 +314,13 @@ def _request(app: App, session: Session, space: Space) -> None:
         if len(question) > MAX_REQUEST_CHARS:
             _too_long("request", question, MAX_REQUEST_CHARS)
         elif asked and not question:
-            _notice("Write what the brief should answer first.")
+            _notice("Write your request first.")
         elif asked:
             session.pending = Asked(question, space.id)
             st.rerun()
     st.html('<h2 class="tr-sub">Try one of these</h2>')
     with st.container(key="examples"):
-        for example in ACCOUNT_EXAMPLES if space.connection else EXAMPLES:
+        for example in examples_for(space):
             st.button(example.text, type="tertiary", on_click=_fill, args=(session, example))
             st.html(f'<p class="tr-small tr-quiet">{example.shows}</p>')
 
@@ -354,17 +344,13 @@ def _browser_language() -> Language:
 
 def _fill(session: Session, example: Example) -> None:
     session.examples_used += 1
-    st.session_state["question"] = example.text
+    st.session_state["question"] = example.fills or example.text
     if example.language:
         st.session_state["language"] = example.language
 
 
 def _open(session: Session, index: int | None) -> None:
     session.opened = index
-
-
-def _new(session: Session) -> None:
-    session.opened, session.question = None, ""
 
 
 def _again(session: Session, item: Finished) -> None:
@@ -424,10 +410,14 @@ def _run(app: App, session: Session, space: Space, question: str) -> None:
 # Read and decide
 
 
-def _read(app: App, session: Session, item: Finished, brief: Brief) -> None:
+def _back(session: Session) -> None:
     with st.container(key="back"):
         back = "New request" if session.runs_left else BACK
-        st.button(back, type="tertiary", on_click=_new, args=(session,), key="new")
+        st.button(back, type="tertiary", on_click=session.ask, args=("",), key="new")
+
+
+def _read(app: App, session: Session, item: Finished, brief: Brief) -> None:
+    _back(session)
     result, language = item.result, item.written_in
     st.html(
         brief_html(
@@ -503,7 +493,87 @@ def _decide(app: App, item: Finished, brief: Brief) -> None:
     st.rerun()
 
 
-# A run that left no brief
+# An answer that is not a brief
+
+
+def _without_a_brief(app: App, session: Session, item: Finished) -> None:
+    answer = item.result.answer
+    if answer is None:
+        _stopped(app, session, item)
+    elif isinstance(answer, Proposal):
+        if (made := ready_result(item)) and made.summary:
+            note = note_html("good", "The summary is ready.", ready_text(made), role="status")
+            _answered(app, session, item, SummaryView(summary=made.summary), note)
+            return
+        with st.container(key="desk"):
+            with st.container(key="left"):
+                space = space_of(app, item)
+                decide_view(session, item, answer, space.desk if space else None)
+            _library_beside(app, item)
+    elif isinstance(answer, NotAvailable):
+        _not_available(app, session, item, answer)
+    else:
+        _answered(app, session, item, answer)
+
+
+def _confirming(app: App, item: Finished) -> None:
+    space, proposal = space_of(app, item), proposal_of(item)
+    if proposal is None or space is None or space.desk is None:
+        # The account ended after the click. Without results nothing was sent, and the page says so.
+        item.confirming = False
+        st.rerun()
+        return
+    with st.container(key="desk"):
+        left = st.container(key="left")
+        _library_beside(app, item)
+        with left:  # last, because it waits for TuberIA and then draws the page again
+            confirming_view(item, proposal, space.desk)
+
+
+def _answered(app: App, session: Session, item: Finished, answer: Shown, note: str = "") -> None:
+    _back(session)
+    overview = _overview(space_of(app, item))
+    st.html(
+        answer_html(
+            answer,
+            question=item.result.question,
+            run_id=f"{item.result.run_id}{'-made' if note else ''}",
+            connected=item.space != DEMO,
+            chapters=overview.chapters if overview else None,
+            note=note,
+            made=_how_it_went(item),
+        )
+    )
+    with st.container(key="after"):
+        go_on(session, item, video=answer.summary.video if isinstance(answer, SummaryView) else None)
+
+
+def _not_available(app: App, session: Session, item: Finished, answer: NotAvailable) -> None:
+    with st.container(key="desk"):
+        with st.container(key="left"):
+            st.html(not_available_html(answer, question=item.result.question, run_id=item.result.run_id))
+            if answer.topic is LimitTopic.NEEDS_ACCOUNT and app.account:
+                connect_button(session, key="connect-for-this", kind="primary")
+            go_on(session, item, also="Change the request")
+        _library_beside(app, item)
+
+
+def _library_beside(app: App, item: Finished) -> None:
+    with st.container(key="library"):
+        overview = _overview(space_of(app, item))
+        st.html(library_html(overview, tapes(item.steps)) if overview else your_library_html())
+
+
+def _how_it_went(item: Finished) -> tuple[str, str]:
+    """A label and the steps of the run. Both are empty when there were none."""
+    if not item.steps:
+        return "", ""
+    result = item.result
+    steps = f"{run_html(result.usage, result.trace_url)}{steps_html(item.steps)}"
+    return f"What the agent did, in {count(len(item.steps), 'step')}", steps
+
+
+# A run that left nothing
 
 
 def _stopped(app: App, session: Session, item: Finished) -> None:
@@ -533,12 +603,9 @@ def _stopped(app: App, session: Session, item: Finished) -> None:
             else:
                 matches = seen(step for step in item.steps if step.tool == "search_library")
                 found = leads_html(matches.values())
-            if item.steps:
-                found += (
-                    '<details class="tr-made"><summary>What the agent did, in '
-                    f"{count(len(item.steps), 'step')}</summary>{run_html(result.usage, result.trace_url)}"
-                    f"{steps_html(item.steps)}</details>"
-                )
+            label, steps = _how_it_went(item)
+            if steps:
+                found += f'<details class="tr-made"><summary>{label}</summary>{steps}</details>'
             if found:
                 st.html(found)
         with st.container(key="library"):
@@ -549,8 +616,13 @@ def _stopped(app: App, session: Session, item: Finished) -> None:
 
 def _label(item: Finished) -> str:
     """Button labels are read as Markdown."""
-    brief = item.result.brief
-    return plain(brief.draft.title if brief else f"{item.result.question[:100]} (no brief)")
+    brief, asked = item.result.brief, item.result.question[:100]
+    if brief:
+        return plain(brief.draft.title)
+    if proposal_of(item):
+        state = "confirmed" if item.results else "cancelled" if item.cancelled else "not confirmed"
+        return plain(f"{asked} ({state})")
+    return plain(asked if item.result.answer else f"{asked} (no brief)")
 
 
 def _too_long(name: str, text: str, most: int) -> None:

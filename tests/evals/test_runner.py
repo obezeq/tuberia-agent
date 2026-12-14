@@ -1,12 +1,15 @@
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from eval_fakes import FakeResearcher, brief, run
 
-from tuberia_agent.domain.run import Usage
+from tuberia_agent.domain.answer import LimitTopic, NotAvailable
+from tuberia_agent.domain.run import Outcome, RunEvent, RunResult, StepFinished, StepStarted, Usage
 from tuberia_agent.evals.comparison import compare, summarise
 from tuberia_agent.evals.runner import SuiteRun, load_run, run_suite
-from tuberia_agent.evals.tasks import Case
+from tuberia_agent.evals.tasks import Case, grade
 
 CASES = [
     Case.model_validate({"id": name, "kind": "single", "lang": "en", "request": name, "outcome": "saved"})
@@ -16,7 +19,8 @@ GOOD = run(brief(("The field carries the energy.", "a")), usage=Usage(model_call
 
 
 def suite(tmp_path: Path, label: str, answers: dict[str, object], repeat: int = 1) -> SuiteRun:
-    return run_suite(FakeResearcher(answers), CASES, tmp_path / f"{label}.json", label=label, repeat=repeat)  # type: ignore[arg-type]
+    researcher = FakeResearcher(answers)  # type: ignore[arg-type]
+    return run_suite(researcher, CASES, tmp_path / f"{label}.json", grade=grade, label=label, repeat=repeat)
 
 
 def test_results_are_kept_in_a_file_that_reads_back_the_same(tmp_path: Path) -> None:
@@ -37,6 +41,38 @@ def test_a_run_that_raises_is_recorded_and_the_rest_still_run(tmp_path: Path) ->
     assert broken.error == "KeyError: 'first'"
     assert not broken.passed
     assert good.passed
+
+
+def test_a_run_that_raises_after_its_result_counts_as_failed(tmp_path: Path) -> None:
+    class BreaksLate(FakeResearcher):
+        def run(self, question: str, **options: Any) -> Iterator[RunEvent]:
+            yield from super().run(question, **options)
+            raise RuntimeError("the account was changed")
+
+    out = tmp_path / "late.json"
+    done = run_suite(BreaksLate({"first": GOOD}), CASES[:1], out, grade=grade, label="late")
+
+    [attempt] = done.attempts
+    assert all(attempt.checks.values())
+    assert attempt.error == "RuntimeError: the account was changed"
+    assert not attempt.passed
+    assert "| **Attempts that pass every check** | 0/1 |" in summarise(done)
+
+
+def test_the_tools_of_each_attempt_and_its_answer_are_kept(tmp_path: Path) -> None:
+    answer = NotAvailable(topic=LimitTopic.NEEDS_ACCOUNT)
+    events = [
+        StepStarted(step_id="1", tool="show_latest", detail=""),
+        StepFinished(step_id="1", tool="show_latest", detail="", ok=False),
+        StepStarted(step_id="2", tool="propose_follow", detail=""),
+        RunResult(run_id="r", question="first", outcome=Outcome.NOT_AVAILABLE, answer=answer),
+    ]
+
+    suite(tmp_path, "tools", {"first": events, "second": GOOD})
+
+    attempt = load_run(tmp_path / "tools.json").attempts[0]
+    assert attempt.tools == ("show_latest", "propose_follow")
+    assert attempt.answer == answer
 
 
 def test_paid_results_are_never_overwritten(tmp_path: Path) -> None:

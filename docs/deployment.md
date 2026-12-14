@@ -77,11 +77,22 @@ To remove the feature from the code, delete `ui/demo_door.py` with the tests tha
 
 A visitor needs no code: a TuberIA key with the permissions `channels:read` and `summaries:read`, on a plan with MCP access, opens their own library. Nothing has to be configured.
 
+With that key nothing in the account can change. A visitor who also wants to follow channels needs `channels:write`, and `summaries:create` to summarize new videos. Each change waits for their **Confirm**. **Changes are off by default**, and the app then only reads accounts. Turn them on with `ACCOUNT_CHANGES = "true"` in the secrets, after trying them once with an account of your own.
+
 - `TUBERIA_MCP_URL` is where the keys of your visitors are sent. Leave it out to use `https://tuberia.app/mcp`.
 - While the TuberIA site is a private preview, set `TUBERIA_PREVIEW_KEY` in the secrets. Visitors never see it.
 - Their runs are not sent to Langfuse, even when it is configured for the demo.
+- New summaries spend the credits of the visitor's TuberIA. The agent itself spends your OpenRouter credit.
 
-**This has been tested only against a local server.** Connect one real account yourself before you announce it.
+**All of this has been tested only against a local server with invented accounts.** Before you announce it, try one real account yourself, in this order:
+
+1. With a read-only key, ask which channels you follow and compare the number with TuberIA.
+2. With the same key, confirm a follow. It must be refused, name `channels:write` and change nothing.
+3. With a key that can write, follow one channel, press Confirm twice, and look in TuberIA: it must be there once.
+4. Summarize one short video that you want, and compare the credits before and after.
+5. Delete both keys in TuberIA.
+
+If something changes without Confirm, or the cost is not the one on the page, stop and do not announce it.
 
 ## Limits on spending
 
@@ -91,7 +102,7 @@ A visitor needs no code: a TuberIA key with the permissions `channels:read` and 
 | Runs for each connected key in a day | 10 | `RUNS_PER_ACCOUNT_PER_DAY` |
 | Runs of the whole app in a day | 100 | `RUNS_PER_DAY` |
 
-They are counted in memory, so a restart starts them again, and a new session gets 3 new runs. The credit limit on the key is the real protection.
+Every request counts as a run, also a list. Confirming a change does not. The limits are counted in memory, so a restart starts them again, and a new session gets 3 new runs. The credit limit on the key is the real protection.
 
 ## Public traces
 
@@ -110,7 +121,8 @@ Do this in a private browser window, so you see what a visitor sees:
 3. One question ends with a brief, or says clearly why there is none.
 4. A time link opens the video at that moment.
 5. Approve or reject works once, and the download opens.
-6. If traces are public, the link opens without signing in.
+6. "Follow @example" in the demo says that it needs an account.
+7. If traces are public, the link opens without signing in.
 
 ## Wake the app
 
@@ -127,6 +139,8 @@ Before a demonstration, open the app 15 minutes early and run one question. This
 | The page has no demo | `APP_ACCESS_CODE` is missing or empty. Add it and reboot the app |
 | In the demo, results say that search by meaning failed | The model is still downloading. Wait a minute and ask again |
 | A run ends without a brief | Read the reason on the page. If the key has no credit left, every run stops early |
+| "Your key does not have the permission" | The visitor creates a key with the permission that the page names and connects again |
+| "TuberIA gave no clear answer" | The change may have worked. Look in TuberIA before you ask again |
 | Earlier briefs are gone | Treat the disk of the host as temporary. Download the briefs you want to keep |
 
 ## Fallback: your laptop

@@ -1,7 +1,8 @@
 """A scripted Researcher for working on the interface. No model, judge or library call runs.
 
 The steps, verdicts and figures are invented to fill the screen. The passages come from the snapshot.
-Words in the request choose the ending: `unchecked`, `incomplete` and `crash` show the bad ones.
+Words in the request choose the ending: `unchecked`, `incomplete` and `crash` show the bad ones, `channels`
+gives a list, and `follow` something to confirm.
 """
 
 import time
@@ -11,6 +12,8 @@ from itertools import cycle
 from pathlib import Path
 from uuid import uuid4
 
+from tuberia_agent.domain.action import MAX_TARGETS, ActionKind, ActionResult, ActionStatus, Proposal
+from tuberia_agent.domain.answer import Answer, ChannelList
 from tuberia_agent.domain.brief import (
     Brief,
     BriefDraft,
@@ -38,11 +41,20 @@ class ScriptedResearcher:
     def __init__(self, data_dir: Path, *, pause: float = 0.7) -> None:
         self._pause = pause
         self._briefs: dict[str, Brief] = {}
-        self._passages = passages_of(data_dir, snapshot_overview(data_dir))
+        self._library = snapshot_overview(data_dir)
+        self._passages = passages_of(data_dir, self._library)
 
     def run(self, question: str, *, session_id: str, language: Language | None = None) -> Iterator[RunEvent]:
         """The scripts have one fixed text each, so `language` changes nothing. The page says so."""
         words = question.lower()
+        if "follow" in words:
+            yield from self._answer(question, "propose_follow", _proposal(words), Outcome.NEEDS_CONFIRMATION)
+            return
+        if "channels" in words:
+            info = self._library.info
+            listed = ChannelList(as_of=info.as_of, channels=info.channels)
+            yield from self._answer(question, "show_channels", listed, Outcome.ANSWERED)
+            return
         script = DIABETES if "diabet" in words else JEV if "jev" in words else OVERSIGHT
         draft, evidence = script.draft, script.evidence
         failing = "unchecked" in words
@@ -101,6 +113,11 @@ class ScriptedResearcher:
             run_id=run_id, question=question, outcome=outcome, brief=brief, report=report, usage=usage
         )
 
+    def _answer(self, question: str, tool: str, answer: Answer, outcome: Outcome) -> Iterator[RunEvent]:
+        yield from self._step("1", tool, "", "Done")
+        usage = Usage(model_calls=1, tool_calls=1, input_tokens=3_100, output_tokens=40, seconds=2.1)
+        yield RunResult(run_id=uuid4().hex, question=question, outcome=outcome, answer=answer, usage=usage)
+
     def review(self, brief_id: str, *, approved: bool, note: str = "") -> Brief:
         brief = self._briefs[brief_id]
         review = Review(
@@ -131,6 +148,38 @@ class ScriptedResearcher:
             Evidence(evidence_id=f"E{_FIRST_FREE_NUMBER + every.index(passage)}", passage=passage)
             for passage in passages
         )
+
+
+def _proposal(words: str) -> Proposal:
+    """The handles in the request, or two when it has none."""
+    named = [word.rstrip(".,") for word in words.split() if word.startswith("@") and len(word) > 1]
+    targets = tuple(dict.fromkeys(named))[:MAX_TARGETS] or ("@ycombinator", "@kurzgesagt")
+    return Proposal(run_id=uuid4().hex, action=ActionKind.FOLLOW, targets=targets)
+
+
+class ScriptedDesk:
+    """Implements ports.ActionDesk. Nothing is sent anywhere: the first channel is new, the rest are not."""
+
+    def __init__(self, *, pause: float = 1.4) -> None:
+        self._pause = pause
+
+    def confirm(self, proposal: Proposal) -> tuple[ActionResult, ...]:
+        time.sleep(self._pause)
+        return tuple(
+            ActionResult(
+                target=target, status=ActionStatus.ALREADY_FOLLOWED if place else ActionStatus.FOLLOWED
+            )
+            for place, target in enumerate(proposal.targets)
+        )
+
+    def refresh(self, proposal_id: str) -> tuple[ActionResult, ...]:
+        return ()
+
+    def cancel(self, proposal_id: str) -> None:
+        pass
+
+    def close(self) -> None:
+        pass
 
 
 def _report(draft: BriefDraft, *, failing: bool) -> CheckReport:

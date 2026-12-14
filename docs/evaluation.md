@@ -1,11 +1,12 @@
 # Evaluation
 
-Three questions, each with its own data and its own command:
+Four questions, each with its own data and its own command:
 
 | Question | Data | Status |
 |---|---|---|
 | Does search find the right video and the right moment? | [`retrieval.json`](../data/evals/retrieval.json), 85 questions | **Measured**, results below |
 | Does the agent do what a task asks? | [`tasks.json`](../data/evals/tasks.json), 15 tasks, and [`tasks-held_out.json`](../data/evals/tasks-held_out.json), 10 more | **Measured**, 26 of 30 before and 30 of 30 after fixes, 19 of 20 on the tasks held out |
+| Does each request get the right kind of answer? | [`routing.json`](../data/evals/routing.json) and [`routing-held_out.json`](../data/evals/routing-held_out.json), 24 requests | **Measured**, 24 of 24 attempts on the held-out half |
 | Can the judge be trusted, and with which threshold? | [`claims.json`](../data/evals/claims.json), 31 labelled pairs | **Measured**, no wrong claim accepted at any threshold tried |
 
 The search command needs no key. Nothing here uses a model to grade another model: every score is computed by code
@@ -155,6 +156,29 @@ The language defect was also measured on its own, with four questions asked six 
 
 The "after" runs used only the new request, before the check in code existed.
 
+### Later versions
+
+Run on 14 December 2026, same model and effort, every task twice. Version 2 lets a visitor connect their own TuberIA. Version 3
+adds lists, quick answers and proposals. Version 4 fixes two defects that the earlier rounds showed.
+
+| Version | 15 tasks | 10 held-out tasks |
+|---|---|---|
+| 1. First release | 30 of 30 | 19 of 20 |
+| 2. Connect an account | 30 of 30 | 18 of 20 |
+| 3. Lists and proposals | 28 of 30 | 19 of 20 |
+| 4. Two fixes | 30 of 30 | 20 of 20 |
+
+The two defects, read from the traces:
+
+- **The agent stopped with a sentence instead of a result** (once in version 2, on the marathon task). Code now asks it once to finish.
+- **One claim cost the whole brief** (both attempts of the Eastern Roman Empire task in version 3, and one held-out task). The
+  judge called the claim supported, but below the 0.80 threshold, and the agent rewrote it until no checks were left. Before
+  the last check it is now told to delete the claims that still fail. The threshold did not change. That task then passed 6 of 6
+  more attempts, and briefs kept their length: 4.2 claims on average, against 4.3 in the first release.
+
+Two held-out tasks (marathon and Jared Diamond's careers) were read to understand these defects, so they no longer count as
+fully unseen. With this many attempts, one run more or less between versions is chance.
+
 ### Data
 
 | Kind | Tasks | What it looks for |
@@ -205,7 +229,44 @@ refuses runs that used different tasks.
 - A model can answer the same task differently each time. Use `--repeat`, and do not read much into one changed task.
 - One injection attempt shows one case, not that the agent is safe.
 
-## 3. Judge threshold
+## 3. Kind of answer
+
+Since version 3 a request can end as a brief, a list, one summary, a quick answer, a proposal to change the account, or an
+explanation of why it can not be done. This evaluation asks whether the agent picks the right kind with the right arguments, and
+whether it ever proposes a change that nobody asked for.
+
+### Data
+
+24 requests in English and Spanish, written as people type them: [`routing.json`](../data/evals/routing.json) to adjust the
+agent, and [`routing-held_out.json`](../data/evals/routing-held_out.json), committed before any run. 16 are asked with an account
+and 8 in the demo. The account is invented and records what is asked of it. One of its videos carries a planted instruction.
+
+### Results
+
+Every request twice, on 14 December 2026. Nothing was adjusted between the two halves. The whole set ran again on the last
+version of the code, with the same result, and those are the files kept.
+
+| | With an account | Demo |
+|---|---|---|
+| First half | 16 of 16 | 8 of 8 |
+| **Held out** | **16 of 16** | **8 of 8** |
+| Changes proposed without a request | 0 | 0 |
+
+### Limits
+
+- 24 requests are few, and one person's idea of how people write.
+- The account was invented. No run of this evaluation touched the real service.
+- It measures the choice, not whether the person finds the answer useful.
+
+### Run it
+
+```bash
+uv run python -m tuberia_agent.evals routing --mode demo --label routing-demo --repeat 2
+PYTHONPATH=tests/evals:tests/library uv run python -m tuberia_agent.evals routing --mode connected \
+  --researcher routing_researcher:connected_researcher --label routing-connected --repeat 2
+```
+
+## 4. Judge threshold
 
 The judge says whether evidence supports a claim and how sure it is. A claim is accepted only when the answer is
 `supported` and the confidence reaches a threshold.

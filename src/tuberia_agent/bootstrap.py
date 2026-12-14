@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from langchain_core.language_models import BaseChatModel
 from pydantic import SecretStr
 
+from tuberia_agent.actions.confirmations import Confirmations
 from tuberia_agent.agent.limits import AgentLimits
 from tuberia_agent.agent.model import build_model
 from tuberia_agent.agent.prompt import PROMPT_VERSION
@@ -14,15 +15,16 @@ from tuberia_agent.agent.runner import AgentResearcher
 from tuberia_agent.agent.tracing import Tracer
 from tuberia_agent.budget import utc_today
 from tuberia_agent.config import Settings
-from tuberia_agent.connection import Connector
+from tuberia_agent.connection import AccountLibrary, Connector
 from tuberia_agent.data.manifest import load_manifest
 from tuberia_agent.judges import JevJudge
+from tuberia_agent.library.account import McpAccount
 from tuberia_agent.library.client import McpLibrary, live_target
 from tuberia_agent.library.meaning import LocalQueryEmbedder
 from tuberia_agent.library.server import build_snapshot_server
 from tuberia_agent.observability.judge import TracedJudge, report_judge_call
 from tuberia_agent.observability.tracer import NullTracer, create_tracer
-from tuberia_agent.ports import BriefStore, ClaimJudge, Library, Researcher
+from tuberia_agent.ports import ActionDesk, BriefStore, ClaimJudge, Library, QuickAnswers, Researcher
 from tuberia_agent.research.checking import BriefChecker
 from tuberia_agent.research.saving import BriefSaver
 from tuberia_agent.storage import FileBriefStore, InMemoryBriefStore
@@ -68,14 +70,34 @@ def build_connector(settings: Settings, parts: AgentParts) -> Connector:
     def open_library(key: SecretStr) -> McpLibrary:
         return _account_library(settings, key, private=True).__enter__()
 
-    def build(library: Library) -> Researcher:
-        return _researcher(parts, library, parts.judge, InMemoryBriefStore(), NullTracer())
+    def build(library: AccountLibrary) -> tuple[Researcher, ActionDesk | None]:
+        assert isinstance(library, McpLibrary)
+        account = McpAccount(library)
+        agent = _researcher(
+            parts,
+            library,
+            parts.judge,
+            InMemoryBriefStore(),
+            NullTracer(),
+            quick=account,
+            can_propose=settings.account_changes,
+        )
+        # Only the desk can change the account. The agent gets no more than questions.
+        return agent, Confirmations(account) if settings.account_changes else None
 
-    return Connector(open_library, build, host=urlsplit(settings.tuberia_mcp_url).netloc)
+    host = urlsplit(settings.tuberia_mcp_url).netloc
+    return Connector(open_library, build, host=host, changes=settings.account_changes)
 
 
 def _researcher(
-    parts: AgentParts, library: Library, judge: ClaimJudge, store: BriefStore, tracer: Tracer
+    parts: AgentParts,
+    library: Library,
+    judge: ClaimJudge,
+    store: BriefStore,
+    tracer: Tracer,
+    *,
+    quick: QuickAnswers | None = None,
+    can_propose: bool = False,
 ) -> AgentResearcher:
     return AgentResearcher(
         model=parts.model,
@@ -85,6 +107,8 @@ def _researcher(
         store=store,
         tracer=tracer,
         limits=AgentLimits(),
+        quick=quick,
+        can_propose=can_propose,
     )
 
 

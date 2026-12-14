@@ -1,6 +1,6 @@
 """Builds the deep agent with our tools, one readable skill folder, and nothing else."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +26,7 @@ from langchain_core.tools import BaseTool
 from tuberia_agent.agent.limits import AgentLimits
 from tuberia_agent.agent.model import is_transient
 from tuberia_agent.agent.prompt import SYSTEM_PROMPT
+from tuberia_agent.agent.reminder import FinishReminder
 
 SKILLS_DIR = Path(__file__).parent / "skills"
 SKILLS_PROMPT = """
@@ -40,7 +41,9 @@ register_harness_profile(
 )
 
 
-def build_agent(model: BaseChatModel, tools: Sequence[BaseTool], limits: AgentLimits) -> Any:
+def build_agent(
+    model: BaseChatModel, tools: Sequence[BaseTool], limits: AgentLimits, has_result: Callable[[], bool]
+) -> Any:
     backend = CompositeBackend(
         default=StateBackend(),
         routes={"/skills/": FilesystemBackend(root_dir=SKILLS_DIR, virtual_mode=True)},
@@ -54,6 +57,7 @@ def build_agent(model: BaseChatModel, tools: Sequence[BaseTool], limits: AgentLi
             tool_token_limit_before_evict=None,
         ),
         SkillsMiddleware(backend=backend, sources=[("/skills/", "Research")], system_prompt=SKILLS_PROMPT),
+        FinishReminder(has_result),
         ModelCallLimitMiddleware(thread_limit=limits.model_calls, exit_behavior="end"),
         ModelRetryMiddleware(max_retries=limits.model_retries, retry_on=is_transient, on_failure="error"),
         ToolCallLimitMiddleware(thread_limit=limits.tool_calls, exit_behavior="end"),

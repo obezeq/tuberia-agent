@@ -1,20 +1,21 @@
-"""The tools the model sees. Each returns text for the model and a note for the person watching."""
+"""The tools that research and write a brief. Each returns text for the model and a note for the person."""
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from inspect import getdoc
 from threading import Lock
 from typing import Annotated, Literal
 
-from langchain_core.tools import BaseTool, StructuredTool, ToolException
-from pydantic import Field, ValidationError
+from langchain_core.tools import BaseTool, ToolException
+from pydantic import Field
 
+from tuberia_agent.agent.ending import Ending
 from tuberia_agent.agent.limits import AgentLimits
 from tuberia_agent.agent.steps import StepNote
+from tuberia_agent.agent.toolkit import ChannelTitle, ToolResult, as_tools, count, library_errors
 from tuberia_agent.domain.brief import Brief, BriefDraft, CheckReport
 from tuberia_agent.domain.evidence import Evidence, LibraryInfo, Video
 from tuberia_agent.domain.language import Language
-from tuberia_agent.ports import Library, LibraryError
+from tuberia_agent.ports import Library
 from tuberia_agent.research.checking import BriefChecker, advice_only
 from tuberia_agent.research.ledger import EvidenceLedger, clock, flatten, render_evidence, render_untrusted
 from tuberia_agent.research.retrieval import search_library
@@ -22,11 +23,6 @@ from tuberia_agent.research.saving import DraftNotPassed
 
 SaveDraft = Callable[[str], Brief]
 """Saves the checked draft with this id, or raises DraftNotPassed. The runner binds the run to it."""
-
-ToolResult = tuple[str, StepNote]
-ChannelTitle = Annotated[
-    str | None, Field(description="Only this channel. Its exact title, as listed before the question.")
-]
 
 
 class ResearchTools:
@@ -40,6 +36,7 @@ class ResearchTools:
         save: SaveDraft,
         limits: AgentLimits,
         language: Language,
+        ending: Ending,
     ) -> None:
         self._library = library
         self._info = info
@@ -47,6 +44,7 @@ class ResearchTools:
         self._save = save
         self._limits = limits
         self._language = language
+        self._ending = ending
         self._ledger = EvidenceLedger()
         self._lock = Lock()  # The model may call several tools in one turn, and they run in parallel.
         self._searches = 0
@@ -55,23 +53,9 @@ class ResearchTools:
         self.brief: Brief | None = None
 
     def as_list(self) -> list[BaseTool]:
-        functions: list[Callable[..., ToolResult]] = [
-            self.search_library,
-            self.get_summary,
-            self.list_recent,
-            self.check_brief,
-            self.save_brief,
-        ]
-        return [
-            StructuredTool.from_function(
-                function,
-                description=getdoc(function),
-                response_format="content_and_artifact",
-                handle_tool_error=True,
-                handle_validation_error=_explain,
-            )
-            for function in functions
-        ]
+        return as_tools(
+            [self.search_library, self.get_summary, self.list_recent, self.check_brief, self.save_brief]
+        )
 
     def search_library(
         self,
@@ -87,7 +71,7 @@ class ResearchTools:
         """Find videos by meaning and by exact words. Returns up to 8 videos with numbered evidence.
 
         These are the closest matches, not proof that the library covers the topic."""
-        with self._library_errors():
+        with self._reading():
             result = search_library(self._library, query, keywords, channel)
         with self._lock:
             self._searches += 1
@@ -99,7 +83,7 @@ class ResearchTools:
             shown = self._ledger.add(hit.passages)
             found += shown
             lines += [_video_line(hit.video), *map(render_evidence, shown)]
-        line = f"{_count(len(result.hits), 'video')}, {_count(len(found), 'passage')}"
+        line = f"{count(len(result.hits), 'video')}, {count(len(found), 'passage')}"
         if result.warning:
             line += " (one of the two searches failed)"
         return _with_warning(result.warning, render_untrusted(lines)), StepNote(
@@ -119,7 +103,7 @@ class ResearchTools:
             if detail == "full" and self._full_summaries >= self._limits.full_summaries:
                 raise ToolException("No full summaries left in this run. Use detail=compact.")
             self._full_summaries += detail == "full"
-        with self._library_errors():
+        with self._reading():
             summary = self._library.get_summary(video, detail=detail)
         lines = [_video_line(summary.video)]
         if summary.headline:
@@ -131,7 +115,7 @@ class ResearchTools:
                 heading = evidence.passage.heading
                 lines.append(f"# {flatten(heading)}")
             lines.append(render_evidence(evidence))
-        line = f"{flatten(summary.video.title)}: {_count(len(shown), 'passage')}"
+        line = f"{flatten(summary.video.title)}: {count(len(shown), 'passage')}"
         return render_untrusted(lines), StepNote(line=line, evidence=tuple(shown))
 
     def list_recent(
@@ -140,11 +124,11 @@ class ResearchTools:
         channel: ChannelTitle = None,
     ) -> ToolResult:
         """List newly added videos, newest first. Only titles: nothing here can be cited."""
-        with self._library_errors():
+        with self._reading():
             videos = self._library.latest(days=days, channel=channel)
         if not videos:
             return f"No videos were added in the last {days} days.", StepNote(line="No videos")
-        return render_untrusted(map(_video_line, videos)), StepNote(line=_count(len(videos), "video"))
+        return render_untrusted(map(_video_line, videos)), StepNote(line=count(len(videos), "video"))
 
     def check_brief(self, draft: BriefDraft) -> ToolResult:
         """Check a draft: every claim against the evidence it cites. Returns a draft_id, or what to repair.
@@ -164,7 +148,7 @@ class ResearchTools:
         head = f"draft_id: {report.draft_id}\npassed: {str(report.passed).lower()}"
         if report.passed:
             return f"{head}\nCall save_brief with this draft_id.", StepNote(line="Passed")
-        left = _count(report.checks_left, "check")
+        left = count(report.checks_left, "check")
         problems = "\n".join(
             f"- {flatten(problem.claim)} [{', '.join(problem.evidence_ids)}]: {advice_only(problem.reason)}"
             for problem in report.problems
@@ -172,15 +156,11 @@ class ResearchTools:
         cited = dict.fromkeys(i for problem in report.problems for i in problem.evidence_ids)
         if evidence := [item for i in cited if (item := self._ledger.get(i)) is not None]:
             problems += f"\nWhat they cite. {render_untrusted(map(render_evidence, evidence))}"
-        advice = (
-            "Repair only these and check again."
-            if report.checks_left
-            else "No checks left. Stop without saving."
-        )
+        advice = _what_next(report, claims=len(draft.claims))
         head += f"\nchecks_left: {report.checks_left}\nProblems:"
         return (
             f"{head}\n{problems}\n{advice}",
-            StepNote(line=f"{_count(len(report.problems), 'problem')} found, {left} left"),
+            StepNote(line=f"{count(len(report.problems), 'problem')} found, {left} left"),
         )
 
     def save_brief(
@@ -201,15 +181,24 @@ class ResearchTools:
         return self.report is not None and not self.report.passed and self.report.checks_left == 0
 
     @contextmanager
-    def _library_errors(self) -> Iterator[None]:
-        """Tell the model what went wrong, so it can try something else."""
-        try:
+    def _reading(self) -> Iterator[None]:
+        """Around every read whose text goes to the model."""
+        with library_errors(self._info):
             yield
-        except LibraryError as error:
-            hint = ""
-            if error.code == "CHANNEL_NOT_FOUND":
-                hint = " Channels: " + "; ".join(flatten(channel.title) for channel in self._info.channels)
-            raise ToolException(f"{error.code}: {flatten(error.detail)}{hint}") from error
+        self._ending.library_was_read = True
+
+
+def _what_next(report: CheckReport, claims: int) -> str:
+    """One stubborn claim must not cost the whole brief: before the last check, the rest is worth more."""
+    if not report.checks_left:
+        return "No checks left. Stop without saving."
+    failed = {problem.claim for problem in report.problems if problem.evidence_ids}
+    if report.checks_left == 1 and report.verdicts and len(failed) < claims:
+        return (
+            "One check is left. Do not rewrite these claims again: delete them, "
+            "keep every other claim word for word, and check the draft."
+        )
+    return "Repair only these and check again."
 
 
 def _video_line(video: Video) -> str:
@@ -219,21 +208,6 @@ def _video_line(video: Video) -> str:
     if video.added_on is not None:
         facts.append(f"added: {video.added_on}")
     return " | ".join(facts)
-
-
-def _explain(error: object) -> str:
-    """Name the field and the problem. The default message would repeat the whole draft."""
-    if not isinstance(error, ValidationError):
-        return "The arguments are not valid."
-    problems = [
-        f"{'.'.join(map(str, one['loc'])) or 'draft'}: {one['msg']}"
-        for one in error.errors(include_input=False, include_url=False)
-    ]
-    return "The arguments are not valid. " + " | ".join(problems)
-
-
-def _count(number: int, noun: str) -> str:
-    return f"{number} {noun}" if number == 1 else f"{number} {noun}s"
 
 
 def _with_warning(warning: str | None, text: str) -> str:

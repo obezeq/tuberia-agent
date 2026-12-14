@@ -7,7 +7,7 @@ from itertools import pairwise
 
 from tuberia_agent.connection import NEWEST
 from tuberia_agent.domain.brief import Brief
-from tuberia_agent.domain.evidence import Evidence, Video
+from tuberia_agent.domain.evidence import Evidence, SearchHit, Video
 from tuberia_agent.ui.labels import count, date_label, safe_url, time_label
 from tuberia_agent.ui.markup import link_html
 from tuberia_agent.ui.overview import LibraryOverview
@@ -250,6 +250,23 @@ def searched_html(overview: LibraryOverview, touched: Mapping[str, Tape]) -> str
         "What was searched",
         told,
         f'<ul class="tr-tapes tr-grid">{_tapes_html(overview, touched, links=True)}</ul>',
+    )
+
+
+def moments_band_html(hits: Iterable[SearchHit], chapters: Mapping[str, Sequence[int]]) -> str:
+    """A bar for each video of a search, marked where a passage was found. Empty when no second is known."""
+    bars = []
+    for hit in hits:
+        pins = frozenset(passage.start_sec for passage in hit.passages if passage.start_sec is not None)
+        if pins and hit.video.duration_sec:
+            tape = Tape(hit.video, passages=len(hit.passages), pins=pins)
+            bars.append(_tape_html(hit.video, tape, chapters.get(hit.video.youtube_id, ()), links=True))
+    if not bars:
+        return ""
+    return _band_html(
+        "Where it comes up",
+        "Each bar is one video. White marks a passage that matched.",
+        f'<ul class="tr-tapes tr-grid">{"".join(bars)}</ul>',
     )
 
 

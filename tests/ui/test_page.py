@@ -17,8 +17,8 @@ from tuberia_agent.config import Settings
 from tuberia_agent.domain.brief import Brief
 from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Outcome, RunEvent, RunResult
+from tuberia_agent.ui.examples import EXAMPLES
 from tuberia_agent.ui.overview import LibraryOverview
-from tuberia_agent.ui.page import EXAMPLES
 from tuberia_agent.ui.scripted import ScriptedResearcher
 from tuberia_agent.ui.snapshot import snapshot_overview
 from tuberia_agent.ui.tapes import opening_library_html
@@ -93,7 +93,7 @@ def test_empty_page_shows_the_library_and_the_examples(spy: Spy) -> None:
 
 def test_an_empty_request_does_not_start_a_run(spy: Spy) -> None:
     at = ask(start(), "   ")
-    assert "Write what the brief should answer first." in page(at)
+    assert "Write your request first." in page(at)
     assert spy.questions == []
 
 
@@ -228,16 +228,16 @@ def test_a_run_without_steps_does_not_list_them(spy: Spy, monkeypatch: pytest.Mo
 
 def test_a_crash_says_so_without_details(spy: Spy) -> None:
     at = ask(start(), "crash")
-    assert "no brief came back" in page(at)
+    assert "nothing came back" in page(at)
     assert "scripted failure" not in page(at)
-    assert "Write the brief" in labels(at)
+    assert "Send the request" in labels(at)
 
 
 def test_three_runs_per_session(spy: Spy) -> None:
     at = start()
     for back in ("New request", "New request", "Back to your runs"):
         at = press(ask(at, OVERSIGHT), back)
-    assert "Write the brief" not in labels(at)
+    assert "Send the request" not in labels(at)
     assert "used the 3 runs" in page(at)
     assert len(spy.sessions) == 1
 
@@ -267,7 +267,7 @@ def test_a_used_up_brief_leads_back_to_the_runs(spy: Spy) -> None:
 
 def test_a_crash_in_the_last_run_does_not_offer_to_send_it_again(spy: Spy) -> None:
     at = ask(ask(ask(start(), "crash"), "crash"), "crash")
-    assert "no brief came back" in page(at)
+    assert "nothing came back" in page(at)
     assert "send it again" not in page(at)
     assert "used the 3 runs" in page(at)
 
@@ -276,7 +276,7 @@ def test_missing_key(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("OPENROUTER_API_KEY")
     at = start()
     assert "OPENROUTER_API_KEY" in page(at)
-    assert "Write the brief" not in labels(at)
+    assert "Send the request" not in labels(at)
 
 
 def test_library_failure_is_reported(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -287,7 +287,7 @@ def test_library_failure_is_reported(spy: Spy, monkeypatch: pytest.MonkeyPatch) 
     at = start()
     assert "did not answer" in page(at)
     assert "secret detail" not in page(at)
-    assert "Write the brief" in labels(at)
+    assert "Send the request" in labels(at)
 
 
 def test_the_library_is_not_blanked_when_the_page_is_drawn_again(
@@ -331,15 +331,15 @@ def test_the_scripted_replay_is_explicit_and_labelled(spy: Spy, monkeypatch: pyt
     monkeypatch.delenv("OPENROUTER_API_KEY")
     at = start()
     assert "Scripted replay without a model" in page(at)
-    assert "Write the brief" in labels(at)
+    assert "Send the request" in labels(at)
 
 
 def test_the_brief_is_written_in_the_language_shown(spy: Spy) -> None:
     at = start()
     assert at.selectbox(key="language").value is Language.ENGLISH
-    assert "The brief will be written in English." in page(at)
+    assert "Briefs and answers will be in English." in page(at)
     at = at.selectbox(key="language").select(Language.FRENCH).run()
-    assert "The brief will be written in French." in page(at)
+    assert "Briefs and answers will be in French." in page(at)
     ask(at, OVERSIGHT)
     assert spy.languages == [Language.FRENCH]
 
@@ -369,7 +369,7 @@ def test_the_language_starts_as_the_browser_speaks(
 def test_an_example_sets_its_language_and_the_choice_is_remembered(spy: Spy) -> None:
     at = press(start(), EXAMPLES[1].text)
     assert at.selectbox(key="language").value is Language.SPANISH
-    at = press(at, "Write the brief")
+    at = press(at, "Send the request")
     assert spy.languages == [Language.SPANISH]
     assert "Written in 🇪🇸 Español" in page(at)
     at = press(at, "New request")
@@ -402,7 +402,7 @@ def test_a_stopped_run_can_be_changed_or_run_again(spy: Spy) -> None:
     assert spy.questions == ["incomplete", "incomplete"]
     at = press(at, "Change the request")
     assert at.text_area(key="question").value == "incomplete"
-    at = press(at, "Write the brief")
+    at = press(at, "Send the request")
     assert "Run it again" not in labels(at), "three runs are used"
 
 

@@ -18,7 +18,7 @@ INFO = LibraryInfo(mode="snapshot", as_of="2026-10-24", channels=())
 def test_the_request_ends_by_naming_the_language(language: Language) -> None:
     last_line = opening_message("What is Jev?", INFO, language).splitlines()[-1]
 
-    assert last_line.startswith(f"Write the brief in {language.english_name},")
+    assert last_line.startswith(f"If you write a brief, write it in {language.english_name},")
 
 
 def test_the_request_says_which_language_the_summaries_are_in() -> None:
@@ -100,4 +100,4 @@ def test_a_chosen_language_wins_then_the_question_then_english(
 ) -> None:
     _, model = run(question, chosen, DONE)
 
-    assert f"Write the brief in {expected.english_name}," in str(model.calls[0][-1].content)
+    assert f"If you write a brief, write it in {expected.english_name}," in str(model.calls[0][-1].content)

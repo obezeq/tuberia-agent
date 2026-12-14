@@ -5,6 +5,7 @@ import os
 from dataclasses import replace
 from importlib import import_module
 from pathlib import Path
+from traceback import format_tb
 from types import ModuleType
 from typing import Any
 
@@ -18,7 +19,7 @@ from tuberia_agent.ports import Researcher
 from tuberia_agent.ui.demo_door import demo_door
 from tuberia_agent.ui.overview import LibraryOverview
 from tuberia_agent.ui.page import render_page
-from tuberia_agent.ui.scripted import ScriptedResearcher
+from tuberia_agent.ui.scripted import ScriptedDesk, ScriptedResearcher
 from tuberia_agent.ui.snapshot import chapter_starts, snapshot_overview
 from tuberia_agent.ui.state import App, Recording
 
@@ -41,7 +42,7 @@ def bundled_data() -> Path:
 
 
 def scripted_app() -> App:
-    return App(scripted_researcher, scripted_library, scripted=True)
+    return App(scripted_researcher, scripted_library, scripted=True, scripted_desk=ScriptedDesk())
 
 
 @st.cache_resource(show_spinner=False)
@@ -127,8 +128,10 @@ def main() -> None:
     """Community Cloud shows tracebacks to visitors whatever config.toml says, so every error stops here."""
     try:
         render_page(scripted_app() if os.environ.get("TUBERIA_UI_SCRIPTED") == "1" else real_app())
-    except Exception:
-        log.exception("The page could not be shown")
+    except Exception as error:
+        # Where it broke and not its text, which can hold something about an account.
+        place = "".join(format_tb(error.__traceback__))
+        log.error("The page could not be shown (%s)\n%s", type(error).__name__, place)
         st.error("This page could not be shown. Reload it to try again.")
 
 
