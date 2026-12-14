@@ -70,7 +70,8 @@ The embedding model runs locally, so searches by meaning are not sent to an embe
 - Nothing about the run is sent to Langfuse, and the brief is not saved. Both are gone when the visitor disconnects
   or reloads the page.
 - The key is asked for with read permissions only, and is kept in memory for that session.
-- The maintainer can see that a run happened and how it ended, not what it was about.
+- The app writes no question, title or brief of such a run to its log. The maintainer still sees the model calls and their
+  cost in OpenRouter, and can see their text too if logging is turned on in that OpenRouter account.
 
 On the command line, a run on a live account is traced when Langfuse is configured.
 

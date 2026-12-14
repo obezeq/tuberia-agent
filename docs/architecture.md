@@ -70,6 +70,8 @@ flowchart LR
 - Connecting reads the channels, one page of the newest summaries and one search by meaning, and tries each of them once. So a wrong key, a missing permission, a plan without MCP access or a rate limit is explained in the form, and not in the middle of a run.
 - When search by meaning does not answer, the account still opens. The agent searches by words, and each step says that a search failed.
 - If the browser loses its connection for a moment, Streamlit ends what belongs to the session. The page says that the key was forgotten. A draft can still be read and downloaded, but not approved.
+- A question belongs to the library it was asked in. If that account is gone, the question goes back to its field and is never run on the demo, which can be traced.
+- The channel names of an account are written by strangers, so the agent receives them marked as data.
 
 The page knows none of this: it receives an `App` with a door for the demo, an account and a budget. All the logic of the demo code is in `ui/demo_door.py`.
 
