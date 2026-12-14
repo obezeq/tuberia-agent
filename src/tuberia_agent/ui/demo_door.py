@@ -1,7 +1,7 @@
 """The door of the demo: who may run the agent on the bundled summaries.
 
-Everything about the code is here. To remove the demo, delete this module and the line of `streamlit_app.py`
-that builds the door. Without a door, the page offers only the connection to a TuberIA account.
+Everything about the code is here. To remove the demo, delete this module, its import and the `demo_door` line
+in `streamlit_app.py`. Without a door, the page offers only the connection to a TuberIA account.
 """
 
 import hashlib
@@ -83,7 +83,13 @@ class DemoDoor:
         return attempt.opened
 
 
-def demo_door(settings: Settings) -> DemoDoor | None:
+@st.cache_resource(show_spinner=False)
+def demo_door(_settings: Settings) -> DemoDoor | None:
+    """The one door of the process, so its waits are the same for every session."""
+    return build_door(_settings)
+
+
+def build_door(settings: Settings) -> DemoDoor | None:
     """None keeps the demo closed. That is the case when no code is set."""
     secret = settings.app_access_code
     codes = [code.strip() for code in secret.get_secret_value().split(",")] if secret else []

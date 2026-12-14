@@ -71,7 +71,7 @@ A missing or empty code closes the demo. It never opens it. Do not set `DEMO_WIT
 
 From the third wrong code, the whole app waits before it reads another one, up to 30 seconds. Ten quiet minutes reset it.
 
-To remove the feature from the code, delete `ui/demo_door.py` with its tests, and the `demo_door` line in `streamlit_app.py` with the function it calls.
+To remove the feature from the code, delete `ui/demo_door.py` with the tests that open the demo, and its import and the `demo_door` line in `streamlit_app.py`.
 
 ## Visitors with their own account
 

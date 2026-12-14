@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from tuberia_agent.config import Settings
-from tuberia_agent.ui.demo_door import DemoDoor, demo_door
+from tuberia_agent.ui.demo_door import DemoDoor, build_door
 
 
 class Clock:
@@ -18,7 +18,7 @@ class Clock:
 
 
 def door(code: str | None = None, **changes: Any) -> DemoDoor | None:
-    return demo_door(Settings(_env_file=None, app_access_code=code, demo_without_code=False, **changes))
+    return build_door(Settings(_env_file=None, app_access_code=code, demo_without_code=False, **changes))
 
 
 @pytest.mark.parametrize("code", [None, "", "  ", " , ,"])
@@ -43,10 +43,10 @@ def test_a_code_taken_off_the_list_stops_working_alone() -> None:
 
 
 def test_only_an_explicit_setting_opens_it_without_a_code_and_a_code_wins() -> None:
-    opened = demo_door(Settings(_env_file=None, app_access_code=None, demo_without_code=True))
+    opened = build_door(Settings(_env_file=None, app_access_code=None, demo_without_code=True))
     assert opened is not None
     assert not opened.needs_code
-    closed = demo_door(Settings(_env_file=None, app_access_code="x", demo_without_code=True))
+    closed = build_door(Settings(_env_file=None, app_access_code="x", demo_without_code=True))
     assert closed is not None
     assert closed.needs_code
 

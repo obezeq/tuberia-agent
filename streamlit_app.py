@@ -15,7 +15,7 @@ from tuberia_agent.budget import RunBudget
 from tuberia_agent.config import Settings
 from tuberia_agent.connection import Account, Connector
 from tuberia_agent.ports import Researcher
-from tuberia_agent.ui.demo_door import DemoDoor, demo_door
+from tuberia_agent.ui.demo_door import demo_door
 from tuberia_agent.ui.overview import LibraryOverview
 from tuberia_agent.ui.page import render_page
 from tuberia_agent.ui.scripted import ScriptedResearcher
@@ -85,11 +85,6 @@ def library() -> LibraryOverview:
 
 
 @st.cache_resource(show_spinner=False)
-def door() -> DemoDoor | None:
-    return demo_door(settings())
-
-
-@st.cache_resource(show_spinner=False)
 def budget() -> RunBudget:
     current = settings()
     return RunBudget(per_account=current.runs_per_account_per_day, per_day=current.runs_per_day)
@@ -118,7 +113,7 @@ def real_app() -> App:
     return App(
         researcher,
         library,
-        demo_door=door(),
+        demo_door=demo_door(current),
         account=account if ready else None,
         budget=budget(),
         model_ready=ready,
