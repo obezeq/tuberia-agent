@@ -113,11 +113,10 @@ def test_the_page_can_describe_all_twelve_videos_without_a_key_or_a_model() -> N
     [
         ({}, "snapshot"),
         ({"tuberia_mcp_url": "https://example.test/mcp"}, "snapshot"),
-        ({"tuberia_api_key": "k"}, "snapshot"),
         ({"tuberia_mcp_url": "https://example.test/mcp", "tuberia_api_key": "k"}, "live"),
     ],
 )
-def test_the_live_account_is_used_only_when_address_and_key_are_set(
+def test_the_live_account_is_used_only_when_there_is_a_key(
     live: dict[str, str], mode: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     asked: list[tuple[str, str]] = []

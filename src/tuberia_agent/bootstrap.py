@@ -58,7 +58,7 @@ def build_judge(settings: Settings | None = None) -> ClaimJudge:
 
 def build_library(settings: Settings) -> McpLibrary:
     """The live account when it is configured, the bundled snapshot otherwise. Same client for both."""
-    if settings.tuberia_mcp_url and settings.tuberia_api_key:
+    if settings.tuberia_api_key:
         preview = settings.tuberia_preview_key
         target = live_target(
             settings.tuberia_mcp_url,
