@@ -10,9 +10,8 @@ from html import escape as esc
 from typing import Any
 
 from tuberia_agent.domain.run import JudgedClaims, ServerCall
-from tuberia_agent.keys import redact
 from tuberia_agent.ui.labels import count
-from tuberia_agent.ui.markup import visible
+from tuberia_agent.ui.markup import without_keys
 
 LONGEST_ARGUMENT = 220
 _NOTHING_THERE = ("VIDEO_NOT_FOUND", "CHANNEL_NOT_FOUND", "SUMMARY_NOT_READY")
@@ -95,16 +94,11 @@ def _as_data(value: object) -> str:
 
 
 def _short_html(text: str) -> str:
-    text = _safe(text)
+    text = without_keys(text)
     if len(text) <= LONGEST_ARGUMENT:
         return esc(text)
     return f"{esc(text[:LONGEST_ARGUMENT].rstrip())}... <span>({len(text):,} characters in all)</span>"
 
 
 def _text(text: str) -> str:
-    return esc(_safe(text))
-
-
-def _safe(text: str) -> str:
-    """Invisible characters go first, because a key with one inside does not look like a key."""
-    return redact(visible(text))
+    return esc(without_keys(text))

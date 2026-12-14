@@ -8,7 +8,7 @@ from typing import Any
 from tuberia_agent.domain.evidence import Evidence
 from tuberia_agent.domain.run import JudgedClaims, ServerCall, StepFinished, StepStarted
 from tuberia_agent.ui.labels import count
-from tuberia_agent.ui.markup import visible
+from tuberia_agent.ui.markup import without_keys
 from tuberia_agent.ui.tool_line import legend_html, tool_line_html
 
 
@@ -30,7 +30,7 @@ class Step:
 def follow(steps: tuple[Step, ...], event: StepStarted | StepFinished) -> tuple[Step, ...]:
     """The list of steps after one more event."""
     if isinstance(event, StepStarted):
-        detail = visible(event.detail)
+        detail = without_keys(event.detail)
         return (*steps, Step(event.step_id, event.tool, detail, None, arguments=event.arguments))
     # Some models use an id again in a later turn, so a step that has ended stays as it is.
     return tuple(
@@ -42,7 +42,7 @@ def _finish(step: Step, event: StepFinished) -> Step:
     return replace(
         step,
         ok=event.ok,
-        found=visible(event.detail),
+        found=without_keys(event.detail),
         evidence=event.evidence,
         calls=event.calls,
         judged=event.judged,

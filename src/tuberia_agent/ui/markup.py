@@ -8,6 +8,7 @@ from collections.abc import Iterable, Sequence
 from html import escape as esc
 
 from tuberia_agent.domain.evidence import Evidence, Passage, PassageKind
+from tuberia_agent.keys import redact
 from tuberia_agent.ui.labels import exact_words, moment_label, passage_text, safe_url
 
 _INVISIBLE = re.compile(
@@ -20,6 +21,11 @@ can be written with. Not the joiners of an emoji."""
 def visible(html: str) -> str:
     """Without the characters that could make one name or address look like another."""
     return _INVISIBLE.sub("", html)
+
+
+def without_keys(text: str) -> str:
+    """For text of the model. Invisible characters go first: a key with one inside does not look like a key."""
+    return redact(visible(text))
 
 
 def link_html(url: str, label: str, *, css: str = "", name: str = "") -> str:

@@ -67,3 +67,14 @@ def test_half_a_character_from_the_model_does_not_stop_the_page() -> None:
     steps = follow((), StepStarted(step_id="1", tool="search_library", detail="bridges \ud83d"))
     assert b"bridges" in steps_html(steps).encode()
     assert b"bridges" in now_label(steps).encode()
+
+
+def test_a_key_is_in_neither_the_plain_words_nor_the_arguments() -> None:
+    key = "tbr_live_abcdefgh12345"
+    words = StepStarted(
+        step_id="1", tool="search_library", detail=f"a | words: {key}", arguments={"keywords": [key]}
+    )
+    steps = follow((), words)
+    assert "[KEY]" in steps_html(steps)
+    steps = follow(steps, StepFinished(step_id="1", tool="search_library", detail=f"No {key}", ok=False))
+    assert "abcdefgh" not in steps_html(steps, finished=True) + now_label(steps)
