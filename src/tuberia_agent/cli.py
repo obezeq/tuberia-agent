@@ -1,14 +1,16 @@
 """The command line: ask for a brief, review one, rebuild the snapshot."""
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
 from tuberia_agent.config import Settings
+from tuberia_agent.domain.evidence import SearchHit
 from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import RunResult, StepFinished, StepStarted
-from tuberia_agent.ports import Researcher
+from tuberia_agent.ports import LibraryError, Researcher
 from tuberia_agent.ui.export import to_markdown
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="TuberIA Research on the command line.")
@@ -53,6 +55,34 @@ def review(
         typer.echo(str(error), err=True)
         raise typer.Exit(1) from None
     typer.echo(f"{brief.brief_id}: {brief.status.value}")
+
+
+@app.command()
+def library(
+    search: Annotated[str, typer.Option(help="Also search for this, by meaning and by words.")] = "",
+) -> None:
+    """Show which library the agent reads, and test the connection. Calls no model."""
+    from tuberia_agent.bootstrap import build_library
+
+    try:
+        with build_library(Settings()) as source:
+            info = source.info()
+            typer.echo(f"{info.mode} library, as of {info.as_of}: {len(info.channels)} channels")
+            for channel in info.channels:
+                typer.echo(f"- {channel.title}")
+            for name, find in (("meaning", source.search_moments), ("words", source.search_summaries)):
+                if search:
+                    typer.echo(f"By {name}: " + _found(find, search))
+    except LibraryError as error:
+        typer.echo(f"The library did not answer. {error}", err=True)
+        raise typer.Exit(1) from None
+
+
+def _found(find: Callable[[str], list[SearchHit]], query: str) -> str:
+    try:
+        return "; ".join(hit.video.title for hit in find(query)) or "nothing"
+    except LibraryError as error:
+        return str(error)
 
 
 @app.command()

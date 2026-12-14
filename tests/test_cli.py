@@ -200,3 +200,24 @@ def test_rebuild_says_what_it_made(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert (result.exit_code, result.stdout) == (0, "12 videos, 605 chunks\n")
     assert built == [Path("library")]
+
+
+def test_library_shows_what_the_agent_reads(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATA_DIR", str(Path(__file__).parents[1] / "data"))
+    monkeypatch.setenv("SEMANTIC_SEARCH", "false")
+
+    result = run("library", "--search", "sourdough")
+
+    assert result.exit_code == 0
+    assert "snapshot library, as of 2026-10-24: 9 channels" in result.stdout
+    assert "By words: Bake the Perfect Sourdough Bread" in result.stdout
+
+
+def test_library_explains_a_connection_that_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TUBERIA_MCP_URL", "http://127.0.0.1:9/mcp")
+    monkeypatch.setenv("TUBERIA_API_KEY", "key")
+
+    result = run("library")
+
+    assert result.exit_code == 1
+    assert "CONNECTION_FAILED" in result.stderr
