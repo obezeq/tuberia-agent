@@ -194,7 +194,8 @@ def _ask(app: App, session: Session, space: Space | None) -> None:
             connected = ""
             if space and space.connection:
                 channels = count(len(space.connection.overview.info.channels), "channel")
-                what, connected = "your summaries", f"Connected to your TuberIA, with {channels}. "
+                what = "your summaries"
+                connected = f'<span data-tr-say="1">Connected to your TuberIA, with {channels}.</span> '
             st.html(
                 f'<h1 class="tr-head" tabindex="-1" data-tr-focus="ask-{view}">What should the brief answer?'
                 f'</h1><p class="tr-why">{connected}An AI agent reads {what}, has each claim checked against '
