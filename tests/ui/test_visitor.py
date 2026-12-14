@@ -161,10 +161,10 @@ def test_before_connecting_the_page_says_what_it_needs_and_what_leaves(world: py
     at = press(start(), CONNECT)
     text = page(at)
     for said in (
-        "channels:read",
-        "summaries:read",
-        "channels:write",
-        "summaries:create",
+        "Read followed channels",
+        "Read summaries and ask about them",
+        "Follow and unfollow channels",
+        "Summarize videos (uses allowance)",
         "MCP access",
         "Settings, then Developer",
         "OpenRouter",

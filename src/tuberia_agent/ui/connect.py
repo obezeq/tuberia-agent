@@ -8,7 +8,13 @@ import streamlit as st
 from pydantic import SecretStr
 
 from tuberia_agent.connection import Account, ConnectionRefused, Reason
-from tuberia_agent.ui.labels import count
+from tuberia_agent.ui.labels import (
+    FOLLOW_CHANNELS,
+    READ_CHANNELS,
+    READ_SUMMARIES,
+    SUMMARIZE_VIDEOS,
+    count,
+)
 from tuberia_agent.ui.markup import note_html
 from tuberia_agent.ui.state import DEMO, App, Session, demo_is_open
 from tuberia_agent.ui.tapes import opening_library_html, your_library_html
@@ -28,11 +34,11 @@ _REFUSALS = {
     ),
     Reason.MISSING_CHANNELS: (
         "That key cannot read your channels.",
-        "Create another one with channels:read and summaries:read.",
+        f"Create another one with “{READ_CHANNELS}” and “{READ_SUMMARIES}” ticked.",
     ),
     Reason.MISSING_SUMMARIES: (
         "That key cannot read your summaries.",
-        "Create another one with channels:read and summaries:read.",
+        f"Create another one with “{READ_CHANNELS}” and “{READ_SUMMARIES}” ticked.",
     ),
     Reason.NO_PLAN: (
         "Your TuberIA plan does not let this key connect.",
@@ -116,16 +122,16 @@ def connect_view(app: App, session: Session, account: Account) -> None:
 
 def _how_html(host: str, changes: bool) -> str:
     for_changes = (
-        "Add <code>channels:write</code> only if you want to follow channels from here, and "
-        "<code>summaries:create</code> only to summarize new videos. You confirm each change before it "
-        "happens.",
+        f"Tick <b>{FOLLOW_CHANNELS}</b> only if you want to follow channels from here, and "
+        f"<b>{SUMMARIZE_VIDEOS}</b> only to summarize new videos. You confirm each change before it happens.",
     )
     steps = (
-        "In TuberIA, open Settings, then Developer. Your plan needs MCP access.",
-        "Create a key with these two permissions: <code>channels:read</code> and "
-        "<code>summaries:read</code>. They are enough to research, and with them nothing can change.",
+        "In TuberIA, open Settings, then Developer, and choose Create API key. You need a plan with MCP "
+        "access, such as Pro or Power.",
+        f"Under Permissions, tick <b>{READ_SUMMARIES}</b> and <b>{READ_CHANNELS}</b>. Those two are "
+        "enough to research, and with them nothing in your account can change.",
         *(for_changes if changes else ()),
-        "Paste the key below.",
+        "Copy the key and paste it below. To change its permissions later, create a new one.",
     )
     facts = (
         f"Your key goes to the server of this app, which sends it only to {esc(host)}. It is kept in memory. "

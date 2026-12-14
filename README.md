@@ -132,11 +132,11 @@ While the agent works, each step says in plain words what it does, and under it 
 
 There are two ways in: the **demo**, which opens with a code (`DEMO_WITHOUT_CODE` skips it on your machine), or **your own TuberIA**, with a key that you paste and that a reload forgets.
 
-| Permission of the key | Needed to |
-| --- | --- |
-| `channels:read` and `summaries:read` | Connect, look things up, get briefs and quick answers. Nothing in the account can be changed with them |
-| `channels:write` | Follow channels |
-| `summaries:create` | Summarize new videos |
+| Permission of the key | Its name in TuberIA | Needed to |
+| --- | --- | --- |
+| `channels:read` and `summaries:read` | Read followed channels, Read summaries and ask about them | Connect, look things up, get briefs and quick answers. Nothing in the account can be changed with them |
+| `channels:write` | Follow and unfollow channels | Follow channels |
+| `summaries:create` | Summarize videos (uses allowance) | Summarize new videos |
 
 Give the key only what you will use. The last two matter only where the app has changes turned on. Without one of them, research still works, and the page names the missing permission when you confirm.
 

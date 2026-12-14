@@ -86,7 +86,7 @@ def test_a_read_only_key_can_not_follow_and_the_page_says_what_is_missing(
     at = press(at, next(label for label in labels(at) if label.startswith("Confirm")))
 
     assert luis.writes == []
-    assert "channels:write" in page(at)
+    assert "Follow and unfollow channels" in page(at)
 
 
 def test_with_changes_off_the_account_is_only_read(
@@ -95,7 +95,7 @@ def test_with_changes_off_the_account_is_only_read(
     monkeypatch.setenv("ACCOUNT_CHANGES", "false")
     ana, _ = people
     first = press(start(), "Connect your TuberIA")
-    assert "channels:write" not in page(first)
+    assert "Follow and unfollow channels" not in page(first)
 
     at = ask(connect(start(), ANA), "Follow @newchannel please")
 

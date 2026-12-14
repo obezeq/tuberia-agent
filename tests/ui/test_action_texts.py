@@ -132,7 +132,8 @@ def test_an_unknown_code_is_not_shown() -> None:
 
 
 @pytest.mark.parametrize(
-    ("proposal", "permission"), [(follow("@aaa"), "channels:write"), (SUMMARIZE, "summaries:create")]
+    ("proposal", "permission"),
+    [(follow("@aaa"), "Follow and unfollow channels"), (SUMMARIZE, "Summarize videos (uses allowance)")],
 )
 def test_a_missing_permission_is_named(proposal: Proposal, permission: str) -> None:
     html = told(
