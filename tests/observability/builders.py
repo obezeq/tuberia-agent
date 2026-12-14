@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 
+from tuberia_agent.domain.answer import Answer
 from tuberia_agent.domain.brief import (
     Brief,
     BriefDraft,
@@ -54,3 +55,7 @@ def failed(*, verdicts: tuple[Verdict, ...] = ()) -> RunResult:
     problem = ClaimProblem(claim="Claim about E9", evidence_ids=("E9",), reason="E9 was never shown.")
     report = CheckReport(draft_id="d1", passed=False, problems=(problem,), verdicts=verdicts, checks_left=0)
     return RunResult(run_id="run-1", question="How much sleep?", outcome=Outcome.CHECK_FAILED, report=report)
+
+
+def answered(answer: Answer, outcome: Outcome = Outcome.ANSWERED) -> RunResult:
+    return RunResult(run_id="run-1", question="What is new?", outcome=outcome, answer=answer)
