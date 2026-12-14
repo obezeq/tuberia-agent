@@ -185,6 +185,30 @@ def test_an_interrupted_page_asks_the_desk_again_instead_of_forgetting(world: Wo
     assert not item.confirming
 
 
+def test_a_connection_lost_while_it_is_sent_is_never_told_as_nothing_changed(world: World) -> None:
+    """The browser comes back while the change is still on its way, and the account is gone."""
+    desk = world.visitors["ana"].desk
+    at = asked(world, follow("@clay"))
+    item = at.session_state["session"].shown
+    during: list[tuple[ActionResult, ...]] = []
+    sent = desk.confirm
+
+    def confirm(proposal: Proposal) -> tuple[ActionResult, ...]:
+        during.append(item.results)
+        return sent(proposal)
+
+    desk.confirm = confirm  # type: ignore[method-assign]
+    at = press(at, "Confirm")
+    assert [one.status for one in during[0]] == [S.UNKNOWN]
+    assert "You follow this channel now" in page(at)
+
+    item.results, item.confirming = during[0], True
+    st.cache_resource.clear()
+    at = healthy(at.run())
+    assert "TuberIA gave no clear answer" in page(at)
+    assert "Nothing was changed" not in page(at)
+
+
 def test_cancel_changes_nothing_and_is_final(world: World) -> None:
     desk = world.visitors["ana"].desk
     at = press(asked(world, follow("@clay")), "Cancel")
@@ -276,6 +300,9 @@ def test_it_stops_looking_after_a_while_and_offers_a_button(world: World) -> Non
     at.session_state["session"].shown.looks = MOST_LOOKS
     at = healthy(at.run())
     assert "looks again by itself" not in page(at)
+    assert "No news yet" not in page(at)
+    at = press(at, "Check again")
+    assert "No news yet" in page(at)
     desk.later = job(S.READY, summary=summary())
     assert "Slow heat wins" in page(press(at, "Check again"))
 
@@ -339,3 +366,22 @@ def test_the_replay_shows_a_list_a_confirmation_and_a_result(
     assert "Follow 2 channels?" in page(at)
     at = press(at, "Confirm")
     assert "You already followed it" in page(at)
+
+
+def test_a_page_that_breaks_does_not_write_the_account_in_the_log(
+    world: World, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    title = summary().headline
+
+    def broken(*_: object, **__: object) -> str:
+        raise ValueError(title)
+
+    monkeypatch.setattr("tuberia_agent.ui.page.answer_html", broken)
+    world.visitors["ana"].answer = SummaryView(summary=summary())
+    at = connected()
+    at.text_area(key="question").input("my request")
+    next(button for button in at.button if button.label == "Send the request").click().run()
+    assert "could not be shown" in caplog.text
+    assert "page.py" in caplog.text, "where it broke"
+    assert title
+    assert title not in caplog.text

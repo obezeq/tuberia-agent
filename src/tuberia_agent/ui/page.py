@@ -510,7 +510,7 @@ def _without_a_brief(app: App, session: Session, item: Finished) -> None:
 def _confirming(app: App, item: Finished) -> None:
     space, proposal = space_of(app, item), proposal_of(item)
     if proposal is None or space is None or space.desk is None:
-        # The account ended between the click and this page. Nothing was sent, and the page says so.
+        # The account ended after the click. Without results nothing was sent, and the page says so.
         item.confirming = False
         st.rerun()
         return

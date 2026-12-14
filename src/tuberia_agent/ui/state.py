@@ -85,6 +85,9 @@ class Finished:
     looks: int = 0
     """How often the page looked by itself whether a summary is ready."""
 
+    checked: bool = False
+    """The person asked the page to look."""
+
     @property
     def open_to_confirm(self) -> bool:
         return not (self.confirming or self.cancelled or self.results)
@@ -172,6 +175,5 @@ def _account(app: App) -> Space | None:
         lambda: connection.researcher,
         lambda: connection.overview,
         connection,
-        # Not every connection can make changes.
-        getattr(connection, "desk", None),
+        connection.desk,
     )

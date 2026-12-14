@@ -70,14 +70,15 @@ def _cancel(item: Finished, proposal: Proposal, desk: ActionDesk) -> None:
 def confirming_view(item: Finished, proposal: Proposal, desk: ActionDesk) -> None:
     """Sends it while the page says so. No widget is on screen, so nothing here can be pressed twice."""
     st.html(working_html(proposal))
+    # True until the desk says more, also for a browser that comes back when the account is already gone.
+    item.results = tuple(
+        ActionResult(target=target, status=ActionStatus.UNKNOWN) for target in proposal.targets
+    )
     try:
         item.results = desk.confirm(proposal)
     except Exception as error:
         # Only the type: the text could hold something about the account.
         _log.error("A confirmed change gave no result (%s).", type(error).__name__)
-        item.results = tuple(
-            ActionResult(target=target, status=ActionStatus.UNKNOWN) for target in proposal.targets
-        )
     item.confirming = False
     st.rerun()
 
@@ -103,6 +104,11 @@ def _results(session: Session, item: Finished, proposal: Proposal, desk: ActionD
             _look(item, proposal, desk)
         else:
             again = partial(_check, item, proposal, desk)
+            if item.checked:
+                st.html(
+                    '<p class="tr-small tr-quiet" data-tr-say="1">No news yet. TuberIA is asked at most once '
+                    "every two minutes.</p>"
+                )
     changed = any(
         result.status in (ActionStatus.FOLLOWED, ActionStatus.ALREADY_FOLLOWED, ActionStatus.PROCESSING)
         for result in item.results
@@ -119,6 +125,7 @@ def _look(item: Finished, proposal: Proposal, desk: ActionDesk) -> None:
 
 
 def _check(item: Finished, proposal: Proposal, desk: ActionDesk) -> None:
+    item.checked = True
     _look_now(item, proposal, desk)
 
 
