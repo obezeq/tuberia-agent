@@ -4,6 +4,8 @@ Every research run can leave one trace in [Langfuse](https://langfuse.com): what
 
 Tracing is optional. Without Langfuse keys nothing is recorded and nothing else changes. If Langfuse is down or slow, the run continues: spans and scores are sent in the background, and looking up the trace address waits 3 seconds at most. Data that can not be delivered is dropped.
 
+Without Langfuse, the page still shows the tools, MCP calls and times of each step, from its own record of the run. See [Architecture](architecture.md#what-the-page-shows-of-a-step). That record stays in the browser session, and the two do not depend on each other.
+
 ## Turn it on
 
 Set these in `.env`:

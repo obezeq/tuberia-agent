@@ -122,6 +122,8 @@ TUBERIA_UI_SCRIPTED=1 uv run streamlit run streamlit_app.py
 DEMO_WITHOUT_CODE=true uv run streamlit run streamlit_app.py
 ```
 
+While the agent works, each step says in plain words what it does, and under it which tool it used, which MCP tools that tool really called, and how long it took. When it ends, each of those lines opens to show what the model sent.
+
 There are two ways in: the **demo**, which opens with a code (`DEMO_WITHOUT_CODE` skips it on your machine), or **your own TuberIA**, with a key that you paste and that a reload forgets.
 
 | Permission of the key | Needed to |
