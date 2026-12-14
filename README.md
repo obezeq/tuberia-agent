@@ -10,13 +10,35 @@
 [![Python 3.12 or 3.13](https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB)](pyproject.toml)
 [![Code license: MIT](https://img.shields.io/badge/code%20license-MIT-555555)](LICENSE)
 
-An agent that researches a library of video summaries, checks each claim it writes against the passages it cites, and leaves a brief that a person approves or rejects.
+An agent that researches a library of video summaries, checks each claim it writes against the passages it cites, and leaves a brief that a person approves or rejects. It also looks things up, and it can propose a change to your TuberIA account, which happens only if you confirm it.
 
-## What it does
+## What you can ask
 
-You ask a question. The agent searches the library, reads the summaries it needs and writes a short brief. Each claim links to the moments of the videos behind it, or to the whole video when it rests on the overview. A claim that its evidence does not support goes back to the agent, and a draft that never passes is not saved.
+There are two libraries: the **demo**, a fixed copy of 12 summaries, and **your own TuberIA**, connected with a key.
 
-This is part of a brief from a real run on 13 December 2026. The request was *"Prepárame un informe en español sobre Jev: precio, puntos fuertes y fallos"* (a report in Spanish on Jev, an AI model that makes decisions: price, strengths and failures). It shows 3 of its 9 claims, translated here from Spanish.
+| You write | What you get | Demo | Your TuberIA |
+| --- | --- | --- | --- |
+| "Compare what Karpathy and Kurzgesagt say about..." | A checked brief to approve or reject | Yes | Yes |
+| "Which channels do I follow?" | The list | Yes, those of the demo | Yes |
+| "What is new this week?" | The newest summaries | Yes, up to the date of the copy | Yes |
+| "Show me the summary of this video" | The summary | Yes | Yes |
+| "Where do they talk about dark energy?" | Videos and minutes | Yes | Yes |
+| "Quick answer: ..." | TuberIA's own answer, marked as not checked by this agent. It uses one of your questions of the day | A brief instead | Yes |
+| "Follow @channel" | A proposal. **Nothing changes until you confirm it** | No, it says why | Yes |
+| "Summarize this video: link" | The summary if it exists. If not, a proposal with its cost | Only if it exists | Yes |
+| "Unfollow this", "cancel my plan" | An explanation: do it in TuberIA itself | No | No |
+
+When it is not clear what you want, the agent writes a brief.
+
+### Why you confirm
+
+A new summary spends credits, following a channel starts a summary for each of its new videos, and neither can be undone from here. A model can misread a request, so it only proposes. The page shows the exact addresses, the cost and what will follow. You press **Confirm** or **Cancel**, and code outside the agent sends that change once. Code also takes every address from your own message, so a sentence inside a video can not choose one.
+
+## A brief
+
+The agent searches the library, reads the summaries it needs and writes a short brief. Each claim links to the moments of the videos behind it, or to the whole video when it rests on the overview. A claim that its evidence does not support goes back to the agent, and a draft that never passes is not saved.
+
+This is part of a brief from a real run on 13 December 2026, with the first version of the agent. The request was *"Prepárame un informe en español sobre Jev: precio, puntos fuertes y fallos"* (a report in Spanish on Jev, an AI model that makes decisions: price, strengths and failures). It shows 3 of its 9 claims, translated here from Spanish.
 
 > **Jev: price, strengths and limitations**<br>
 > Draft, not reviewed
@@ -37,12 +59,12 @@ In that run two claims failed the first check. The agent repaired them and the s
 
 ```mermaid
 flowchart LR
-    ask(["Question"]) --> model
-    model["<b>The model decides</b><br/><br/>what to search<br/>which videos to read<br/>what to claim<br/>which evidence to cite<br/>how to repair a claim"]
-    code["<b>Code decides</b><br/><br/>what can be cited<br/>whether each claim passed<br/>what is saved<br/>when a run stops<br/>how it ended"]
-    person["<b>A person decides</b><br/><br/>whether the evidence<br/>is good enough<br/>approve or reject"]
-    model <-- "draft,<br/>claims to repair" --> code
-    code -- "checked<br/>draft" --> person
+    ask(["Request"]) --> model
+    model["<b>The model decides</b><br/><br/>what kind of answer it needs<br/>what to search and read<br/>what to claim, citing what<br/>how to repair a claim"]
+    code["<b>Code decides</b><br/><br/>what can be cited<br/>whether each claim passed<br/>what is saved<br/>which addresses are yours<br/>how a run ended"]
+    person["<b>A person decides</b><br/><br/>approve or reject a brief<br/>confirm or cancel a change"]
+    model <-- "draft or proposal,<br/>what to repair" --> code
+    code -- "checked draft,<br/>exact proposal" --> person
     classDef model fill:#fde9c8,stroke:#8a5a00,color:#1f1f1f
     classDef code fill:#e3ecf7,stroke:#2f5d8c,color:#1f1f1f
     classDef person fill:#dff0e0,stroke:#2e6b34,color:#1f1f1f
@@ -51,9 +73,10 @@ flowchart LR
     class ask,person person
 ```
 
-- **The model** chooses the searches, the videos and the words. It never writes a link or a time: it cites a passage by its number, and code builds the link.
+- **One agent, one skill.** The model chooses the kind of answer by choosing a tool, from what each tool description says. There is no separate step that sorts requests. The only skill is the method for a brief, and the model reads it when it writes one.
+- **The model** chooses the searches, the videos and the words of a brief. It never writes a link or a time: it cites a passage by its number, and code builds the link. Lists, summaries and moments are shown as the library gives them, so the model can not change them.
 - **Code** keeps the list of passages, runs the check, limits the run and decides how it ended. The judge is a second model, [Jev](https://openrouter.ai/typesafe/jev-1.14), which only labels a claim as supported, partly supported or unsupported. If it fails or does not answer, the claim does not pass.
-- **A person** makes the final decision. The agent has no tool that approves a brief.
+- **A person** makes the final decision. The agent has no tool that approves a brief, and none that changes an account.
 
 [Architecture](docs/architecture.md) explains each part, and the [decision records](docs/decisions/README.md) say why it is built this way.
 
@@ -76,7 +99,7 @@ uv run tuberia-agent ask "Compare what Karpathy and Kurzgesagt say about letting
 
 A run calls paid models, so set a credit limit on the key. The first run also downloads a model for search by meaning (about 220 MB). Until it is ready, search uses words only.
 
-No key? Look at a scripted replay in the web app, which calls no model:
+No key? Look at a scripted replay in the web app. It calls no model, and it can show a brief, a list and a confirmation:
 
 ```bash
 TUBERIA_UI_SCRIPTED=1 uv run streamlit run streamlit_app.py
@@ -86,11 +109,12 @@ TUBERIA_UI_SCRIPTED=1 uv run streamlit run streamlit_app.py
 
 | Command | What it does |
 | --- | --- |
-| `uv run tuberia-agent ask "question"` | Researches the question, shows each step and prints the brief as Markdown. `--language es` chooses the language, `--share` gives the trace a public link |
+| `uv run tuberia-agent ask "request"` | Shows each step and prints the brief as Markdown, or the list, summary or moments. `--language es` chooses the language, `--share` gives the trace a public link |
 | `uv run tuberia-agent review BRIEF_ID --approve --note "why"` | Records your decision. Use `--reject` to turn it down. It can not be changed later |
+| `uv run tuberia-agent library --search "words"` | Shows which library is in use and tries a search. Calls no paid model |
 | `uv run tuberia-agent rebuild` | Rebuilds the search data in `data/` from the source files. Needs no key |
 
-`ask` prints the brief on standard output and everything else on standard error, so `ask "question" > brief.md` keeps only the brief. Saved briefs are in `var/briefs/`.
+`ask` prints the brief on standard output and everything else on standard error, so `ask "question" > brief.md` keeps only the brief. Saved briefs are in `var/briefs/`. The command line can not follow channels, ask for new summaries or get quick answers, also with a live account: those need the web app.
 
 ### Web app
 
@@ -98,7 +122,15 @@ TUBERIA_UI_SCRIPTED=1 uv run streamlit run streamlit_app.py
 DEMO_WITHOUT_CODE=true uv run streamlit run streamlit_app.py
 ```
 
-There are two ways in: the **demo**, which uses the bundled summaries and opens with a code (`DEMO_WITHOUT_CODE` skips it on your machine), or **your own TuberIA account**, with a read-only key that you paste and that a reload forgets.
+There are two ways in: the **demo**, which opens with a code (`DEMO_WITHOUT_CODE` skips it on your machine), or **your own TuberIA**, with a key that you paste and that a reload forgets.
+
+| Permission of the key | Needed to |
+| --- | --- |
+| `channels:read` and `summaries:read` | Connect, look things up, get briefs and quick answers. Nothing in the account can be changed with them |
+| `channels:write` | Follow channels |
+| `summaries:create` | Summarize new videos |
+
+Give the key only what you will use. Without one of the last two, research still works, and the page names the missing permission when you confirm.
 
 Ask, watch the steps, open each claim beside its evidence, then approve or reject the draft and download it as Markdown. [Deployment](docs/deployment.md) explains how to publish it, hand out codes and close the demo.
 
@@ -125,18 +157,40 @@ Finding the video works. Finding the exact moment is weaker, and for 9 of the 52
 Each task ran twice with a real model, and code graded the result: how the run ended, which videos the brief cites, its
 language, and whether it admits what it did not find.
 
-| | Attempts that pass every check |
-|---|---|
-| 15 tasks, before the fixes | 26 of 30 |
-| The same tasks, after the fixes | 30 of 30 |
-| 10 tasks held out, never used to improve the agent | 19 of 20 |
+| Attempts that pass every check | 15 tasks | 10 tasks held out |
+| --- | --- | --- |
+| First version, before any fix | 26 of 30 | Not run |
+| First release, 13 December 2026 | 30 of 30 | 19 of 20 |
+| Version with lists and proposals, 14 December 2026 | 30 of 30 | 20 of 20 |
 
-The held-out row is the fair one, because the fixes came from failures on the first 15 tasks. The checks do not say whether
-a brief is useful: a person has to read it. The judge accepted no wrong claim in 31 labelled pairs, which the project
-wrote and labelled itself. Method and limits are in [docs/evaluation.md](docs/evaluation.md).
+The fixes came from failures on the 15 tasks, so the held-out column is the fairer one. Two of its tasks were read later to
+understand a defect, so they are not fully unseen any more.
+
+### Kind of answer
+
+24 requests, twice each, half of them held out. The agent chose the right kind of answer with the right arguments in 48 of
+48 attempts, and it never proposed a change that nobody asked for. The account in this test is invented. The results of
+14 December are from just before the last review fixes, which change two situations that the recorded runs never reached.
+
+The checks do not say whether a brief is useful: a person has to read it. The judge accepted no wrong claim in 31 labelled
+pairs, which the project wrote and labelled itself. Small sets like these show that known defects are gone, not how often
+the agent is right. Method, intermediate versions and limits are in [docs/evaluation.md](docs/evaluation.md).
+
+## What it never does
+
+- Approve a brief, or change an account by itself.
+- Follow or summarize something you did not write in your request, or propose it after reading text of the library.
+- Send a change twice. If no clear answer comes back, it reads the account, and says so when the result is not known.
+- Unfollow, mute, delete, pay, or change the settings of your TuberIA.
+- Use a quick answer as evidence for a brief.
+- Record or store the runs of a connected account, or write its key anywhere.
 
 ## Limits
 
+- **Connected accounts have been tested only against a local server** with the same contract and invented accounts. That includes following, summarizing and quick answers. Nobody has tried them with the real service yet.
+- **A proposal takes 10 channels or 1 video**, by @handle, link or channel id. A name is not enough, because two channels can share it.
+- **"Do not follow @this" depends on the model and on you.** The address is in your message, so code accepts it. Read the addresses before you confirm.
+- **One kind of answer per request.** If you ask for two things, the page names what was left and puts it in the box for you to send.
 - **A summary is not the video.** The check compares a claim with summaries written by AI. It does not open the video, so it can not catch a mistake in the summary. Open the linked moment before you rely on a claim.
 - **The judge can be wrong.** It is a model, and its confidence is not the chance that it is right.
 - **Only claims are judged.** The title, the headings and the list of what was not found are not. "Did not find" is about the agent, not a fact about the library.
@@ -146,10 +200,10 @@ wrote and labelled itself. Method and limits are in [docs/evaluation.md](docs/ev
 
 ## Relation to TuberIA
 
-TuberIA writes summaries of YouTube videos. This project is separate from it and never changes it. The agent reads the library only through the TuberIA [MCP](https://modelcontextprotocol.io) contract:
+TuberIA writes summaries of YouTube videos. This project is separate from it and contains none of its code. It reaches the library only through the TuberIA [MCP](https://modelcontextprotocol.io) contract:
 
 - **Snapshot**, the default: a fixed copy of 12 summaries in [`data/`](data), served by an MCP server inside the same process. It needs no account.
-- **Live:** the same client can read a real account, with the key that a visitor pastes in the web app or with `TUBERIA_API_KEY` on the command line. This mode has been tested only against a local server with the same contract, not against the real service.
+- **Live:** the same client reads a real account, with the key that a visitor pastes in the web app or with `TUBERIA_API_KEY` on the command line. Only the web app can also change it, after a person confirms. Tested only against a local server.
 
 ## Project layout
 
@@ -159,7 +213,8 @@ src/tuberia_agent/
   ports.py         what the application needs from outside
   research/        evidence ledger, merged search, check, saving
   agent/           the agent: tools, prompt, skill, limits, run loop
-  library/         MCP client, and the MCP server over the snapshot
+  actions/         addresses in a request, and confirmed changes
+  library/         MCP client, a visitor's account, and the MCP server over the snapshot
   judges/          models that compare a claim with its evidence
   storage/         saved briefs
   connection.py    the account of one visitor
@@ -167,7 +222,7 @@ src/tuberia_agent/
   observability/   Langfuse traces and scores
   ui/              web interface
   data/            builds the snapshot
-  evals/           search, judge and agent evaluation
+  evals/           search, judge, agent and routing evaluation
   bootstrap.py     connects everything
   cli.py           command line
 streamlit_app.py   web app entry point

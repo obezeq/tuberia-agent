@@ -20,7 +20,7 @@ One run is one trace, named `research-run`. The trace id is derived from the run
 
 | Part | Type | Content |
 |---|---|---|
-| `research-question` | agent, the root | Input: the question. Output: the brief as readable text with its sources, or why none was saved |
+| `research-question` | agent, the root | Input: the question. Output: the brief as readable text with its sources, or why none was saved. For a list, a summary or moments: titles and links |
 | Model calls | generation | Messages, answer, model, tokens, and the cost in USD that OpenRouter returned with the answer |
 | Tool calls, such as `search_library` | tool | Arguments, result, duration, and the error if it failed |
 | Library calls, named `tools/call ...` | tool | Which MCP tool was called and how long it took |
@@ -45,7 +45,8 @@ Code computes every score from what happened. The model has no way to set one.
 
 | Score | Values | Meaning |
 |---|---|---|
-| `outcome` | `saved`, `saved_not_covered`, `check_failed`, `incomplete` | How the run ended |
+| `outcome` | `saved`, `saved_not_covered`, `check_failed`, `incomplete`, `answered`, `needs_confirmation`, `not_available` | How the run ended |
+| `answer_kind` | `channels`, `latest`, `summary`, `moments`, `quick`, `proposal`, `not_available` | What the person got, when it was not a brief |
 | `checks_used` | 0 or more | How many times `check_brief` ran |
 | `citations_valid` | true or false | For a saved brief: every cited source was shown in this run, and no cited second is after the end of its video. Without a saved brief: whether the last draft got past the code checks and reached the judge |
 | `claims_supported_ratio` | 0 to 1 | Claims the judge called `supported`, divided by all claims judged in the last check |
@@ -61,7 +62,7 @@ How to read them:
 ## How to read a trace
 
 1. Start at the root. Compare the question with the brief, then look at `outcome`.
-2. Follow the tool calls in order. A normal run searches, reads summaries, checks the draft and saves it.
+2. Follow the tool calls in order. A run for a brief searches, reads summaries, checks the draft and saves it. Other requests usually end after one tool, such as `show_channels`.
 3. If `outcome` is `check_failed`, open the last `check_brief`. Its `judge-claim` children show each claim beside the evidence the judge saw.
 4. If `outcome` is `incomplete`, look at the last span. A root marked as a warning means the run was interrupted.
 5. For cost, use the total of the trace. It is meant to cover the agent's model calls and the judge's. For one of them alone, filter by model. A call that OpenRouter returned no price for, such as a judge call that failed, adds nothing. The cost printed by the command line and shown on the page is the **agent model only**, so it is lower than the total of the trace.
@@ -79,7 +80,7 @@ tracer = create_tracer(settings, prompt_version="...", share=True)
 A trace becomes public only when all of these are true:
 
 1. Sharing was asked for, as above.
-2. The run used the bundled snapshot. A live library is personal, so its traces are never published, even when sharing is on. In the web app, a run on a visitor's account has no trace at all.
+2. The run used the bundled snapshot. A live library is personal, so its traces are never published, even when sharing is on. In the web app, a run on a visitor's account has no trace at all, and neither has a change that the visitor confirms.
 3. The run finished. An interrupted run stays private.
 
 Anyone with the link can then read the whole trace without an account, including the question. To take one back, open it in Langfuse and turn sharing off there. The application can not undo it.
