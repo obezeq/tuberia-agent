@@ -81,6 +81,14 @@ class Finished:
         return (Language.of(brief.draft.prose) if brief else None) or self.language
 
 
+@dataclass(frozen=True)
+class Asked:
+    """A question that is about to run, and the id of the space it was asked in."""
+
+    question: str
+    space: str
+
+
 @dataclass
 class Session:
     session_id: str = field(default_factory=lambda: uuid4().hex)
@@ -88,7 +96,7 @@ class Session:
     started: int = 0
     question: str = ""
     language: Language | None = None
-    pending: str | None = None
+    pending: Asked | None = None
     crashed: bool = False
     finished: list[Finished] = field(default_factory=list)
     opened: int | None = None

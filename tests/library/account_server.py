@@ -1,13 +1,16 @@
 """A TuberIA server on this machine where every key opens a different invented account."""
 
-from collections.abc import Iterator, Mapping
+import gc
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from time import monotonic, sleep
 from typing import Any
 
 from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
 from fastmcp.server.dependencies import get_access_token
 from library_fakes import SNAPSHOT_DATE, TopicEmbedder, gold, http_server, videos
+from pydantic import SecretStr
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
@@ -113,3 +116,16 @@ def account_server(accounts: Mapping[str, Any], *, port: int = 0) -> Iterator[Ac
     with http_server(app, port) as url:
         seen.url = f"{url}/mcp"
         yield seen
+
+
+def settled(condition: Callable[[], bool]) -> bool:
+    end = monotonic() + 5
+    while not condition() and monotonic() < end:
+        gc.collect()
+        sleep(0.05)
+    return condition()
+
+
+def holds(secret: str) -> bool:
+    """A SecretStr with the key is still alive somewhere in the process."""
+    return any(isinstance(each, SecretStr) and each.get_secret_value() == secret for each in gc.get_objects())

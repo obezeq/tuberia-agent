@@ -3,15 +3,42 @@
 import logging
 from collections.abc import Iterator
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 import streamlit as st
-from account_server import ANA, LUIS, AccountServer, Empty, Problem, Refuses, account, account_server, key
-from app_fakes import ask, every_page_is_a_session, healthy, labels, page, press, start, without_paid_models
+from account_server import (
+    ANA,
+    LUIS,
+    AccountServer,
+    Empty,
+    Problem,
+    Refuses,
+    account,
+    account_server,
+    holds,
+    key,
+    settled,
+)
+from app_fakes import (
+    FlowModel,
+    ask,
+    every_page_is_a_session,
+    healthy,
+    labels,
+    page,
+    press,
+    start,
+    without_paid_models,
+)
+from pydantic import SecretStr
 from streamlit.testing.v1 import AppTest
 
+from tuberia_agent import bootstrap
+from tuberia_agent.ui import connect as connect_page
 from tuberia_agent.ui.page import ACCOUNT_EXAMPLES, EXAMPLES
+from tuberia_agent.ui.state import Session
 
 CONNECT = "Connect your TuberIA"
 NO_MCP, BUSY, NEW, WORDS, NO_SUMMARIES = (key(name) for name in ("nomcp", "busy", "new", "words", "nosum"))
@@ -240,6 +267,24 @@ def test_the_key_is_nowhere_after_connecting(
     assert not at.query_params
 
 
+@pytest.mark.parametrize("typed", [BUSY, NO_SUMMARIES])
+def test_a_refused_key_is_forgotten_while_the_page_says_why(world: pytest.MonkeyPatch, typed: str) -> None:
+    """An exception that was raised keeps the variables of every function it went through."""
+    at = connect(start(), typed)
+    assert at.session_state["session"].refused
+    assert settled(lambda: not holds(typed))
+
+
+def test_a_double_click_offers_the_key_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    fields = {"tuberia-key-0": ANA}
+    monkeypatch.setattr(connect_page, "st", SimpleNamespace(session_state=fields))
+    session = Session()
+    for _ in range(2):
+        connect_page._offer(session)
+    assert session.offered == SecretStr(ANA)
+    assert fields == {}
+
+
 def test_disconnecting_forgets_the_runs_on_the_account_and_keeps_the_demo(world: pytest.MonkeyPatch) -> None:
     at = press(ask(unlock(start(), "open"), "How is bread made?"), "New request")
     at = press(ask(connect(at, ANA), "How is bread made at home?"), "New request")
@@ -265,6 +310,32 @@ def test_a_connection_that_ends_by_itself_is_explained_and_the_draft_can_be_read
     at = press(at, "New request")
     assert "The connection to your TuberIA ended, so your key was forgotten." in page(at)
     assert CONNECT in labels(at)
+
+
+def test_a_question_for_an_account_that_has_gone_never_runs_on_the_demo(world: pytest.MonkeyPatch) -> None:
+    """The demo can be traced, also in public. The click was made beside a promise that it is not."""
+    at = connect(unlock(start(), "open"), ANA)
+    at.text_area(key="question").input("Something private?")
+    send = next(button for button in at.button if button.label == "Write the brief")
+    st.cache_resource.clear()
+    at = healthy(send.click().run())
+    assert at.session_state["session"].started == 0
+    assert "The connection to your TuberIA ended" in page(at)
+    assert at.text_area(key="question").value == "Something private?"
+
+
+def test_running_again_never_moves_a_question_to_another_library(world: pytest.MonkeyPatch) -> None:
+    class Broken(FlowModel):
+        def _generate(self, *_: Any, **__: Any) -> Any:
+            raise RuntimeError
+
+    world.setattr(bootstrap, "build_model", lambda *_, **__: Broken())
+    at = ask(connect(unlock(start(), "open"), ANA), "Something private?")
+    assert "The run stopped early" in page(at)
+    st.cache_resource.clear()
+    at = press(at.run(), "Run it again")
+    assert at.session_state["session"].started == 1
+    assert at.text_area(key="question").value == "Something private?"
 
 
 # Isolation

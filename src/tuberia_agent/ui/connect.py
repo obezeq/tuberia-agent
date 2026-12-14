@@ -89,7 +89,9 @@ def _field(session: Session) -> str:
 
 def _offer(session: Session) -> None:
     """Runs before the page is drawn again, so the key leaves the state of the field before anything else."""
-    session.offered = SecretStr(st.session_state.pop(_field(session), ""))
+    if (field := _field(session)) not in st.session_state:
+        return  # The second half of a double click. The first one took the key.
+    session.offered = SecretStr(st.session_state.pop(field))
     session.offers += 1
 
 
@@ -157,7 +159,8 @@ def connecting_view(session: Session, account: Account, key: SecretStr) -> None:
     try:
         connection = account.connect(key)
     except ConnectionRefused as refused:
-        session.refused = refused
+        # A new one: an exception that was raised holds the variables of its functions, so also the key.
+        session.refused = ConnectionRefused(refused.reason, refused.wait_sec)
     except Exception as error:
         # Only the type: the text could hold something about the account.
         _log.error("An account could not be opened (%s).", type(error).__name__)

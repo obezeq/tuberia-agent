@@ -1,6 +1,5 @@
 """A visitor's key against a server on this machine: what opens, what does not, and what is left behind."""
 
-import gc
 import logging
 from collections.abc import Iterator
 from threading import Thread
@@ -9,7 +8,19 @@ from time import monotonic, sleep
 from typing import Any
 
 import pytest
-from account_server import ANA, LUIS, AccountServer, Empty, Problem, Refuses, account, account_server, key
+from account_server import (
+    ANA,
+    LUIS,
+    AccountServer,
+    Empty,
+    Problem,
+    Refuses,
+    account,
+    account_server,
+    holds,
+    key,
+    settled,
+)
 from library_fakes import http_server
 from pydantic import SecretStr
 from starlette.applications import Starlette
@@ -157,19 +168,6 @@ def test_the_key_is_not_in_any_text_or_log(server: AccountServer, caplog: pytest
     assert "preview-secret" not in everything
     assert server.requests[-1].get("x-preview-key") is None
     assert any(headers.get("x-preview-key") == "preview-secret" for headers in server.requests)
-
-
-def settled(condition: Any) -> bool:
-    end = monotonic() + 5
-    while not condition() and monotonic() < end:
-        gc.collect()
-        sleep(0.05)
-    return bool(condition())
-
-
-def holds(secret: str) -> bool:
-    """A SecretStr with the key is still alive somewhere in the process."""
-    return any(isinstance(each, SecretStr) and each.get_secret_value() == secret for each in gc.get_objects())
 
 
 def test_disconnecting_ends_the_session_and_forgets_the_key(server: AccountServer) -> None:

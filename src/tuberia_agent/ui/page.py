@@ -29,6 +29,7 @@ from tuberia_agent.ui.render import (
 from tuberia_agent.ui.state import (
     MAX_RUNS,
     App,
+    Asked,
     Finished,
     Recording,
     Session,
@@ -119,11 +120,13 @@ def render_page(app: App) -> None:
         return
     space = current_space(app, session)
     if session.pending is not None:
-        question, session.pending = session.pending, None
-        if space and _may_start(app, session, space):
+        asked, session.pending = session.pending, None
+        session.question = asked.question
+        # An account can be gone by now, and its question must not reach the demo, which may be traced.
+        if space and space.id == asked.space and _may_start(app, session, space):
             # Not inside `view`: the old widgets would stay on screen, and touching one would stop the run.
             view.empty()
-            _run(app, session, space, question)
+            _run(app, session, space, asked.question)
             return
     with view.container():
         if account and session.connecting:
@@ -302,7 +305,8 @@ def _request(app: App, session: Session, space: Space) -> None:
             language = st.selectbox(
                 "Write it in", languages, key="language", format_func=language_label, filter_mode=None
             )
-            asked = st.button("Write the brief", type="primary")
+            # Named after the library, so a click made for one is not taken as a click for another.
+            asked = st.button("Write the brief", type="primary", key=f"write-{space.id}")
         session.language = language
         fixed = "This replay has fixed texts, so the language does not change them."
         spoken = f"The brief will be written in {language.english_name}."
@@ -322,7 +326,7 @@ def _request(app: App, session: Session, space: Space) -> None:
         elif asked and not question:
             _notice("Write what the brief should answer first.")
         elif asked:
-            session.pending = question
+            session.pending = Asked(question, space.id)
             st.rerun()
     st.html('<h2 class="tr-sub">Try one of these</h2>')
     with st.container(key="examples"):
@@ -363,8 +367,8 @@ def _new(session: Session) -> None:
     session.opened, session.question = None, ""
 
 
-def _again(session: Session, question: str) -> None:
-    session.opened, session.pending = None, question
+def _again(session: Session, item: Finished) -> None:
+    session.opened, session.pending = None, Asked(item.result.question, item.space)
 
 
 # Watch
@@ -523,7 +527,7 @@ def _stopped(app: App, session: Session, item: Finished) -> None:
                 back = "Change the request" if session.runs_left else BACK
                 st.button(back, type="primary", on_click=_open, args=(session, None))
                 if session.runs_left:
-                    st.button("Run it again", on_click=_again, args=(session, result.question))
+                    st.button("Run it again", on_click=_again, args=(session, item))
             if result.report is not None:
                 found = problems_html(result.report, seen(item.steps))
             else:
