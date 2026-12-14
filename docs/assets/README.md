@@ -18,4 +18,6 @@ Embed the cover from the README in the repository root:
 
 The question and the timecodes in the pictures are illustrative, not output from a real run. The letters are outlines of Schibsted Grotesk and Newsreader, both under the SIL Open Font License, so they look the same on every system.
 
-`app-working.png` and `app-brief.png` are screenshots of a real run on 13 December 2026, with `openai/gpt-6-luna` and the bundled library.
+`app-working.png` and `app-brief.png` are screenshots of a real run on 13 December 2026, with `openai/gpt-6-luna` and the bundled library. The page has changed in details since then.
+
+`app-confirm.png` is the scripted replay of 14 December 2026. No model ran and nothing was sent: the two channels are invented, and the bar at the top of the picture says that it is a replay. Take it again with `TUBERIA_UI_SCRIPTED=1` and the request "Follow @gridtalksexample and @solarlabexample".
