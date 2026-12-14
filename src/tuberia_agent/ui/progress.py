@@ -8,6 +8,7 @@ from typing import Any
 from tuberia_agent.domain.evidence import Evidence
 from tuberia_agent.domain.run import JudgedClaims, ServerCall, StepFinished, StepStarted
 from tuberia_agent.ui.labels import count
+from tuberia_agent.ui.markup import visible
 from tuberia_agent.ui.tool_line import legend_html, tool_line_html
 
 
@@ -29,15 +30,19 @@ class Step:
 def follow(steps: tuple[Step, ...], event: StepStarted | StepFinished) -> tuple[Step, ...]:
     """The list of steps after one more event."""
     if isinstance(event, StepStarted):
-        return (*steps, Step(event.step_id, event.tool, event.detail, None, arguments=event.arguments))
-    return tuple(_finish(step, event) if step.step_id == event.step_id else step for step in steps)
+        detail = visible(event.detail)
+        return (*steps, Step(event.step_id, event.tool, detail, None, arguments=event.arguments))
+    # Some models use an id again in a later turn, so a step that has ended stays as it is.
+    return tuple(
+        _finish(step, event) if step.step_id == event.step_id and step.ok is None else step for step in steps
+    )
 
 
 def _finish(step: Step, event: StepFinished) -> Step:
     return replace(
         step,
         ok=event.ok,
-        found=event.detail,
+        found=visible(event.detail),
         evidence=event.evidence,
         calls=event.calls,
         judged=event.judged,
@@ -68,8 +73,11 @@ _WORDS = {
 }
 
 
-def _title(step: Step) -> str:
+def _title(step: Step, *, finished: bool = False) -> str:
+    """In a finished run, a step without an end was cut off, and nobody knows what it did."""
     doing, done = _WORDS.get(step.tool, ("Working", "Finished a step"))
+    if finished and step.ok is None:
+        return f"{doing}: stopped before it ended"
     return {None: doing, True: done, False: f"{done}: it did not go through"}[step.ok]
 
 
@@ -97,9 +105,9 @@ def steps_html(steps: Iterable[Step], *, finished: bool = False) -> str:
     """The run as a list of things that happened, in order: plain words first, then the tools behind them.
 
     Only a finished run shows what the model sent. Until then nothing may ask for a click."""
-    items = []
+    steps, items = tuple(steps), []
     for step in steps:
-        state = {None: "now", True: "done", False: "failed"}[step.ok]
+        state = {None: "failed" if finished else "now", True: "done", False: "failed"}[step.ok]
         lines = "".join(
             f'<span class="{"tr-quiet" if quiet else ""}">{esc(line)}</span>'
             for line, quiet in _lines(step)
@@ -112,8 +120,11 @@ def steps_html(steps: Iterable[Step], *, finished: bool = False) -> str:
             seconds=step.seconds,
             arguments=step.arguments if finished else None,
         )
-        items.append(f'<li class="tr-{state}"><strong>{_title(step)}</strong>{lines}{tools}</li>')
-    legend = legend_html(finished=finished) if items else ""
+        items.append(
+            f'<li class="tr-{state}"><strong>{_title(step, finished=finished)}</strong>{lines}{tools}</li>'
+        )
+    opens = finished and any(step.arguments for step in steps)
+    legend = legend_html(opens=opens) if items else ""
     return f'{legend}<ol class="tr-steps">{"".join(items)}</ol>'
 
 

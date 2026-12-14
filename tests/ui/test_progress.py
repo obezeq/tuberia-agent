@@ -45,3 +45,25 @@ def test_the_line_for_a_phone_says_what_runs_now() -> None:
     assert now_label((search,)) == "Searched the library. 4 videos, 9 passages"
     running = Step("2", "search_library", "robots", None)
     assert now_label((running, search)) == "Searching the library. robots"
+
+
+def test_a_step_cut_off_by_the_end_of_the_run_does_not_look_alive() -> None:
+    cut = (Step("1", "list_recent", "Last 9 days", None),)
+    assert "tr-now" in steps_html(cut)
+    over = steps_html(cut, finished=True)
+    assert "tr-now" not in over
+    assert "Looking at the newest videos: stopped before it ended" in over
+
+
+def test_an_id_that_a_model_uses_again_leaves_the_first_step_alone() -> None:
+    steps: tuple[Step, ...] = ()
+    for tool, found in (("search_library", "4 videos"), ("get_summary", "x: 1 passage")):
+        steps = follow(steps, StepStarted(step_id="call_0", tool=tool, detail=""))
+        steps = follow(steps, StepFinished(step_id="call_0", tool=tool, detail=found))
+    assert [step.found for step in steps] == ["4 videos", "x: 1 passage"]
+
+
+def test_half_a_character_from_the_model_does_not_stop_the_page() -> None:
+    steps = follow((), StepStarted(step_id="1", tool="search_library", detail="bridges \ud83d"))
+    assert b"bridges" in steps_html(steps).encode()
+    assert b"bridges" in now_label(steps).encode()
