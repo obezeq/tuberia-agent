@@ -186,11 +186,14 @@ code sets the limits and decides how the run ended.
 
 ### The interface
 
-A real run on 13 December 2026, in the local web app. Small details of the page have changed since then.
+A real run on 14 December 2026, in the local web app. Under each step, in small type, the page names the tool of the agent,
+the MCP calls it really made and the time. When the run ends, each line opens to show what the model sent.
 
-| The agent searches, and the page shows each step | The brief marks in red the moments it cites |
-|---|---|
-| ![The request and the first steps of the agent on the left, and the 12 videos of the library as bars on the right](assets/app-working.png) | ![A finished brief with two video timelines, a claim and the passage that supports it](assets/app-brief.png) |
+![The agent at work. On the left, the steps: two searches and two summaries read, each with its tool and MCP calls. On the right, the 12 videos as bars, with a mark at every passage found](assets/app-working.png)
+
+The brief marks in red the moments it cites, and puts the evidence beside each claim.
+
+![A finished brief with two video timelines, a claim and the passage that supports it](assets/app-brief.png)
 
 ### With a person's own account
 

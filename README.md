@@ -10,6 +10,8 @@
 [![Python 3.12 or 3.13](https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB)](pyproject.toml)
 [![Code license: MIT](https://img.shields.io/badge/code%20license-MIT-555555)](LICENSE)
 
+**TuberIA Research** is the app. This repository, `tuberia-agent`, is the agent behind it.
+
 An agent that researches a library of video summaries, checks each claim it writes against the passages it cites, and leaves a brief that a person approves or rejects. It also looks things up, and it can propose a change to your TuberIA account, which happens only if you confirm it.
 
 ## What you can ask
