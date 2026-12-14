@@ -4,7 +4,7 @@ from tuberia_agent.domain.evidence import LibraryInfo
 from tuberia_agent.domain.language import Language
 from tuberia_agent.research.ledger import flatten
 
-PROMPT_VERSION = "2026-12-13.3"
+PROMPT_VERSION = "2026-12-14.1"
 """Change it with every edit of the prompt or the skill, so traces and evaluations can be compared."""
 
 SYSTEM_PROMPT = """\
@@ -22,11 +22,18 @@ Always:
 - You may save a private draft that passed the check. Only a person can approve it."""
 
 
+_LANGUAGES = {
+    "snapshot": "The summaries are in English.",
+    "live": "The summaries come from a personal account, and their language is not known.",
+}
+
+
 def opening_message(question: str, info: LibraryInfo, language: Language) -> str:
     channels = "\n".join(f"- {flatten(channel.title)}" for channel in info.channels)
     # The language comes last, next to where the model starts to write.
     return (
-        f"The library, as of {info.as_of}, has these channels:\n{channels}\n\n"
+        f"The library, as of {info.as_of}, has these channels:\n{channels}\n"
+        f"{_LANGUAGES.get(info.mode, _LANGUAGES['live'])}\n\n"
         f"Question: {question}\n\n"
         f"Write the brief in {language.english_name}, whatever language the evidence is in."
     )

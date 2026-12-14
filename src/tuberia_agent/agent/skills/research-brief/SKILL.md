@@ -9,7 +9,7 @@ description: How to research a question in the video library and leave a checked
 Split the question into the two to four facts you need to find. For a comparison, list the sides and look for the same facts on each side.
 
 ## 2. Search
-- The summaries are in English. Write `query` and `keywords` in English, whatever the language of the question.
+- The request says which language the summaries are in. When they are in English, write `query` and `keywords` in English, whatever the language of the question. When their language is not known, try the language of the question first, then English.
 - Call `search_library` once per fact. Put the meaning in `query`, as a sentence. Put names, numbers and exact terms in `keywords`.
 - Use `channel` only for a channel the question names, such as one side of a comparison between channels.
 - A person is often a guest on a channel that does not carry their name. Search for people in the whole library, one search per person, without `channel`.
