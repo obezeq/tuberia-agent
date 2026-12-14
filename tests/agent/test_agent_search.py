@@ -99,3 +99,9 @@ def test_when_no_summary_uses_the_words_the_list_says_so() -> None:
 
 def test_an_empty_list_needs_no_warning() -> None:
     assert find_moments(FakeLibrary(), "lithium").warning is None
+
+
+def test_videos_that_are_only_near_are_few() -> None:
+    near = [hit(name, "1") for name in ("a", "b", "c", "d")]
+
+    assert len(find_moments(FakeLibrary(moments=near), "Elon Musk", ["Elon Musk"]).hits) == 2

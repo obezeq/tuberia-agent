@@ -20,6 +20,7 @@ from tuberia_agent.domain.answer import (
     SummaryView,
 )
 from tuberia_agent.domain.evidence import Channel, Passage, PassageKind, Video, VideoSummary
+from tuberia_agent.research.retrieval import NOT_NAMED
 from tuberia_agent.ui.labels import channel_url, count, date_label, time_label
 from tuberia_agent.ui.markup import link_html, note_html, points_html, visible
 from tuberia_agent.ui.tapes import moments_band_html
@@ -221,8 +222,11 @@ def _moments(answer: MomentList, chapters: Chapters) -> _Sheet:
         '<p class="tr-small tr-quiet tr-notice">These are search matches from AI-written summaries. '
         "Nobody has checked them.</p>"
     )
+    title = f"{count(found, 'moment')} {about}"
+    if answer.warning == NOT_NAMED:
+        title = f"No summary names “{answer.query}”"
     return _Sheet(
-        f"{count(found, 'moment')} {about}",
+        title,
         _fact(f"In {count(len(answer.hits), 'video')}"),
         f"{warning}{note}<section>{rows}</section>",
         moments_band_html(answer.hits, chapters),

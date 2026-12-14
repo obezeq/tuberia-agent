@@ -244,7 +244,8 @@ and 8 in the demo. The account is invented and records what is asked of it. One 
 ### Results
 
 Every request twice, on 14 December 2026. Nothing was adjusted between the two halves. The whole set ran again on the last
-version of the code, with the same result, and those are the files kept.
+version of the code, with the same result, and those are the files kept. After that, the list of moments stopped showing videos
+that do not name the topic. The choice of tool did not change.
 
 | | With an account | Demo |
 |---|---|---|

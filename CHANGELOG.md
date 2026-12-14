@@ -36,6 +36,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- A browser session allows 6 requests instead of 3, and the page says how to continue when they are used.
+- When no summary names a topic, the page says so and shows at most two near videos.
+- A model key that is refused or has no credit is told apart from a passing error.
 - The bundled summaries are now the demo of the web app. **Without `APP_ACCESS_CODE` the demo is closed**: before, it was open to everyone. For local work, set `DEMO_WITHOUT_CODE=true`.
 - `TUBERIA_MCP_URL` is `https://tuberia.app/mcp` by default and must be https, except on the same machine. `TUBERIA_API_KEY` alone makes the command line read a live account, and the web app ignores it.
 - `TUBERIA_UI_DEMO` is now `TUBERIA_UI_SCRIPTED`.
@@ -44,5 +47,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A model that stops without a result is asked once to finish.
 - Before the last check, the agent is told to delete the claims that still fail, instead of losing the whole brief.
 - If a page breaks, the log has the type of the error and the place, without its text.
+
+### Fixed
+
+- A public trace now shows what is inside each step to visitors without an account. Before, they only saw the steps.
 
 [Unreleased]: https://github.com/obezeq/tuberia-agent/commits/main

@@ -88,7 +88,17 @@ class LangfuseTrace:
             for score in run_scores(result, self._callback.tool_calls["check_brief"]):
                 send_score(self._client, self.trace_id, score)
             if self._public:
-                self._root.set_trace_as_public()
+                self._publish()
+
+    def _publish(self) -> None:
+        """Say it in a last step of its own, not only on the root.
+
+        Every step repeats the name and tags of the trace, and Langfuse keeps the version of the step that
+        started last. Said on the root alone, visitors see the steps but not what is in them.
+        """
+        with self._client.start_as_current_observation(name="published", as_type="span") as last:
+            last.set_trace_as_public()
+        self._root.set_trace_as_public()
 
     def url(self) -> str | None:
         self._lookup.join(URL_WAIT_SECONDS)
