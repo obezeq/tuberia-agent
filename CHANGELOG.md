@@ -36,6 +36,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The steps to connect an account name the permissions as the settings page of TuberIA shows them.
 - A browser session allows 6 requests instead of 3, and the page says how to continue when they are used.
 - When no summary names a topic, the page says so and shows at most two near videos.
 - A model key that is refused or has no credit is told apart from a passing error.

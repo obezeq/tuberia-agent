@@ -149,3 +149,10 @@ def least_certain(brief: Brief) -> list[tuple[Claim, Verdict]]:
     claims = brief.draft.claims
     judged = [(claims[position], verdict) for position, verdict in claims_with_verdicts(brief).items()]
     return sorted(judged, key=lambda pair: -1 if pair[1].confidence is None else pair[1].confidence)
+
+
+# The permissions of a key, with the names that the settings page of TuberIA shows.
+READ_CHANNELS = "Read followed channels"
+READ_SUMMARIES = "Read summaries and ask about them"
+FOLLOW_CHANNELS = "Follow and unfollow channels"
+SUMMARIZE_VIDEOS = "Summarize videos (uses allowance)"

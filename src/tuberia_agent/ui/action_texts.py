@@ -7,7 +7,13 @@ from collections.abc import Sequence
 from html import escape as esc
 
 from tuberia_agent.domain.action import ActionKind, ActionResult, ActionStatus, Proposal
-from tuberia_agent.ui.labels import address_url, count, time_of_day_label
+from tuberia_agent.ui.labels import (
+    FOLLOW_CHANNELS,
+    SUMMARIZE_VIDEOS,
+    address_url,
+    count,
+    time_of_day_label,
+)
 from tuberia_agent.ui.markup import link_html, visible
 
 _COST = "1 credit, plus 1 for each started hour after the first"
@@ -16,7 +22,7 @@ _NOT_DONE = "Not done yet: "
 
 _DONE = (ActionStatus.FOLLOWED, ActionStatus.ALREADY_FOLLOWED, ActionStatus.READY)
 
-_PERMISSION = {ActionKind.FOLLOW: "channels:write", ActionKind.SUMMARIZE: "summaries:create"}
+_PERMISSION = {ActionKind.FOLLOW: FOLLOW_CHANNELS, ActionKind.SUMMARIZE: SUMMARIZE_VIDEOS}
 
 _MARKS = {
     ActionStatus.PROCESSING: "open",
@@ -181,7 +187,7 @@ def _told(action: ActionKind, result: ActionResult) -> str:
     if result.status in (ActionStatus.NOT_FOUND, ActionStatus.REFUSED, ActionStatus.NOT_TRIED):
         if result.code == "INSUFFICIENT_SCOPE":
             return (
-                f"Your key does not have the permission <code>{_PERMISSION[action]}</code>. Create one that "
+                f"Your key does not have the permission <b>{_PERMISSION[action]}</b>. Create one that "
                 "has it, then connect again. With this key, research still works."
             )
         return _REASONS.get(result.code, _STATUS[result.status])
