@@ -52,7 +52,7 @@ class StepFeed:
 def _describe(tool: str, args: Mapping[str, Any]) -> str:
     """Reads the arguments as the model sent them, so nothing here may trust their shape."""
     match tool:
-        case "search_library":
+        case "search_library" | "show_moments":
             parts = [str(args.get("query", ""))]
             if keywords := args.get("keywords"):
                 parts.append(f"words: {', '.join(map(str, keywords))}" if isinstance(keywords, list) else "")
@@ -61,7 +61,7 @@ def _describe(tool: str, args: Mapping[str, Any]) -> str:
             return " | ".join(part for part in parts if part)
         case "get_summary":
             return "Opening the main points" if args.get("detail") == "compact" else "Opening a full summary"
-        case "list_recent":
+        case "list_recent" | "show_latest":
             return f"Last {args.get('days', '?')} days"
         case "check_brief":
             return "Checking every claim against its evidence"
@@ -69,4 +69,16 @@ def _describe(tool: str, args: Mapping[str, Any]) -> str:
             return "Saving the checked draft"
         case "read_file":
             return "Reading the research method"
+        case "show_channels":
+            return "Listing the channels"
+        case "show_summary":
+            return "Opening the summary"
+        case "ask_tuberia":
+            return "Asking TuberIA for a quick answer"
+        case "propose_follow":
+            return "Preparing the channels to confirm"
+        case "propose_summary":
+            return "Looking for a summary of this video"
+        case "explain_limit":
+            return "Explaining what is not possible here"
     return tool

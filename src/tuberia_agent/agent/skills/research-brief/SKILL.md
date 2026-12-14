@@ -1,6 +1,6 @@
 ---
 name: research-brief
-description: How to research a question in the video library and leave a checked, cited brief. Read it before the first search.
+description: How to research a question in the video library and leave a checked, cited brief. Read it before the first search when the request needs a brief - a question about what the videos say, a comparison or research. Not for listing channels or new videos, showing one summary, finding moments, or proposing a change.
 ---
 
 # Research brief

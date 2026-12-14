@@ -75,8 +75,8 @@ class Bench:
             **options,
         )
 
-    def run(self) -> tuple[list[RunEvent], RunResult]:
-        *steps, result = self.researcher.run(QUESTION, session_id="s1")
+    def run(self, request: str = QUESTION) -> tuple[list[RunEvent], RunResult]:
+        *steps, result = self.researcher.run(request, session_id="s1")
         assert isinstance(result, RunResult)
         assert not any(isinstance(step, RunResult) for step in steps)
         assert self.tracer.finished == [result.model_copy(update={"trace_url": None})]
@@ -153,7 +153,9 @@ def test_the_model_sees_only_our_tools_and_reads_the_skill() -> None:
     _, result = bench.run()
 
     ours = ["search_library", "get_summary", "list_recent", "check_brief", "save_brief"]
-    assert sorted(bench.model.offered[0]) == sorted(["read_file", *ours])
+    answers = ["show_channels", "show_latest", "show_summary", "show_moments", "ask_tuberia", "explain_limit"]
+    proposals = ["propose_follow", "propose_summary"]
+    assert sorted(bench.model.offered[0]) == sorted(["read_file", *ours, *answers, *proposals])
     skill, write = bench.answers()
     assert "check_brief" in skill.text
     assert write.status == "error"
