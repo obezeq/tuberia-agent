@@ -27,6 +27,8 @@ _LINK = re.compile(r"(?:https?://)?([^/?#]+)/([^?#]*)(?:\?([^#]*))?(?:#.*)?", re
 _HANDLE = re.compile(r"@[A-Za-z0-9._-]{2,29}[A-Za-z0-9_-]")
 _CHANNEL_ID = re.compile(r"UC[A-Za-z0-9_-]{22}")
 _VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
+_PLAYERS = ("videoseries", "live_stream")
+"""As long as a video id, but /embed/ opens a playlist or a live channel with them."""
 _OLD_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
 
 
@@ -100,6 +102,6 @@ def _link(word: str) -> Address | None:
 
 
 def _video(video_id: str) -> Address | None:
-    if not _VIDEO_ID.fullmatch(video_id):
+    if not _VIDEO_ID.fullmatch(video_id) or video_id in _PLAYERS:
         return None
     return Address("video", f"https://www.youtube.com/watch?v={video_id}")

@@ -104,6 +104,8 @@ def test_another_host_is_refused(text: str) -> None:
         "https://youtu.be/@solarlab",
         "https://www.youtube.com/channel/solarlab",
         "https://www.youtube.com/results?search_query=solar",
+        "https://www.youtube.com/embed/videoseries?list=PL123",  # a playlist, not a video with that id
+        f"https://www.youtube.com/embed/live_stream?channel={CHANNEL_ID}",
     ],
 )
 def test_what_is_not_an_address_is_never_guessed(text: str) -> None:
