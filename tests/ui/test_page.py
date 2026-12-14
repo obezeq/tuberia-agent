@@ -10,25 +10,24 @@ from typing import Any
 
 import pytest
 import streamlit as st
+from app_fakes import ENTRY, ROOT, ask, labels, page, press, start
 from streamlit.testing.v1 import AppTest
 
 from tuberia_agent.config import Settings
 from tuberia_agent.domain.brief import Brief
 from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Outcome, RunEvent, RunResult
-from tuberia_agent.ui.demo import DemoResearcher
 from tuberia_agent.ui.overview import LibraryOverview
 from tuberia_agent.ui.page import EXAMPLES
+from tuberia_agent.ui.scripted import ScriptedResearcher
 from tuberia_agent.ui.snapshot import snapshot_overview
 from tuberia_agent.ui.tapes import opening_library_html
 
-ROOT = Path(__file__).parents[2]
-ENTRY = str(ROOT / "streamlit_app.py")
 DATA = ROOT / "data"
 OVERSIGHT = "What do Karpathy and Kurzgesagt say about supervision?"
 
 
-class Spy(DemoResearcher):
+class Spy(ScriptedResearcher):
     def __init__(self) -> None:
         super().__init__(DATA, pause=0)
         self.questions: list[str] = []
@@ -55,17 +54,21 @@ def spy(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Spy:
     """The real entry point, with a fake bootstrap module and no .env in sight."""
     researcher = Spy()
 
-    def describe_library(settings: Settings) -> LibraryOverview:
+    def describe_snapshot(settings: Settings) -> LibraryOverview:
         return replace(snapshot_overview(DATA), chapters={})
 
     fake: Any = ModuleType("tuberia_agent.bootstrap")
-    fake.build_researcher = lambda settings: researcher
-    fake.describe_library = describe_library
+    fake.build_parts = lambda settings: None
+    fake.build_researcher = lambda settings, parts: researcher
+    fake.build_connector = lambda settings, parts: None
+    fake.describe_snapshot = describe_snapshot
     monkeypatch.setitem(sys.modules, "tuberia_agent.bootstrap", fake)
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delenv("TUBERIA_UI_DEMO", raising=False)
+    monkeypatch.delenv("TUBERIA_UI_SCRIPTED", raising=False)
     for name in (
         "APP_ACCESS_CODE",
+        "RUNS_PER_ACCOUNT_PER_DAY",
+        "RUNS_PER_DAY",
         "LANGFUSE_PUBLIC_KEY",
         "LANGFUSE_SECRET_KEY",
         "SHARE_TRACES",
@@ -74,36 +77,9 @@ def spy(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Spy:
     ):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("DEMO_WITHOUT_CODE", "true")
     st.cache_resource.clear()
     return researcher
-
-
-def start() -> AppTest:
-    at = AppTest.from_file(ENTRY, default_timeout=20).run()
-    assert not at.exception
-    assert not at.error
-    return at
-
-
-def page(at: AppTest) -> str:
-    """What our own HTML says, without the style and the script."""
-    return "\n".join(item.value for item in at.html if not item.value.startswith(("<style", "<script")))
-
-
-def press(at: AppTest, label: str) -> AppTest:
-    at = next(button for button in at.button if button.label == label).click().run()
-    assert not at.exception
-    assert not at.error
-    return at
-
-
-def ask(at: AppTest, question: str) -> AppTest:
-    at.text_area(key="question").input(question)
-    return press(at, "Write the brief")
-
-
-def labels(at: AppTest) -> list[str]:
-    return [button.label for button in at.button]
 
 
 def test_empty_page_shows_the_library_and_the_examples(spy: Spy) -> None:
@@ -195,15 +171,6 @@ def test_a_shared_run_is_announced_before_asking(spy: Spy, monkeypatch: pytest.M
 
 def test_a_private_recording_is_announced_before_asking(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
     trace(monkeypatch, share=False)
-    text = page(start())
-    assert "recorded privately" in text
-    assert "will be published" not in text
-
-
-def test_a_live_library_is_never_announced_as_published(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
-    trace(monkeypatch, share=True)
-    monkeypatch.setenv("TUBERIA_MCP_URL", "https://library.test/mcp")
-    monkeypatch.setenv("TUBERIA_API_KEY", "test-key")
     text = page(start())
     assert "recorded privately" in text
     assert "will be published" not in text
@@ -305,18 +272,6 @@ def test_a_crash_in_the_last_run_does_not_offer_to_send_it_again(spy: Spy) -> No
     assert "used the 3 runs" in page(at)
 
 
-def test_access_code(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("APP_ACCESS_CODE", "señal")
-    at = start()
-    assert "Write the brief" not in labels(at)
-    at.text_input(key="access-code").input("wrong")
-    at = press(at, "Continue")
-    assert "not right" in page(at)
-    at.text_input(key="access-code").input("señal")
-    at = press(at, "Continue")
-    assert "Write the brief" in labels(at)
-
-
 def test_missing_key(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("OPENROUTER_API_KEY")
     at = start()
@@ -328,7 +283,7 @@ def test_library_failure_is_reported(spy: Spy, monkeypatch: pytest.MonkeyPatch) 
     def broken(settings: Settings) -> LibraryOverview:
         raise ConnectionError("secret detail")
 
-    monkeypatch.setattr(sys.modules["tuberia_agent.bootstrap"], "describe_library", broken)
+    monkeypatch.setattr(sys.modules["tuberia_agent.bootstrap"], "describe_snapshot", broken)
     at = start()
     assert "did not answer" in page(at)
     assert "secret detail" not in page(at)
@@ -370,12 +325,12 @@ def test_an_unexpected_error_shows_no_traceback(spy: Spy, monkeypatch: pytest.Mo
     assert [item.value for item in at.error] == ["This page could not be shown. Reload it to try again."]
 
 
-def test_the_demo_is_explicit_and_labelled(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
-    assert "Demo without a model" not in page(start())
-    monkeypatch.setenv("TUBERIA_UI_DEMO", "1")
+def test_the_scripted_replay_is_explicit_and_labelled(spy: Spy, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert "Scripted replay without a model" not in page(start())
+    monkeypatch.setenv("TUBERIA_UI_SCRIPTED", "1")
     monkeypatch.delenv("OPENROUTER_API_KEY")
     at = start()
-    assert "Demo without a model" in page(at)
+    assert "Scripted replay without a model" in page(at)
     assert "Write the brief" in labels(at)
 
 

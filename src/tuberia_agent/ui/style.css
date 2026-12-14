@@ -4,7 +4,7 @@
    Streamlit sets `color-scheme` on the page, so `light-dark()` follows its theme.
    Names that start with `st` belong to Streamlit: look at the page again after every upgrade. */
 
-:root, .tr-dark {
+:root, .tr-dark, .st-key-library {
   --bg: light-dark(oklch(98.5% .003 264), oklch(19.5% .012 264));
   --surface: light-dark(oklch(96.2% .005 262), oklch(23.6% .014 264));
   --surface-2: light-dark(oklch(93.2% .007 262), oklch(28% .016 264));
@@ -52,7 +52,7 @@
 [data-testid="stStatusWidget"] { display: none; }
 [data-testid="stElementContainer"]:has(> .stHtml > style), [data-testid="stElementContainer"]:has(> .stHtml > script) { display: none; }
 
-:root:has(.tr-demo) { --above: 7rem; }
+:root:has(.tr-scripted) { --above: 7rem; }
 
 /* ---- Reset for our own HTML */
 .stHtml { color: inherit; font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
@@ -69,10 +69,10 @@
 .tr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tr-quiet { color: var(--muted); }
 .stHtml .tr-small { font-size: var(--sm); line-height: 1.45; }
-.tr-dark { color-scheme: dark; color: var(--ink); }
+.tr-dark, .st-key-library { color-scheme: dark; color: var(--ink); }
 
 /* ---- Top of the page */
-.stHtml .tr-demo { background: var(--surface-2); padding: .625rem var(--gutter); font-size: var(--sm); line-height: 1.45; }
+.stHtml .tr-scripted { background: var(--surface-2); padding: .625rem var(--gutter); font-size: var(--sm); line-height: 1.45; }
 .tr-bar { padding: 1.125rem var(--gutter); }
 .stHtml .tr-logo { display: inline-flex; align-items: center; gap: .4rem; font-size: 1.25rem; line-height: 1.4; letter-spacing: -.03em; }
 .tr-logo i { width: 1.75rem; height: 1.75rem; margin-right: .1rem; background: var(--accent); mask: var(--icon-logo) center / contain no-repeat; }
@@ -116,25 +116,49 @@
 [data-testid="stMain"] textarea::placeholder { color: var(--muted); opacity: 1; }
 /* "Press Ctrl+Enter to apply" covers the last line, and here it sends nothing. */
 [data-testid="stTextArea"] [data-testid="InputInstructions"] { display: none; }
-[data-testid="stTextAreaRootElement"], .st-key-language [role="group"] { background: var(--bg); border-color: var(--line); }
-[data-testid="stTextAreaRootElement"]:focus-within, .st-key-language [role="group"]:focus-within { border-color: var(--ink); outline: 1px solid var(--ink); outline-offset: 0; box-shadow: none; }
+[data-testid="stTextAreaRootElement"], [data-testid="stTextInputRootElement"], .st-key-language [role="group"] { background: var(--bg); border-color: var(--line); }
+:is([data-testid="stTextAreaRootElement"], [data-testid="stTextInputRootElement"]):focus-within, .st-key-language [role="group"]:focus-within { border-color: var(--ink); outline: 1px solid var(--ink); outline-offset: 0; box-shadow: none; }
 [data-testid="stMain"] [data-testid="stForm"] { padding: 0; border: 0; }
 
 /* ---- The desk: what the person reads on the left, the library on the right */
 .st-key-desk { display: grid; gap: 0; align-items: stretch; grid-template-columns: minmax(0, 1fr); }
 .st-key-desk > * { min-width: 0; width: auto; }
 .st-key-left { padding: 1rem var(--gutter) 2.5rem; gap: .75rem; }
-.st-key-desk > :has(> .stHtml > .tr-library) { background: var(--night); padding: 1.5rem var(--gutter) 2rem; }
+.st-key-desk > :has(> .stHtml > .tr-library, > .st-key-library) { background: var(--night); padding: 1.5rem var(--gutter) 2rem; }
 .st-key-desk > :has(> .stHtml > .tr-steps) { padding: 1.5rem var(--gutter) 2rem; }
 @media (width >= 64rem) {
   .st-key-desk { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; min-height: calc(100dvh - var(--above)); }
   .st-key-desk > :has(> .st-key-left) { grid-area: 1 / 1; }
   .st-key-left { padding: 3.25rem clamp(2rem, 4vw, 4.5rem) 3rem var(--gutter); }
-  .st-key-desk > :has(> .stHtml > .tr-library) { grid-area: 1 / 2 / span 2; padding: 2rem clamp(2rem, 3vw, 3rem); }
-  .st-key-desk > :has(> .stHtml > .tr-library) > .stHtml { position: sticky; top: 2rem; }
+  .st-key-desk > :has(> .stHtml > .tr-library, > .st-key-library) { grid-area: 1 / 2 / span 2; padding: 2rem clamp(2rem, 3vw, 3rem); }
+  .st-key-desk > :has(> .stHtml > .tr-library) > .stHtml, .st-key-library { position: sticky; top: 2rem; }
   .st-key-desk > :has(> .stHtml > .tr-steps) { grid-area: 2 / 1; padding: 0 clamp(2rem, 4vw, 4.5rem) 3rem var(--gutter); }
   .st-key-desk:has(> * > .stHtml > .tr-steps) .st-key-left { padding-bottom: 1.5rem; }
 }
+
+/* ---- The two ways in */
+:is(.st-key-ways, .st-key-way-demo, .st-key-way-account) { gap: .75rem; }
+.st-key-ways { margin-top: .5rem; gap: 1rem; }
+.st-key-ways .tr-sub { margin-top: 1rem; }
+.st-key-ways .stHtml p { max-width: 50ch; }
+[data-testid="stTextInputRootElement"] { height: 2.75rem; border-radius: 99rem; }
+[data-testid="stTextInputRootElement"] * { background: none; }
+[data-testid="stTextInputRootElement"] input { padding-left: 1.25rem; }
+[data-testid="stTextInput"] label p { font-size: var(--ui); }
+[data-testid="stTextInput"] [data-testid="InputInstructions"] { display: none; }
+.st-key-left [data-testid="stForm"] > [data-testid="stVerticalBlock"] { gap: .75rem; }
+.stHtml .tr-asks { display: grid; gap: .625rem; margin-top: .5rem; }
+.tr-asks span { display: block; font-size: var(--sm); color: var(--muted); }
+
+/* ---- Connect an account */
+.st-key-leave-connect button { padding: 0; }
+.stHtml :is(.tr-how, .tr-facts) { display: grid; gap: .5rem; margin-top: 1rem; max-width: 60ch; }
+.stHtml .tr-how { counter-reset: how; }
+.stHtml :is(.tr-how, .tr-facts) li { position: relative; padding-left: 1.5rem; }
+.tr-how li::before { counter-increment: how; content: counter(how); position: absolute; left: 0; font-weight: 640; }
+.stHtml .tr-facts { margin-top: .5rem; font-size: var(--ui); }
+.tr-facts li::before { content: ""; position: absolute; left: 0; top: .7em; width: .75rem; height: .125rem; background: var(--muted); }
+.stHtml code { font-size: .9em; padding: .1em .3em; border-radius: .3125rem; background: var(--surface-2); color: inherit; overflow-wrap: anywhere; }
 
 /* ---- Ask */
 .st-key-request { margin-top: 1rem; gap: .75rem; }
@@ -160,6 +184,12 @@
 /* ---- The library: each video is a bar cut into its chapters */
 .tr-library-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1.5rem; margin-bottom: 1.25rem; }
 .stHtml .tr-library-top h2, .stHtml .tr-band h2 { font-size: 1rem; line-height: 1.5; letter-spacing: 0; }
+.st-key-library { gap: 1.25rem; }
+.st-key-library-top { flex-wrap: nowrap; justify-content: space-between; gap: 1rem; }
+.st-key-library-top > :first-child { flex: 1 1 0; min-width: 0; }
+.st-key-library-top > :not(:first-child) { flex: none; }
+.st-key-library-top .tr-library-top { display: block; margin: 0; }
+[data-testid="stMain"] .st-key-library-top button { min-height: 1.5rem; padding: 0; }
 .tr-tapes { display: grid; grid-template-columns: minmax(0, 1fr); gap: .875rem; }
 .tr-tape { min-width: 0; }
 .tr-tape-head { display: flex; align-items: baseline; gap: .75rem; font-size: var(--ui); line-height: 1.4; }
@@ -171,9 +201,8 @@
 :is(.tr-found, .tr-read) .tr-state { color: var(--ink); font-weight: 540; }
 .tr-pipe { position: relative; height: .5rem; margin-block: .4375rem .1875rem; }
 .tr-seg { position: absolute; inset-block: 0; background: var(--pipe); }
-.tr-seg:first-child { border-radius: 99rem 0 0 99rem; }
-.tr-seg:nth-last-child(1 of .tr-seg) { border-radius: 0 99rem 99rem 0; }
-.tr-seg:only-of-type { border-radius: 99rem; }
+.tr-seg:first-child { border-start-start-radius: 99rem; border-end-start-radius: 99rem; }
+.tr-seg:nth-last-child(1 of .tr-seg) { border-start-end-radius: 99rem; border-end-end-radius: 99rem; }
 .tr-read .tr-seg { background: var(--read); }
 .tr-filling .tr-pipe { animation: tr-fill .62s var(--ease-out); }
 .tr-pin { position: absolute; width: .25rem; margin-left: -.125rem; inset-block: -.3125rem -.1875rem; border-radius: 99rem; background: var(--ink); transform-origin: bottom; }
@@ -318,4 +347,4 @@
   *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 @media (forced-colors: active) { .tr-pin, .tr-rest, .tr-tick, .tr-seg { forced-color-adjust: none; } }
-@media print { .tr-bar, .tr-demo, .st-key-back, .st-key-decide { display: none; } }
+@media print { .tr-bar, .tr-scripted, .st-key-back, .st-key-decide { display: none; } }

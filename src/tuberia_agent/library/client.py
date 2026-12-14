@@ -5,8 +5,8 @@ import json
 import logging
 import re
 import time
-from collections.abc import Callable
-from contextlib import AbstractContextManager, suppress
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager, nullcontext, suppress
 from functools import partial
 from threading import Lock
 from types import TracebackType
@@ -17,6 +17,7 @@ import mcp_types
 from anyio.from_thread import BlockingPortal, start_blocking_portal
 from fastmcp import Client, FastMCP
 from fastmcp.client.transports import ClientTransport, StreamableHttpTransport
+from fastmcp.telemetry import suppress_fastmcp_telemetry
 from mcp import MCPError
 from pydantic import BaseModel, ValidationError
 
@@ -37,9 +38,10 @@ _RETRY_IN = re.compile(r"Retry in (\d+) s")
 logger = logging.getLogger(__name__)
 
 
-def live_target(url: str, api_key: str) -> StreamableHttpTransport:
-    """A live TuberIA server, for `McpLibrary`."""
-    return StreamableHttpTransport(url, auth=api_key, httpx_client_factory=_http_client)
+def live_target(url: str, api_key: str, preview_key: str | None = None) -> StreamableHttpTransport:
+    """A live TuberIA server, for `McpLibrary`. `preview_key` opens a server that is not public yet."""
+    headers = {"X-Preview-Key": preview_key} if preview_key else None
+    return StreamableHttpTransport(url, headers=headers, auth=api_key, httpx_client_factory=_http_client)
 
 
 class McpLibrary:
@@ -56,6 +58,7 @@ class McpLibrary:
         mode: str,
         as_of: dt.date | Callable[[], dt.date],
         search_by_meaning: bool = True,
+        private: bool = False,
         timeout_sec: float = 15,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -64,8 +67,11 @@ class McpLibrary:
         self._as_of = as_of
         """A fixed date for a library that never changes, or a function for one that does."""
         self._search_by_meaning = search_by_meaning
+        self._private = private
+        """Leave no trace of the calls. FastMCP would report them to whatever the process traces to."""
         self._timeout_sec = timeout_sec
         self._sleep = sleep
+        self._retry = True
         self._lock = Lock()
         self._portal_manager: AbstractContextManager[BlockingPortal] | None = None
         self._portal: BlockingPortal | None = None
@@ -81,10 +87,25 @@ class McpLibrary:
     def __exit__(
         self, kind: type[BaseException] | None, error: BaseException | None, trace: TracebackType | None
     ) -> None:
-        self._close_session()
-        if self._portal_manager:
-            self._portal_manager.__exit__(kind, error, trace)
-        self._portal_manager = self._portal = None
+        self.close()
+
+    def close(self) -> None:
+        """End the session. Safe from any thread, also while a call is running: that call fails."""
+        with self._lock:
+            # First, so that a call that retries can not open a new session.
+            portal_manager, self._portal_manager, self._portal = self._portal_manager, None, None
+            self._close_session()
+        if portal_manager:
+            portal_manager.__exit__(None, None, None)
+
+    @contextmanager
+    def impatient(self) -> Iterator[None]:
+        """Try every call once, for when a person is looking at a form and wants to know why it failed."""
+        self._retry = False
+        try:
+            yield
+        finally:
+            self._retry = True
 
     def info(self) -> LibraryInfo:
         if self._channels is None or callable(self._as_of):
@@ -151,7 +172,7 @@ class McpLibrary:
             try:
                 return _parse(tool, shape, self._call(tool, given))
             except LibraryError as error:
-                wait = _wait_before_retry(error, attempt)
+                wait = _wait_before_retry(error, attempt) if self._retry else None
                 if wait is None:
                     raise
                 logger.info("%s failed (%s). Trying again in %.1f s.", tool, error.code, wait)
@@ -161,10 +182,11 @@ class McpLibrary:
     def _call(self, tool: str, arguments: dict[str, object]) -> dict[str, Any] | None:
         client = None
         try:
-            portal, client = self._connected()
-            result: mcp_types.CallToolResult = portal.call(
-                partial(client.call_tool_mcp, tool, arguments, timeout=self._timeout_sec)
-            )
+            with suppress_fastmcp_telemetry() if self._private else nullcontext():
+                portal, client = self._connected()
+                result: mcp_types.CallToolResult = portal.call(
+                    partial(client.call_tool_mcp, tool, arguments, timeout=self._timeout_sec)
+                )
         except MCPError as error:
             raise _protocol_error(error) from error
         except (RuntimeError, OSError, httpx2.HTTPError) as error:
@@ -178,9 +200,9 @@ class McpLibrary:
 
     def _connected(self) -> tuple[BlockingPortal, Client[Any]]:
         """The open session, or a new one when there is none or the connection was lost."""
-        if self._portal is None:
-            raise ValueError("Open the library first: `with McpLibrary(...) as library:`")
         with self._lock:
+            if self._portal is None:
+                raise ValueError("Open the library first: `with McpLibrary(...) as library:`")
             if self._client is None or not self._client.is_connected():
                 self._close_session()
                 # TuberIA speaks the 2025-11-25 revision. `legacy` asks for it without probing first.
@@ -256,6 +278,8 @@ def _problem_text(response: httpx2.Response, body: bytes) -> str:
     if not isinstance(problem, dict):
         problem = {}
     usual = {401: "API_KEY_INVALID", 403: "ACCESS_DENIED", 429: "RATE_LIMITED"}
+    if not problem:
+        usual[401] = "ACCESS_DENIED"  # A page in front of the server, so the key was not even read.
     code = problem.get("code") or usual.get(response.status_code, "SERVICE_UNAVAILABLE")
     detail = problem.get("detail") or f"The server answered HTTP {response.status_code}."
     retry_after = response.headers.get("retry-after", "")

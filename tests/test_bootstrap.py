@@ -100,7 +100,7 @@ def test_without_a_model_key_it_says_which_one_is_missing(build: Callable[[Setti
 
 
 def test_the_page_can_describe_all_twelve_videos_without_a_key_or_a_model() -> None:
-    overview = bootstrap.describe_library(settings())
+    overview = bootstrap.describe_snapshot(settings())
 
     assert overview.info.mode == "snapshot"
     assert len({video.video_id for video in overview.videos}) == len(overview.videos) == 12
@@ -113,16 +113,15 @@ def test_the_page_can_describe_all_twelve_videos_without_a_key_or_a_model() -> N
     [
         ({}, "snapshot"),
         ({"tuberia_mcp_url": "https://example.test/mcp"}, "snapshot"),
-        ({"tuberia_api_key": "k"}, "snapshot"),
         ({"tuberia_mcp_url": "https://example.test/mcp", "tuberia_api_key": "k"}, "live"),
     ],
 )
-def test_the_live_account_is_used_only_when_address_and_key_are_set(
+def test_the_live_account_is_used_only_when_there_is_a_key(
     live: dict[str, str], mode: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     asked: list[tuple[str, str]] = []
 
-    def live_target(url: str, key: str) -> Any:
+    def live_target(url: str, key: str, preview_key: str | None) -> Any:
         asked.append((url, key))
         return build_snapshot_server(DATA)
 

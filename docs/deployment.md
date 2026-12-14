@@ -11,9 +11,9 @@ The web app runs on [Streamlit Community Cloud](https://docs.streamlit.io/deploy
 | OpenRouter | Yes | [Keys page](https://openrouter.ai/settings/keys) | `OPENROUTER_API_KEY` |
 | Langfuse | Only for traces | The settings of your Langfuse project | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` |
 | Streamlit Community Cloud | No key | You sign in with GitHub | |
-| TuberIA | No | The app uses the snapshot | Leave `TUBERIA_MCP_URL` and `TUBERIA_API_KEY` out |
+| TuberIA | No | Each visitor brings their own key. The web app ignores `TUBERIA_API_KEY` | Leave `TUBERIA_MCP_URL` and `TUBERIA_API_KEY` out |
 
-**Set a credit limit on the OpenRouter key first.** Every visitor with the access code spends from it, and the app has no limit in money.
+**Set a credit limit on the OpenRouter key first.** Every run spends from it, in the demo and on a connected account, and the app has no limit in money.
 
 Never send a key in a message, an issue or a commit. Paste it only into `.env` on your machine or into the secrets box of the host.
 
@@ -25,7 +25,7 @@ Never send a key in a message, an issue or a commit. Paste it only into `.env` o
 
    ```bash
    uv sync --locked
-   uv run streamlit run streamlit_app.py
+   DEMO_WITHOUT_CODE=true uv run streamlit run streamlit_app.py
    ```
 
 ## Deploy
@@ -39,7 +39,7 @@ Never send a key in a message, an issue or a commit. Paste it only into `.env` o
 
    ```toml
    OPENROUTER_API_KEY = "..."
-   APP_ACCESS_CODE = "..."
+   APP_ACCESS_CODE = "first-code, second-code"
 
    # Only if you want traces
    LANGFUSE_PUBLIC_KEY = "..."
@@ -57,15 +57,45 @@ Two details matter in the secrets:
 
 The host finds `uv.lock` first and installs those versions. Do not add a `requirements.txt`. A push to `main` updates the app.
 
-## Access code
+## The demo and its codes
 
-With `APP_ACCESS_CODE` set, people must type it before they can run the agent or review a brief. **Without it, anyone who finds the address can spend your credit.** Choose a long code and share it privately. It is one code for everybody, not a user account. To change it, edit the secret in the app settings and reboot the app.
+The demo is the agent on the 12 bundled summaries. `APP_ACCESS_CODE` opens it. Choose long codes and share them privately. They are shared words, not user accounts.
 
-Each browser session gets 3 runs. A new session starts again, so the credit limit on the key is the real protection.
+| To | Do this in the app secrets, then reboot the app |
+| --- | --- |
+| Give each group its own code | Separate the codes with commas: `"class-code, friends-code"` |
+| Withdraw one code | Delete it from the list. The others keep working |
+| **Close the demo** | Delete the `APP_ACCESS_CODE` line. The page then offers only the connection to a TuberIA account |
+
+A missing or empty code closes the demo. It never opens it. Do not set `DEMO_WITHOUT_CODE` on a public deployment: it is for your own machine.
+
+From the third wrong code, the whole app waits before it reads another one, up to 30 seconds. Ten quiet minutes reset it.
+
+To remove the feature from the code, delete `ui/demo_door.py` with the tests that open the demo, and its import and the `demo_door` line in `streamlit_app.py`.
+
+## Visitors with their own account
+
+A visitor needs no code: a TuberIA key with the permissions `channels:read` and `summaries:read`, on a plan with MCP access, opens their own library. Nothing has to be configured.
+
+- `TUBERIA_MCP_URL` is where the keys of your visitors are sent. Leave it out to use `https://tuberia.app/mcp`.
+- While the TuberIA site is a private preview, set `TUBERIA_PREVIEW_KEY` in the secrets. Visitors never see it.
+- Their runs are not sent to Langfuse, even when it is configured for the demo.
+
+**This has been tested only against a local server.** Connect one real account yourself before you announce it.
+
+## Limits on spending
+
+| Limit | Default | Setting |
+| --- | --- | --- |
+| Runs in a browser session | 3 | |
+| Runs for each connected key in a day | 10 | `RUNS_PER_ACCOUNT_PER_DAY` |
+| Runs of the whole app in a day | 100 | `RUNS_PER_DAY` |
+
+They are counted in memory, so a restart starts them again, and a new session gets 3 new runs. The credit limit on the key is the real protection.
 
 ## Public traces
 
-`SHARE_TRACES = "true"` gives every run a public link. Anyone with the link can read the whole trace, **including the question**. The page warns people beside the question box. Leave it off unless you need it. To share one run only, use the command line:
+`SHARE_TRACES = "true"` gives every run of the demo a public link. Runs on a connected account have no trace. Anyone with the link can read the whole trace, **including the question**. The page warns people beside the question box. Leave it off unless you need it. To share one run only, use the command line:
 
 ```bash
 uv run tuberia-agent ask "your question" --share
@@ -75,7 +105,7 @@ uv run tuberia-agent ask "your question" --share
 
 Do this in a private browser window, so you see what a visitor sees:
 
-1. The page shows 12 videos and asks for the code.
+1. The page shows 12 videos and offers two ways in: the demo, with a code, and your own TuberIA.
 2. A wrong code is refused.
 3. One question ends with a brief, or says clearly why there is none.
 4. A time link opens the video at that moment.
@@ -94,7 +124,8 @@ Before a demonstration, open the app 15 minutes early and run one question. This
 | --- | --- |
 | "This app has no model key" | Check the name `OPENROUTER_API_KEY` in the secrets, then reboot the app |
 | The app is over its resource limits | Open **Manage app** and reboot it. If it happens again, add `SEMANTIC_SEARCH = "false"` to the secrets. Search then uses words only and needs much less memory, but it is weak for questions in Spanish |
-| Results say that search by meaning failed | The model is still downloading. Wait a minute and ask again |
+| The page has no demo | `APP_ACCESS_CODE` is missing or empty. Add it and reboot the app |
+| In the demo, results say that search by meaning failed | The model is still downloading. Wait a minute and ask again |
 | A run ends without a brief | Read the reason on the page. If the key has no credit left, every run stops early |
 | Earlier briefs are gone | Treat the disk of the host as temporary. Download the briefs you want to keep |
 
@@ -114,8 +145,8 @@ cloudflared tunnel --url http://localhost:8501
 
 It prints a public address that works without an account until you stop it. It has no uptime guarantee and changes every time, so do not hand it in as the link of the project. Set `APP_ACCESS_CODE` here too. The tunnel has not been tried with this app yet: rehearse it before you rely on it.
 
-Without a connection, the scripted demo still shows the interface. It is labelled as a demo and calls no model:
+Without a connection, a scripted replay still shows the interface. It is labelled as a replay and calls no model:
 
 ```bash
-TUBERIA_UI_DEMO=1 uv run streamlit run streamlit_app.py
+TUBERIA_UI_SCRIPTED=1 uv run streamlit run streamlit_app.py
 ```

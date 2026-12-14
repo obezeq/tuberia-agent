@@ -8,13 +8,13 @@ One agent, six tools, and a boundary: the model proposes, code decides what coun
 flowchart LR
     person(["Person"]) -->|"question, decision"| app["TuberIA Research<br/>web app or command line"]
     app -->|"MCP, inside the process"| snap[("Snapshot<br/>12 summaries in data/")]
-    app -.->|"MCP over HTTP, optional"| live["TuberIA server"]
+    app -.->|"MCP over HTTP, with the<br/>key of a visitor, optional"| live["TuberIA server"]
     app -->|"chat model and judge"| router["OpenRouter"]
     app -.->|"traces, optional"| langfuse["Langfuse"]
-    app -->|"one JSON file per brief"| files[("var/briefs")]
+    app -->|"one JSON file per brief,<br/>never for a visitor's account"| files[("var/briefs")]
 ```
 
-Dashed lines are off until their keys are set. The question, the passages the agent reads and the claims leave the machine for OpenRouter, and for Langfuse when tracing is on. The search model runs locally.
+Dashed lines are off until their keys are set. The question, the passages the agent reads and the claims leave the machine for OpenRouter, and for Langfuse when tracing is on and the run is on the bundled summaries. The search model runs locally.
 
 ## Layers
 
@@ -38,10 +38,42 @@ flowchart TD
 | `agent/` | Everything about Deep Agents: the tools the model sees, the prompt, the skill, the limits, the run loop |
 | `library/` | One MCP client, and the MCP server over the snapshot |
 | `judges/` | Jev through OpenRouter, and a chat model as a tested alternative that is not connected |
+| `connection.py` | Opens the TuberIA account of one visitor, and forgets it. Knows nothing about MCP |
+| `budget.py` | Counts the runs of a day, for each key and for the whole web app |
 | `storage/` | Briefs as files, or in memory for tests |
 | `observability/` | One Langfuse trace per run. Does nothing without keys |
 | `ui/` | The page and the Markdown export |
 | `data/`, `evals/` | Build the snapshot, and measure. Neither is part of a run, except that the server reads what `data/` built |
+
+## Two ways into the web app
+
+| | Demo | Connected |
+| --- | --- | --- |
+| Library | The 12 bundled summaries | The channels and summaries of the visitor's own TuberIA |
+| What opens it | A code from the settings. Without one it is closed | A TuberIA key that the visitor pastes |
+| Agent | One for all sessions | One for each connection |
+| Briefs | Files in `var/briefs/` | In memory, until the visitor disconnects or reloads |
+| Traces | Langfuse, if it is configured | None |
+
+The chat model and the judge client are built once and used by every agent. They hold nothing about a visitor. Everything else of a connected account belongs to one browser session:
+
+```mermaid
+flowchart LR
+    key(["Pasted key"]) --> account["Account<br/>one per browser session"]
+    account --> connector["Connector<br/>one per process, holds no visitor"]
+    connector --> connection["Connection<br/>MCP session, agent, briefs in memory"]
+    connection --> live["TuberIA server<br/>address from the settings"]
+```
+
+- `streamlit_app.py` keeps the `Account` in a Streamlit cache with session scope. Streamlit releases it when the browser session ends, and that closes the MCP session. The cache takes no argument, so a key is never a cache key.
+- The field of the key is emptied before the key is used. Every try gets a new field, because a browser keeps the text of a field that keeps its name.
+- Connecting reads the channels, one page of the newest summaries and one search by meaning, and tries each of them once. So a wrong key, a missing permission, a plan without MCP access or a rate limit is explained in the form, and not in the middle of a run.
+- When search by meaning does not answer, the account still opens. The agent searches by words, and each step says that a search failed.
+- If the browser loses its connection for a moment, Streamlit ends what belongs to the session. The page says that the key was forgotten. A draft can still be read and downloaded, but not approved.
+- A question belongs to the library it was asked in. If that account is gone, the question goes back to its field and is never run on the demo, which can be traced.
+- The channel names of an account are written by strangers, so the agent receives them marked as data.
+
+The page knows none of this: it receives an `App` with a door for the demo, an account and a budget. All the logic of the demo code is in `ui/demo_door.py`.
 
 ## One run
 
@@ -122,7 +154,7 @@ Clear verdicts are remembered during the run, so a repaired draft pays only for 
 
 ## Limits
 
-All in [`agent/limits.py`](../src/tuberia_agent/agent/limits.py), except the last three rows.
+All in [`agent/limits.py`](../src/tuberia_agent/agent/limits.py), except the rows about one request and about the web app.
 
 | Per run | Limit |
 | --- | --- |
@@ -134,6 +166,10 @@ All in [`agent/limits.py`](../src/tuberia_agent/agent/limits.py), except the las
 | One request to the agent model | 60 seconds, and 2 retries for network or server errors |
 | One request to the judge | 20 seconds, no retry |
 | Runs per browser session, in the web app | 3 |
+| Runs per connected key and day, in the web app | 10 (`RUNS_PER_ACCOUNT_PER_DAY`) |
+| Runs of the whole web app per day | 100 (`RUNS_PER_DAY`) |
+
+The last two are counted in memory when a run starts. The day is in UTC, and a restart starts the count again. A key is remembered by a salted hash that changes with every start, never by itself.
 
 No limit in the code is in money. Set a credit limit on the OpenRouter key.
 
@@ -167,9 +203,11 @@ The agent's code reads the library through five read tools of the TuberIA [MCP](
 | | Snapshot | Live |
 | --- | --- | --- |
 | Server | In the same process, over `data/` | A TuberIA server, over HTTP with a key |
-| Turn it on | Default | Set both `TUBERIA_MCP_URL` and `TUBERIA_API_KEY` |
+| Turn it on | Default | Command line: set `TUBERIA_API_KEY`. Web app: the visitor pastes a key |
+| Address | None | `TUBERIA_MCP_URL`, by default `https://tuberia.app/mcp`. It must be https, except on the same machine |
+| Language of the summaries | English | Not known. The agent tries the language of the question, then English |
 | Date | Fixed: 24 October 2026 | Today |
-| Traces | Can be made public | Never made public by the app |
+| Traces | Can be made public | None in the web app. Never public on the command line |
 | Tested | Yes | Only against a local HTTP server with the same contract. Never against the real service |
 
 The same tests run against both kinds of connection. The snapshot does not have some facts, such as the date a video was published. It leaves them empty instead of inventing them. Tools of the contract that spend credits or change an account are not in the snapshot server, and the client never calls them.
@@ -185,7 +223,11 @@ The same tests run against both kinds of connection. The snapshot does not have 
 | The model skips the check or changes the text | `save_brief` accepts only the id of a draft that passed |
 | The model approves its own work | There is no tool for it. Only the page and the command line record a review, and only once per brief |
 | A changed tool description on a live server | The model never sees the descriptions of the MCP server. Code calls a fixed list of tools |
-| A key leaks | Keys come from the environment and are never put in a prompt. They are replaced with `[KEY]` before a trace is sent |
-| A stranger uses a public app | An access code, 3 runs per session and the credit limit of the key. See [Deployment](deployment.md) |
+| A key of the settings leaks | Keys come from the environment and are never put in a prompt. They are replaced with `[KEY]` before a trace is sent |
+| A visitor's key leaks | It stays in the memory of one session. It is not in a cache key, an address, a log, a trace, an error or a file. Its form is checked before it is used, so text pasted by mistake is never sent |
+| A visitor sends a key to another server | The address is a setting. The page has no field for it, and a redirect to another address is not followed |
+| One visitor reaches the library of another | Each browser session has its own MCP session, agent and briefs. A test runs two sessions with two keys at the same time |
+| A stranger uses a public app | A code for the demo, a key for an account, limits per session, per key and per day, and the credit limit of the key. See [Deployment](deployment.md) |
+| A stranger guesses the code | From the third wrong code, the whole app waits before it reads another one: 1 second, then twice as long each time, up to 30 |
 
-**What remains.** A hostile summary can still bias what the agent writes, and a false sentence in a summary counts as evidence. The access code is one shared word, not user accounts, and a new browser session starts a new count of runs. [The security policy](../SECURITY.md) says how to report a way around these controls.
+**What remains.** A hostile summary can still bias what the agent writes, and a false sentence in a summary counts as evidence. The codes are shared words, not user accounts, and a new browser session starts a new count of runs. Someone who keeps sending wrong codes can make the others wait to open the demo. The host of the app could read a key from its memory. [The security policy](../SECURITY.md) says how to report a way around these controls.

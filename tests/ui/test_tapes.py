@@ -74,7 +74,8 @@ def test_library_says_whether_it_is_a_snapshot() -> None:
     assert "Snapshot of 24 October 2026: 1 video from 1 channel" in html
     assert "<script" not in html
     live = library_html(overview(attack, mode="live"))
-    assert "Live account" in live
+    assert "Your TuberIA" in live
+    assert "Read on 24 October 2026: 1 video and 1 channel" in live
     assert "Snapshot" not in live
 
 

@@ -4,16 +4,19 @@ import time
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
+from datetime import date
 from typing import Any
 
 import httpx
 import pytest
+from fastmcp import FastMCP
 from pydantic import SecretStr
 
 from tuberia_agent.config import Settings
 from tuberia_agent.domain.brief import Claim, Support, Verdict
 from tuberia_agent.domain.evidence import Evidence
 from tuberia_agent.judges import JevJudge
+from tuberia_agent.library.client import McpLibrary
 from tuberia_agent.observability.judge import TracedJudge, report_judge_call
 from tuberia_agent.observability.tracer import LangfuseTracer, NullTracer, create_tracer
 
@@ -250,3 +253,24 @@ def test_a_broken_sdk_does_not_reach_the_run(tracer: LangfuseTracer, monkeypatch
         trace.finish(saved())
     tracer.score_review("0" * 32, approved=True, note="")
     assert tracer.trace_id_for("r") is None
+
+
+@pytest.mark.parametrize("private", [False, True])
+def test_only_the_library_calls_of_a_traced_run_are_recorded(
+    private: bool, tracer: LangfuseTracer, recorder: Recorder, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """FastMCP reports to the tracer of the process, which Langfuse sets, whoever made the call."""
+    monkeypatch.setattr("fastmcp.telemetry.otel_get_tracer", recorder.provider.get_tracer)
+    server = FastMCP("library")
+
+    @server.tool
+    def search_summaries(query: str, limit: int) -> dict[str, Any]:
+        return {"items": []}
+
+    with McpLibrary(server, mode="live", as_of=date(2026, 12, 14), private=private) as library:
+        library.search_summaries("outside a run")
+        assert recorder.spans == {}
+        with tracer.start_run("r", "q", "s", "snapshot"):
+            library.search_summaries("inside a run")
+    calls = set() if private else {"tools/call search_summaries"}
+    assert set(recorder.spans) == {"research-question"} | calls

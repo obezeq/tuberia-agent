@@ -37,7 +37,9 @@ The agent reads text it did not write, calls tools and records traces. These are
 
 ### Key and data leakage
 
-- Keys come from environment variables only. They must never appear in prompts, tool results, traces, logs, error messages or saved briefs.
+- The keys of the application come from environment variables only. Keys must never appear in prompts, tool results, traces, logs, error messages or saved briefs.
+- A visitor can paste their own TuberIA key in the web app. It must stay in the memory of their browser session, go only to the address in the deployment settings, and be forgotten when they disconnect or reload. One visitor must never reach the library, the briefs or the key of another.
+- The web app must never use the `TUBERIA_API_KEY` of its settings for a visitor.
 - Traces go to the Langfuse project that the user configures. They can contain the question, the tool calls and the model's output, so treat them as private.
 - Automated tests and workflows run without API keys. No workflow in this repository may require one.
 

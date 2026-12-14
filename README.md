@@ -76,10 +76,10 @@ uv run tuberia-agent ask "Compare what Karpathy and Kurzgesagt say about letting
 
 A run calls paid models, so set a credit limit on the key. The first run also downloads a model for search by meaning (about 220 MB). Until it is ready, search uses words only.
 
-No key? Look at the web app with a scripted run, which calls no model:
+No key? Look at a scripted replay in the web app, which calls no model:
 
 ```bash
-TUBERIA_UI_DEMO=1 uv run streamlit run streamlit_app.py
+TUBERIA_UI_SCRIPTED=1 uv run streamlit run streamlit_app.py
 ```
 
 ### Command line
@@ -95,10 +95,12 @@ TUBERIA_UI_DEMO=1 uv run streamlit run streamlit_app.py
 ### Web app
 
 ```bash
-uv run streamlit run streamlit_app.py
+DEMO_WITHOUT_CODE=true uv run streamlit run streamlit_app.py
 ```
 
-Ask, watch the steps, open each claim beside its evidence, then approve or reject the draft and download it as Markdown. [Deployment](docs/deployment.md) explains how to publish it with an access code.
+There are two ways in: the **demo**, which uses the bundled summaries and opens with a code (`DEMO_WITHOUT_CODE` skips it on your machine), or **your own TuberIA account**, with a read-only key that you paste and that a reload forgets.
+
+Ask, watch the steps, open each claim beside its evidence, then approve or reject the draft and download it as Markdown. [Deployment](docs/deployment.md) explains how to publish it, hand out codes and close the demo.
 
 ### Optional settings
 
@@ -147,7 +149,7 @@ wrote and labelled itself. Method and limits are in [docs/evaluation.md](docs/ev
 TuberIA writes summaries of YouTube videos. This project is separate from it and never changes it. The agent reads the library only through the TuberIA [MCP](https://modelcontextprotocol.io) contract:
 
 - **Snapshot**, the default: a fixed copy of 12 summaries in [`data/`](data), served by an MCP server inside the same process. It needs no account.
-- **Live:** the same client can point to a TuberIA server with `TUBERIA_MCP_URL` and `TUBERIA_API_KEY`. This mode has been tested only against a local server with the same contract, not against the real service.
+- **Live:** the same client can read a real account, with the key that a visitor pastes in the web app or with `TUBERIA_API_KEY` on the command line. This mode has been tested only against a local server with the same contract, not against the real service.
 
 ## Project layout
 
@@ -160,6 +162,8 @@ src/tuberia_agent/
   library/         MCP client, and the MCP server over the snapshot
   judges/          models that compare a claim with its evidence
   storage/         saved briefs
+  connection.py    the account of one visitor
+  budget.py        runs allowed in a day
   observability/   Langfuse traces and scores
   ui/              web interface
   data/            builds the snapshot

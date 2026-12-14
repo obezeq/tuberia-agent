@@ -471,6 +471,19 @@ def test_an_unreachable_library_ends_with_one_result(error: Exception) -> None:
     assert [type(event) for event in events] == [RunResult]
 
 
+@pytest.mark.parametrize("code", ["API_KEY_INVALID", "INSUFFICIENT_SCOPE", "FEATURE_NOT_IN_PLAN"])
+def test_a_library_that_refuses_the_key_is_not_called_unreachable(code: str) -> None:
+    class Refuses(FakeLibrary):
+        def info(self) -> Any:
+            raise LibraryError(code, "secret detail")
+
+    [result] = Bench(library=Refuses()).researcher.run(QUESTION, session_id="s1")
+
+    assert isinstance(result, RunResult)
+    assert "does not accept its key any more" in result.message
+    assert "secret detail" not in result.message
+
+
 def test_usage_adds_up_tokens_cost_and_calls() -> None:
     bench = Bench(call("search_library", query="naps"), call("list_recent", days=7), DONE)
 
