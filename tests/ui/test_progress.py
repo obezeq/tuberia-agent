@@ -30,7 +30,7 @@ def test_steps_read_as_plain_words() -> None:
     assert "did not go through" in html
     assert "Saving the draft" in html
     assert "<script" not in html
-    assert "search_library" not in html
+    assert html.index("Searched the library") < html.index("search_library")
 
 
 def test_a_read_summary_names_its_video() -> None:

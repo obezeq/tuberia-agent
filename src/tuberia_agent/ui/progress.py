@@ -1,12 +1,14 @@
 """The run as a person follows it: a list of steps that grows with each event."""
 
 from collections.abc import Iterable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from html import escape as esc
+from typing import Any
 
 from tuberia_agent.domain.evidence import Evidence
-from tuberia_agent.domain.run import StepFinished, StepStarted
+from tuberia_agent.domain.run import JudgedClaims, ServerCall, StepFinished, StepStarted
 from tuberia_agent.ui.labels import count
+from tuberia_agent.ui.tool_line import LEGEND, tool_line_html
 
 
 @dataclass(frozen=True)
@@ -18,17 +20,28 @@ class Step:
     """None while it runs."""
     found: str = ""
     evidence: tuple[Evidence, ...] = ()
+    arguments: dict[str, Any] = field(default_factory=dict)
+    calls: tuple[ServerCall, ...] = ()
+    judged: JudgedClaims | None = None
+    seconds: float | None = None
 
 
 def follow(steps: tuple[Step, ...], event: StepStarted | StepFinished) -> tuple[Step, ...]:
     """The list of steps after one more event."""
     if isinstance(event, StepStarted):
-        return (*steps, Step(event.step_id, event.tool, event.detail, None))
-    return tuple(
-        replace(step, ok=event.ok, found=event.detail, evidence=event.evidence)
-        if step.step_id == event.step_id
-        else step
-        for step in steps
+        return (*steps, Step(event.step_id, event.tool, event.detail, None, arguments=event.arguments))
+    return tuple(_finish(step, event) if step.step_id == event.step_id else step for step in steps)
+
+
+def _finish(step: Step, event: StepFinished) -> Step:
+    return replace(
+        step,
+        ok=event.ok,
+        found=event.detail,
+        evidence=event.evidence,
+        calls=event.calls,
+        judged=event.judged,
+        seconds=event.seconds,
     )
 
 
@@ -80,8 +93,10 @@ def _lines(step: Step) -> list[tuple[str, bool]]:
     return []
 
 
-def steps_html(steps: Iterable[Step]) -> str:
-    """The run as a list of things that happened, in order."""
+def steps_html(steps: Iterable[Step], *, finished: bool = False) -> str:
+    """The run as a list of things that happened, in order: plain words first, then the tools behind them.
+
+    Only a finished run shows what the model sent. Until then nothing may ask for a click."""
     items = []
     for step in steps:
         state = {None: "now", True: "done", False: "failed"}[step.ok]
@@ -90,8 +105,15 @@ def steps_html(steps: Iterable[Step]) -> str:
             for line, quiet in _lines(step)
             if line
         )
-        items.append(f'<li class="tr-{state}"><strong>{_title(step)}</strong>{lines}</li>')
-    return f'<ol class="tr-steps">{"".join(items)}</ol>'
+        tools = tool_line_html(
+            step.tool,
+            calls=step.calls,
+            judged=step.judged,
+            seconds=step.seconds,
+            arguments=step.arguments if finished else None,
+        )
+        items.append(f'<li class="tr-{state}"><strong>{_title(step)}</strong>{lines}{tools}</li>')
+    return f'{LEGEND if finished else ""}<ol class="tr-steps">{"".join(items)}</ol>'
 
 
 def now_label(steps: tuple[Step, ...]) -> str:

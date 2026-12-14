@@ -35,6 +35,7 @@
   --head: clamp(2rem, 1.45rem + 2.2vw, 3.25rem);
   --sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
   --reading: Newsreader, Georgia, serif;
+  --mono: "Source Code Pro", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
   --icon-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --icon-no: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
   --icon-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M0 0v12l10-6z'/%3E%3C/svg%3E");
@@ -229,7 +230,20 @@
 .tr-steps .tr-failed::before { background: var(--danger); }
 @keyframes tr-wait { 50% { opacity: .35; } }
 .tr-steps strong { display: block; }
-.tr-steps span { display: block; font-size: var(--ui); overflow-wrap: anywhere; }
+.tr-steps li > span { display: block; font-size: var(--ui); overflow-wrap: anywhere; }
+/* The tools behind a step. It sits on the line of the words above it, so what opens it stands after the text. */
+.stHtml .tr-tool { font-family: var(--mono); font-size: .8125rem; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; margin-top: .25rem; }
+.tr-tool b { font-weight: 540; color: var(--danger); }
+.stHtml .tr-tool summary { display: block; width: fit-content; padding: 0; font-weight: 400; }
+.tr-tool summary::-webkit-details-marker { display: none; }
+.tr-tool summary::after { content: ""; display: inline-block; width: .375rem; height: .375rem; margin: 0 .25rem .125rem .625rem; border: solid currentColor; border-width: 0 .125rem .125rem 0; rotate: -45deg; transition: rotate .15s var(--ease-out); }
+.tr-tool[open] summary::after { rotate: 45deg; }
+.tr-tool summary:hover { color: var(--ink); }
+.stHtml .tr-tool dl { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); gap: .25rem 1rem; margin: .375rem 0 .25rem; }
+.stHtml .tr-tool :is(dt, dd) { margin: 0; font-weight: 400; font-size: inherit; }
+.tr-tool dd { color: var(--ink); }
+.tr-tool dd span { color: var(--muted); }
+.stHtml .tr-legend { margin-top: .5rem; max-width: 60ch; }
 
 /* ---- The brief */
 .tr-page, .st-key-back, .st-key-decide-page { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: var(--gutter); }

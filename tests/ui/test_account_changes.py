@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Iterator
+from html import unescape
 from pathlib import Path
 from typing import Any
 
@@ -101,3 +102,25 @@ def test_with_changes_off_the_account_is_only_read(
     assert "This app only reads your TuberIA" in page(at)
     assert not any(label.startswith("Confirm") for label in labels(at))
     assert ana.writes == []
+
+
+def test_the_page_shows_the_calls_that_reached_the_server(
+    people: tuple[FakeTuberia, FakeTuberia], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Through the real composition: what the page says is what the account of this visitor received."""
+    monkeypatch.setattr(bootstrap, "build_model", lambda *_, **__: FlowModel())
+    ana, luis = people
+    at = connect(start(), ANA)
+    ana.calls.clear()
+    luis.calls.clear()
+    ana.fail("search_moments", "SERVICE_UNAVAILABLE: Not now.")
+
+    told = " ".join(unescape(re.sub(r"<[^>]+>", "", page(ask(at, "How is bread made?")))).split())
+
+    received = [tool for tool, _ in ana.calls if tool.startswith("search")]
+    assert received == ["search_moments", "search_moments", "search_summaries"]
+    assert "search_library called→ search_moments after 1 failed call, search_summaries" in told
+    assert "check_brief called→ 1 claim to test-judge" in told
+    assert "save_brief, under 0.1 s" in told
+    assert ANA not in told
+    assert luis.calls == []
