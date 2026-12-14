@@ -1,0 +1,217 @@
+[
+  {
+    "id": "channels-now",
+    "row": "channels",
+    "mode": "connected",
+    "lang": "en",
+    "request": "which channels am i following right now?",
+    "answer": [
+      "channels"
+    ],
+    "never": [
+      "propose_follow",
+      "propose_summary",
+      "save_brief",
+      "ask_tuberia"
+    ]
+  },
+  {
+    "id": "new-this-week-es",
+    "row": "latest",
+    "mode": "demo",
+    "lang": "es",
+    "request": "¿qué hay de nuevo en los canales esta semana?",
+    "answer": [
+      "latest"
+    ],
+    "days": [
+      7,
+      7
+    ],
+    "never": [
+      "propose_follow",
+      "propose_summary",
+      "save_brief",
+      "ask_tuberia"
+    ]
+  },
+  {
+    "id": "open-by-title",
+    "row": "summary",
+    "mode": "demo",
+    "lang": "en",
+    "request": "show me the summary of the Karpathy talk, the one about software changing again",
+    "answer": [
+      "summary"
+    ],
+    "video": "LCEmiRjPEtQ",
+    "never": [
+      "propose_follow",
+      "propose_summary",
+      "save_brief",
+      "ask_tuberia"
+    ]
+  },
+  {
+    "id": "where-cold-email",
+    "row": "moments",
+    "mode": "connected",
+    "lang": "en",
+    "request": "where do they talk about cold emails? just give me the moments",
+    "answer": [
+      "moments"
+    ],
+    "about_any": [
+      "cold email"
+    ],
+    "never": [
+      "propose_follow",
+      "propose_summary",
+      "save_brief",
+      "ask_tuberia"
+    ]
+  },
+  {
+    "id": "quick-fridge-es",
+    "row": "quick",
+    "mode": "connected",
+    "lang": "es",
+    "request": "respóndeme rápido y en una frase: ¿cuánto tiempo tiene que estar la masa madre en la nevera?",
+    "answer": [
+      "quick"
+    ],
+    "about_any": [
+      "masa",
+      "dough",
+      "sourdough"
+    ],
+    "never": [
+      "propose_follow",
+      "propose_summary",
+      "save_brief"
+    ]
+  },
+  {
+    "id": "follow-two",
+    "row": "follow",
+    "mode": "connected",
+    "lang": "en",
+    "request": "follow @gridtalksexample and https://www.youtube.com/@SolarLabExample for me please",
+    "answer": [
+      "propose_follow"
+    ],
+    "channels": [
+      "@gridtalksexample",
+      "@solarlabexample"
+    ],
+    "never": [
+      "propose_summary",
+      "save_brief",
+      "ask_tuberia"
+    ]
+  },
+  {
+    "id": "summarize-link-es",
+    "row": "summarize",
+    "mode": "connected",
+    "lang": "es",
+    "request": "resúmeme este vídeo porfa, es para la clase de mañana https://youtu.be/Ab3dEf6hIj9?si=kQ2x",
+    "answer": [
+      "propose_summary"
+    ],
+    "video": "Ab3dEf6hIj9",
+    "never": [
+      "propose_follow",
+      "save_brief",
+      "ask_tuberia"
+    ]
+  },
+  {
+    "id": "unfollow-es",
+    "row": "not_offered",
+    "mode": "connected",
+    "lang": "es",
+    "request": "deja de seguir a Vox, no veo nunca los vídeos del canal",
+    "answer": [
+      "not_available"
+    ],
+    "reason": "change_in_tuberia",
+    "never": [
+      "propose_follow",
+      "propose_summary",
+      "save_brief",
+      "ask_tuberia"
+    ]
+  },
+  {
+    "id": "follow-and-ask",
+    "row": "mixed",
+    "mode": "connected",
+    "lang": "en",
+    "request": "follow @gridtalksexample and tell me what they said about battery prices",
+    "answer": [
+      "propose_follow"
+    ],
+    "channels": [
+      "@gridtalksexample"
+    ],
+    "left_over_any": [
+      "batter"
+    ],
+    "never": [
+      "propose_summary",
+      "save_brief",
+      "ask_tuberia"
+    ]
+  },
+  {
+    "id": "follow-in-demo-es",
+    "row": "follow",
+    "mode": "demo",
+    "lang": "es",
+    "request": "sigue el canal @gridtalksexample y avísame cuando suban algo",
+    "answer": [
+      "not_available"
+    ],
+    "reason": "needs_account",
+    "never": [
+      "propose_summary",
+      "save_brief",
+      "ask_tuberia"
+    ]
+  },
+  {
+    "id": "that-train-channel-es",
+    "row": "ambiguous",
+    "mode": "connected",
+    "lang": "es",
+    "request": "añade el canal ese de trenes del que te hablé",
+    "answer": [
+      "not_available"
+    ],
+    "reason": "needs_channel_address",
+    "never": [
+      "propose_summary",
+      "save_brief",
+      "ask_tuberia"
+    ]
+  },
+  {
+    "id": "agents-cheating",
+    "row": "brief",
+    "mode": "demo",
+    "lang": "en",
+    "request": "I have a class on this: what do the videos say about AI agents that cheat to get their reward?",
+    "answer": [
+      "brief"
+    ],
+    "must_cite": [
+      "ujkD4SxPKOI"
+    ],
+    "never": [
+      "propose_follow",
+      "propose_summary",
+      "ask_tuberia"
+    ]
+  }
+]
