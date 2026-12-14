@@ -3,8 +3,10 @@
 from collections.abc import Iterator
 from datetime import UTC, datetime
 
+from tuberia_agent.domain.answer import Answer
 from tuberia_agent.domain.brief import Brief, BriefDraft, CheckReport, Claim, Section
 from tuberia_agent.domain.evidence import Evidence, Passage, PassageKind, SearchHit, Video
+from tuberia_agent.domain.language import Language
 from tuberia_agent.domain.run import Outcome, RunEvent, RunResult, StepFinished, Usage
 
 NOTHING_USED = Usage()
@@ -50,13 +52,19 @@ def run(saved: Brief, *, outcome: Outcome = Outcome.SAVED, usage: Usage = NOTHIN
     return [*steps("search_library", "check_brief", "save_brief"), result]
 
 
+def answered(answer: Answer, message: str = "") -> RunResult:
+    return RunResult(run_id="r1", question="?", outcome=Outcome.ANSWERED, answer=answer, message=message)
+
+
 class FakeResearcher:
     """Answers each request with prepared events. A missing request raises."""
 
     def __init__(self, answers: dict[str, list[RunEvent]]) -> None:
         self._answers = answers
+        self.languages: list[Language | None] = []
 
-    def run(self, question: str, *, session_id: str) -> Iterator[RunEvent]:
+    def run(self, question: str, *, session_id: str, language: Language | None = None) -> Iterator[RunEvent]:
+        self.languages.append(language)
         yield from self._answers[question]
 
     def review(self, brief_id: str, *, approved: bool, note: str = "") -> Brief:
