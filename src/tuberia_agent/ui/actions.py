@@ -5,6 +5,8 @@ page that is drawn again and an interrupted page are all safe.
 """
 
 import logging
+from collections.abc import Callable
+from functools import partial
 
 import streamlit as st
 
@@ -35,9 +37,8 @@ def decide_view(session: Session, item: Finished, proposal: Proposal, desk: Acti
     if item.results:
         _results(session, item, proposal, desk)
         return
-    st.html(proposal_html(proposal, question=item.result.question))
-    if rest := what_is_left(None, item.result.message):
-        st.html(note_html("plain", "The rest of your request waits.", rest))
+    rest = what_is_left(None, item.result.message)
+    st.html(proposal_html(proposal, question=item.result.question, rest=rest))
     if item.cancelled:
         st.html(note_html("plain", "You cancelled it.", "Nothing changed in your TuberIA.", role="status"))
         _go_on(session, item, change=True)
@@ -92,6 +93,7 @@ def ready_result(item: Finished) -> ActionResult | None:
 def _results(session: Session, item: Finished, proposal: Proposal, desk: ActionDesk | None) -> None:
     st.html(results_html(proposal, item.results, question=item.result.question))
     waiting = [result for result in item.results if result.status is ActionStatus.PROCESSING]
+    again = None
     if waiting and desk:
         by_itself = item.looks < MOST_LOOKS and not any(result.ready_at for result in waiting)
         if by_itself:
@@ -100,12 +102,12 @@ def _results(session: Session, item: Finished, proposal: Proposal, desk: ActionD
             )
             _look(item, proposal, desk)
         else:
-            st.button("Check again", type="primary", on_click=_check, args=(item, proposal, desk))
+            again = partial(_check, item, proposal, desk)
     changed = any(
         result.status in (ActionStatus.FOLLOWED, ActionStatus.ALREADY_FOLLOWED, ActionStatus.PROCESSING)
         for result in item.results
     )
-    _go_on(session, item, change=not changed)
+    _go_on(session, item, change=not changed, check=again)
 
 
 @st.fragment(run_every=LOOK_EVERY_SEC)
@@ -133,20 +135,29 @@ def _look_now(item: Finished, proposal: Proposal, desk: ActionDesk) -> bool:
     return True
 
 
-def _go_on(session: Session, item: Finished, *, change: bool) -> None:
-    go_on(session, item, also="Change the request" if change else "New request")
+def _go_on(
+    session: Session, item: Finished, *, change: bool, check: Callable[[], None] | None = None
+) -> None:
+    go_on(session, item, check=check, also="Change the request" if change else "New request")
 
 
-def go_on(session: Session, item: Finished, *, video: Video | None = None, also: str = "") -> None:
+def go_on(
+    session: Session,
+    item: Finished,
+    *,
+    check: Callable[[], None] | None = None,
+    video: Video | None = None,
+    also: str = "",
+) -> None:
     """What to do next. The field is filled and nothing is sent, because every request uses a run."""
     rest = "" if item.cancelled else what_is_left(proposal_of(item), item.result.message)
     if not session.runs_left:
-        if also:
-            st.button(BACK, key="go-back", on_click=session.ask, args=("",))
-        return
-    if not (rest or video or also):
+        rest, video, also = "", None, also and BACK
+    if not (check or rest or video or also):
         return
     with st.container(key="go-on", horizontal=True, vertical_alignment="center"):
+        if check:
+            st.button("Check again", key="go-check", on_click=check, type="primary")
         if rest:
             st.button("Ask for the rest", key="go-rest", on_click=session.ask, args=(rest,), type="primary")
         if video:

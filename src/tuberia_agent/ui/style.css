@@ -348,7 +348,11 @@
 .stHtml a.tr-name:hover { text-decoration: underline; }
 .stHtml .tr-sheet .tr-item { font-size: 1.125rem; line-height: 1.35; letter-spacing: -.008em; }
 .tr-item + .tr-small { margin-top: .25rem; }
-.tr-item ~ .tr-claim { margin-top: .75rem; }
+.tr-open { margin-top: .5rem; }
+.tr-open summary { width: fit-content; padding-block: .375rem; font-size: var(--ui); color: var(--muted); }
+.tr-open summary:hover { color: var(--ink); }
+.stHtml .tr-open .tr-points { margin-top: .75rem; }
+.tr-answer .tr-claim + section { margin-top: 2.5rem; }
 .stHtml .tr-channels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.5rem 2.5rem; }
 .tr-channels .tr-name { display: block; font-weight: 640; overflow-wrap: anywhere; }
 .tr-channels .tr-small { display: block; margin-top: .125rem; overflow-wrap: anywhere; }
@@ -360,7 +364,9 @@
 .stHtml .tr-more h3 { margin: 2rem 0 .625rem; font-size: 1.0625rem; line-height: 1.4; }
 .tr-more + .tr-made, section + .tr-made, .tr-channels + .tr-made { margin-top: 2.5rem; }
 .tr-more + .tr-made { margin-top: .5rem; }
-.tr-prose > * + * { margin-top: 1rem; }
+.tr-more[open] + .tr-made { margin-top: 2rem; }
+.stHtml .tr-prose > * + * { margin-top: 1.25rem; }
+@media (width < 56rem) { .tr-prose + div { margin-top: 1.25rem; } }
 .stHtml .tr-item + .tr-proofs { margin-top: 1rem; row-gap: 1rem; }
 .st-key-after { width: 100%; max-width: 80rem; margin-inline: auto; padding: 1rem var(--gutter) 3rem; }
 
@@ -374,6 +380,7 @@
 .stHtml .tr-results li { position: relative; padding-left: 2rem; }
 .tr-results li::before { content: ""; position: absolute; left: 0; top: .15rem; width: 1.25rem; height: 1.25rem; background: var(--danger); mask: var(--icon-no) center / contain no-repeat; }
 .tr-results .tr-done::before { background: var(--success); mask-image: var(--icon-ok); }
+.tr-results .tr-unsure::before { left: .25rem; top: .7rem; width: .75rem; height: .125rem; background: var(--muted); mask: none; }
 .tr-results .tr-open::before { left: .25rem; top: .4rem; width: .75rem; height: .75rem; border: .125rem solid var(--ink); border-radius: 50%; background: none; mask: none; animation: tr-wait 1.6s ease-in-out infinite; }
 .tr-results strong { display: block; }
 .tr-results strong + .tr-address { font-size: var(--sm); color: var(--muted); }

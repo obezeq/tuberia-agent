@@ -130,22 +130,20 @@ def _latest(answer: LatestList) -> _Sheet:
 
 
 def _latest_row(item: VideoSummary) -> str:
+    """The overview, with the key points closed: twenty videos have to fit in one look."""
     overview = next((one.text for one in item.passages if one.kind is PassageKind.OVERVIEW), item.headline)
     points = [one for one in item.passages if one.kind is PassageKind.KEY_POINT]
-    more = (
-        f'<details class="tr-proof"><summary>{count(len(points), "key point")}</summary>'
-        f"{points_html(points)}</details>"
-        if points
-        else ""
-    )
-    said = f'<p class="tr-claim">{esc(overview)}</p>' if overview else ""
-    return f'<div class="tr-row">{_item_top(item.video, said)}{more}</div>'
+    said = f'<p class="tr-said">{esc(overview)}</p>' if overview else ""
+    if points:
+        label = f"<summary>{count(len(points), 'key point')}</summary>"
+        said += f'<details class="tr-open">{label}{points_html(points)}</details>'
+    return f'<div class="tr-row">{_item_top(item.video)}<div>{said}</div></div>'
 
 
-def _item_top(video: Video, more: str = "") -> str:
+def _item_top(video: Video) -> str:
     return (
         f'<div><h2 class="tr-item">{_video_link(video)}</h2>'
-        f'<p class="tr-small tr-quiet">{esc(_about(video))}</p>{more}</div>'
+        f'<p class="tr-small tr-quiet">{esc(_about(video))}</p></div>'
     )
 
 
@@ -303,8 +301,9 @@ def not_available_html(answer: NotAvailable, *, question: str, run_id: str) -> s
     """Why the request stops here, and what to do. Nothing went wrong, so it is not an alert."""
     title, told = _NOT_AVAILABLE[answer.topic]
     names = ", ".join(esc(name) for name in answer.names)
+    named = f'<p class="tr-asked">You named: {names}</p>' if names else ""
     return visible(
         f'<h1 class="tr-head" tabindex="-1" data-tr-focus="{esc(run_id)}">{title}</h1>'
-        f'<p class="tr-why">{told}</p>{f"<p>You named: {names}</p>" if names else ""}'
+        f'<p class="tr-why">{told}</p>{named}'
         f'<p class="tr-asked">You asked: {esc(question)}</p>'
     )

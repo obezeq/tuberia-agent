@@ -18,10 +18,17 @@ _DONE = (ActionStatus.FOLLOWED, ActionStatus.ALREADY_FOLLOWED, ActionStatus.READ
 
 _PERMISSION = {ActionKind.FOLLOW: "channels:write", ActionKind.SUMMARIZE: "summaries:create"}
 
+_MARKS = {
+    ActionStatus.PROCESSING: "open",
+    # Not a failure: one may have worked, and the other never started.
+    ActionStatus.UNKNOWN: "unsure",
+    ActionStatus.NOT_TRIED: "unsure",
+}
+
 _STATUS = {
     ActionStatus.FOLLOWED: "Followed. Its new videos will be summarized.",
     ActionStatus.ALREADY_FOLLOWED: "You already followed it, so nothing changed.",
-    ActionStatus.READY: "The summary is in your TuberIA.",
+    ActionStatus.READY: "It is in your TuberIA.",
     ActionStatus.PROCESSING: "TuberIA is working on it.",
     ActionStatus.NOT_FOUND: "TuberIA found nothing at this address.",
     ActionStatus.REFUSED: "TuberIA did not accept it, so nothing changed.",
@@ -54,15 +61,16 @@ _REASONS = {
 }
 
 
-def proposal_html(proposal: Proposal, *, question: str) -> str:
+def proposal_html(proposal: Proposal, *, question: str, rest: str = "") -> str:
     """Everything to know before confirming: what exactly, what it starts, its cost, and no way back here."""
     follows = proposal.action is ActionKind.FOLLOW
     number = len(proposal.targets)
     if follows:
         title = f"Follow {'this channel' if number == 1 else count(number, 'channel')}?"
+        these = "this channel" if number == 1 else "these channels"
         facts = (
-            f"TuberIA will summarize every new video of {'it' if number == 1 else 'them'}, starting with the "
-            "latest one, and send it wherever you get your summaries.",
+            f"TuberIA will summarize every new video from {these}, starting "
+            "with the latest one, and send the summary wherever you get yours.",
             f"Each summary uses {_COST}.",
             "It cannot be undone here. You can unfollow in TuberIA.",
         )
@@ -74,11 +82,17 @@ def proposal_html(proposal: Proposal, *, question: str) -> str:
             "It cannot be undone here.",
         )
     targets = "".join(f"<li>{_address(target)}</li>" for target in proposal.targets)
+    waits = (
+        f'<h2 class="tr-sub">Not done yet</h2><p>{esc(rest)}</p>'
+        '<p class="tr-small tr-quiet">You can ask for it after this.</p>'
+        if rest
+        else ""
+    )
     return visible(
         f'<h1 class="tr-head" tabindex="-1" data-tr-focus="{proposal.proposal_id}">{title}</h1>'
         f'<p class="tr-asked">You asked: {esc(question)}</p><ul class="tr-targets">{targets}</ul>'
         f'{left_out_html(proposal)}<h2 class="tr-sub">If you confirm</h2>'
-        f'<ul class="tr-facts">{"".join(f"<li>{fact}</li>" for fact in facts)}</ul>'
+        f'<ul class="tr-facts">{"".join(f"<li>{fact}</li>" for fact in facts)}</ul>{waits}'
     )
 
 
@@ -115,7 +129,7 @@ def results_html(proposal: Proposal, results: Sequence[ActionResult], *, questio
             told = _STATUS[ActionStatus.NOT_TRIED]
         said.add(result.code)
         done = result.status in _DONE
-        css = "done" if done else "open" if result.status is ActionStatus.PROCESSING else "not"
+        css = "done" if done else _MARKS.get(result.status, "not")
         name = f"<strong>{esc(result.title)}</strong>" if result.title else ""
         rows.append(f'<li class="tr-{css}">{name}{_address(result.target)}<p>{told}</p></li>')
     return visible(

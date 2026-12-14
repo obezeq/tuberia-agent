@@ -524,9 +524,10 @@ def _confirming(app: App, item: Finished) -> None:
         st.rerun()
         return
     with st.container(key="desk"):
-        with st.container(key="left"):
-            confirming_view(item, proposal, space.desk)
+        left = st.container(key="left")
         _library_beside(app, item)
+        with left:  # last, because it waits for TuberIA and then draws the page again
+            confirming_view(item, proposal, space.desk)
 
 
 def _answered(app: App, session: Session, item: Finished, answer: Shown, note: str = "") -> None:

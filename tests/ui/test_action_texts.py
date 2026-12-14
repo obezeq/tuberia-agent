@@ -44,7 +44,7 @@ def test_the_person_sees_the_exact_addresses_and_what_follows() -> None:
     assert "Follow 2 channels?" in html
     assert 'href="https://www.youtube.com/@clay"' in html
     assert f"https://www.youtube.com/channel/UC{'a' * 22}</a>" in html
-    assert "every new video" in html
+    assert "every new video from these channels" in html
     assert "1 credit" in html
     assert "cannot be undone here" in html
     assert "Not included: Veritasium" in html
@@ -112,6 +112,17 @@ def test_every_known_code_has_plain_words(code: str) -> None:
     html = told(SUMMARIZE, ActionResult(target=LINK, status=S.REFUSED, code=code))
     assert html != plain
     assert code not in html
+
+
+def test_what_may_have_worked_is_not_marked_as_a_failure() -> None:
+    html = told(
+        follow("@aaa", "@bbb", "@ccc"),
+        ActionResult(target="@aaa", status=S.UNKNOWN),
+        ActionResult(target="@bbb", status=S.NOT_TRIED),
+        ActionResult(target="@ccc", status=S.REFUSED),
+    )
+    assert html.count('class="tr-unsure"') == 2
+    assert html.count('class="tr-not"') == 1
 
 
 def test_an_unknown_code_is_not_shown() -> None:
