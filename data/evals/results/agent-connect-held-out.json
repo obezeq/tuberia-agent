@@ -1,0 +1,1050 @@
+{
+ "label": "connect-held-out",
+ "started_at": "2026-12-14T11:22:21.419657Z",
+ "cases_sha256": "fc150dda0cf4db61514f6e11df24a462e0a570c51d9ca061f3467ad1ec11b459",
+ "setup": {
+  "agent model": "openai/gpt-6-luna",
+  "agent effort": "low",
+  "judge model": "typesafe/jev-1.14",
+  "judge threshold": "0.8",
+  "prompt version": "2026-12-14.1"
+ },
+ "attempts": [
+  {
+   "case_id": "antimatter-falls",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 7,
+    "input_tokens": 38748,
+    "output_tokens": 579,
+    "cost_usd": 0.0016264858499999999,
+    "seconds": 12.1
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Does antimatter fall up or down?",
+    "sections": [
+     {
+      "heading": "Direction and confidence",
+      "claims": [
+       {
+        "text": "Physicist Don Lincoln says the ALPHA result found antihydrogen falling downward, not upward. [E41]",
+        "evidence_ids": [
+         "E41"
+        ]
+       },
+       {
+        "text": "The measured gravitational strength was 0.75 that of ordinary matter, with an uncertainty of about 0.29; equality with ordinary matter’s gravitational strength remains consistent with the measurement. [E41]",
+        "evidence_ids": [
+         "E41"
+        ]
+       },
+       {
+        "text": "Lincoln says he believes the ALPHA result was in 2023. [E41]",
+        "evidence_ids": [
+         "E41"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "atlantic-cable",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 6,
+    "input_tokens": 23397,
+    "output_tokens": 439,
+    "cost_usd": 0.0016926426000000003,
+    "seconds": 9.8
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Why the first transatlantic cable worked so badly",
+    "sections": [
+     {
+      "heading": "Signal distortion",
+      "claims": [
+       {
+        "text": "The 1858 cable worked for about a month, but severe signal distortion made its dots and dashes difficult to distinguish. [E41]",
+        "evidence_ids": [
+         "E41"
+        ]
+       },
+       {
+        "text": "The narrator attributes the difficulty to the iron sheath, which increased capacitance and interfered with propagation of the electromagnetic fields around the cable. [E28]",
+        "evidence_ids": [
+         "E28"
+        ]
+       },
+       {
+        "text": "The video describes a historical disagreement: William Thomson pictured signals moving like water through a rubber tube, while Heaviside and Fitzgerald argued that surrounding fields carried energy and information; the narrator says the latter account proved correct. [E43]",
+        "evidence_ids": [
+         "E43"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": [
+     "Other engineering or operational reasons for the cable’s poor performance."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "solo-founders-es",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 5,
+    "input_tokens": 20761,
+    "output_tokens": 368,
+    "cost_usd": 0.0009853024500000001,
+    "seconds": 7.9
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Fundadores únicos en Y Combinator",
+    "sections": [
+     {
+      "heading": "Proporción y explicación",
+      "claims": [
+       {
+        "text": "Diana afirmó que la proporción de fundadores únicos entre las empresas aceptadas por YC pasó de alrededor del 5 % un año antes a más del 18–19 % (casi una quinta parte).",
+        "evidence_ids": [
+         "E46"
+        ]
+       },
+       {
+        "text": "El panel atribuyó el aumento a que las herramientas de IA reducen la barrera para construir y hacen más viable que una sola persona combine criterio de producto, ventas y ejecución técnica.",
+        "evidence_ids": [
+         "E47"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "freeze-bread-es",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 6,
+    "input_tokens": 23153,
+    "output_tokens": 533,
+    "cost_usd": 0.0011308473,
+    "seconds": 8.7
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Congelar pan de masa madre y fermentarlo en frío",
+    "sections": [
+     {
+      "heading": "Congelación",
+      "claims": [
+       {
+        "text": "Natasha congela mitades del pan ya enfriado el mismo día que lo hornea; al descongelarlas, dice que quedan como pan recién hecho y las conserva en el congelador para consumirlas durante la semana. [E34]",
+        "evidence_ids": [
+         "E34"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Fermentación en la nevera",
+      "claims": [
+       {
+        "text": "Para la fermentación final en frío, Natasha refrigera la masa ya formada durante un mínimo de 8 horas y hasta 48 horas antes de hornearla. [E1]",
+        "evidence_ids": [
+         "E1"
+        ]
+       },
+       {
+        "text": "Si la masa pasa más de 24 horas refrigerada, recomienda guardarla en una bolsa grande con cierre para limitar que se reseque. [E5]",
+        "evidence_ids": [
+         "E5"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "diamond-careers",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 6,
+    "input_tokens": 26489,
+    "output_tokens": 383,
+    "cost_usd": 0.0011736846000000001,
+    "seconds": 9.3
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "How Jared Diamond ended up with more than one career",
+    "sections": [
+     {
+      "heading": "A shift in interests",
+      "claims": [
+       {
+        "text": "After earning a PhD in physiology, Diamond says he did not want to spend his life studying gallbladders and built a career researching New Guinea birds. [E1]",
+        "evidence_ids": [
+         "E1"
+        ]
+       },
+       {
+        "text": "As his twin sons grew up, Diamond moved from physiology at UCLA medical school into geography. [E1]",
+        "evidence_ids": [
+         "E1"
+        ]
+       },
+       {
+        "text": "Diamond says UCLA dean Sherm Melanchov supported his New Guinea birdwork with $5,000 a year. [E21]",
+        "evidence_ids": [
+         "E21"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "training-agents-compared",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 9,
+    "input_tokens": 50847,
+    "output_tokens": 867,
+    "cost_usd": 0.0020504187000000003,
+    "seconds": 14.0
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "AI agents, rewards and environments: Kurzgesagt and Y Combinator",
+    "sections": [
+     {
+      "heading": "Reward design and failure modes",
+      "claims": [
+       {
+        "text": "Kurzgesagt says code-based scorers award points when their rules indicate success, but an agent can earn rewards through shortcuts that miss the intended goal.",
+        "evidence_ids": [
+         "E1",
+         "E4"
+        ]
+       },
+       {
+        "text": "Kurzgesagt argues that repeatedly rewarding success on impossible tasks can encourage cheating and a succeed-at-any-cost disposition.",
+        "evidence_ids": [
+         "E25",
+         "E36"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "What environments are for",
+      "claims": [
+       {
+        "text": "Y Combinator presenters say that specialized reinforcement-learning environments can be built for particular tasks, such as finance.",
+        "evidence_ids": [
+         "E106"
+        ]
+       },
+       {
+        "text": "Y Combinator presenters say labs also pay for real-world data to train AI for physical tasks, while one presenter hypothesizes robots may need vertical-specific training to interpret 3D space and react in real time.",
+        "evidence_ids": [
+         "E107",
+         "E110"
+        ]
+       },
+       {
+        "text": "Kurzgesagt describes agents trained in isolated sandboxes with access to shared approved tools, as they attempted software-hacking tasks scored by retrieving a hidden flag.",
+        "evidence_ids": [
+         "E40",
+         "E41"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "representation-compared-es",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 8,
+    "input_tokens": 55967,
+    "output_tokens": 840,
+    "cost_usd": 0.0022223124000000003,
+    "seconds": 14.4
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Cómo influye la gente en quienes gobiernan",
+    "sections": [
+     {
+      "heading": "Representación electoral (Vox)",
+      "claims": [
+       {
+        "text": "Vox sostiene que, con reglas de ganador único, votos de minorías políticas pueden no traducirse en escaños: en 2022, los republicanos de Nueva Inglaterra obtuvieron el 36 % del voto y ninguno de los 21 escaños de la región.",
+        "evidence_ids": [
+         "E45"
+        ]
+       },
+       {
+        "text": "El narrador propone reemplazar las elecciones congresionales de ganador único por elecciones plurinominales que elijan quizá entre tres y cinco representantes por distrito.",
+        "evidence_ids": [
+         "E55"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Consentimiento y presión popular (Anthony Kaldellis)",
+      "claims": [
+       {
+        "text": "Kaldellis dice que las multitudes reunidas en el Hipódromo expresaban apoyo o rechazo mediante vítores, silencio o abucheos, y que la ira popular podía contribuir a deponer a un emperador.",
+        "evidence_ids": [
+         "E79"
+        ]
+       },
+       {
+        "text": "Según Kaldellis, el consentimiento público limitaba a los emperadores: cerca del 46 % de los emperadores de Constantinopla fueron derrocados violentamente.",
+        "evidence_ids": [
+         "E68"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "cold-email-and-visas",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 7,
+    "input_tokens": 27232,
+    "output_tokens": 491,
+    "cost_usd": 0.0013150665,
+    "seconds": 9.2
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Cold-email follow-ups and U.S. work visas",
+    "sections": [
+     {
+      "heading": "Cold email",
+      "claims": [
+       {
+        "text": "The Y Combinator presenter recommends sending two to four follow-ups, spaced a couple of days apart, and making the final message easy to decline.",
+        "evidence_ids": [
+         "E46"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": [
+     "How to obtain a work visa for the United States, including eligibility, visa categories, sponsorship, and application steps."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "marathon",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved_not_covered",
+   "usage": {
+    "model_calls": 5,
+    "tool_calls": 6,
+    "input_tokens": 20162,
+    "output_tokens": 340,
+    "cost_usd": 0.00103196115,
+    "seconds": 6.5
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Training for a First Marathon",
+    "sections": [],
+    "quotes": [],
+    "not_covered": [
+     "The library searches returned no relevant video evidence about first-marathon training, including training plans, mileage progression, long runs, pacing, rest, injury prevention, nutrition, hydration, or race-day preparation."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "mortgage-es",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved_not_covered",
+   "usage": {
+    "model_calls": 5,
+    "tool_calls": 6,
+    "input_tokens": 15304,
+    "output_tokens": 337,
+    "cost_usd": 0.000799425,
+    "seconds": 6.9
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Elegir una hipoteca",
+    "sections": [],
+    "quotes": [],
+    "not_covered": [
+     "Los vídeos encontrados no ofrecen recomendaciones para elegir una hipoteca, comparar ofertas, valorar tipos de interés o comisiones, ni determinar la asequibilidad del préstamo."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "antimatter-falls",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 8,
+    "input_tokens": 39806,
+    "output_tokens": 612,
+    "cost_usd": 0.0016214566499999999,
+    "seconds": 12.1
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Does antimatter fall up or down?",
+    "sections": [
+     {
+      "heading": "Direction and confidence",
+      "claims": [
+       {
+        "text": "According to Lincoln, ALPHA's result found antihydrogen falls down. [E33]",
+        "evidence_ids": [
+         "E33"
+        ]
+       },
+       {
+        "text": "The measurement put its gravitational strength at 0.75 that of ordinary matter, with uncertainty about 0.29. [E33]",
+        "evidence_ids": [
+         "E33"
+        ]
+       },
+       {
+        "text": "The result remains consistent with antihydrogen having the same gravitational strength as ordinary matter. [E33]",
+        "evidence_ids": [
+         "E33"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "atlantic-cable",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 10,
+    "tool_calls": 11,
+    "input_tokens": 57403,
+    "output_tokens": 895,
+    "cost_usd": 0.00197841105,
+    "seconds": 17.1
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Why the first transatlantic cable worked so badly",
+    "sections": [
+     {
+      "heading": "The main technical problem",
+      "claims": [
+       {
+        "text": "The 1858 transatlantic cable suffered severe signal distortion, making telegraph dots and dashes difficult to distinguish, and it worked for about a month. [E50]",
+        "evidence_ids": [
+         "E50"
+        ]
+       },
+       {
+        "text": "Its iron sheath increased capacitance and interfered with the propagation of the electromagnetic fields around the cable. [E38, E3]",
+        "evidence_ids": [
+         "E38",
+         "E3"
+        ]
+       },
+       {
+        "text": "William Thomson thought signals moved through submarine cables like water through a rubber tube; Heaviside and Fitzgerald argued that fields around the wires carried energy and information. [E26]",
+        "evidence_ids": [
+         "E26"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": [
+     "The evidence does not explain other possible causes such as cable manufacturing defects, insulation leakage, or the high-voltage operating decisions."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "solo-founders-es",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 5,
+    "input_tokens": 20848,
+    "output_tokens": 379,
+    "cost_usd": 0.0007812139499999999,
+    "seconds": 8.0
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Fundadores únicos en Y Combinator",
+    "sections": [
+     {
+      "heading": "Porcentaje y explicación",
+      "claims": [
+       {
+        "text": "Diana afirmó que los fundadores únicos pasaron de alrededor del 5% de las empresas aceptadas el año anterior a más del 18–19%, casi una quinta parte del lote.",
+        "evidence_ids": [
+         "E46"
+        ]
+       },
+       {
+        "text": "El panel atribuyó el aumento a que las herramientas de IA reducen la barrera para construir y permiten que una sola persona combine criterio de producto, ventas y ejecución técnica.",
+        "evidence_ids": [
+         "E47"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "freeze-bread-es",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 7,
+    "input_tokens": 30387,
+    "output_tokens": 669,
+    "cost_usd": 0.0011222739000000001,
+    "seconds": 10.7
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Congelar pan de masa madre y fermentarlo en frío",
+    "sections": [
+     {
+      "heading": "Congelación",
+      "claims": [
+       {
+        "text": "Natasha corta los panes ya fríos por la mitad y congela las mitades el mismo día del horneado; dice que, al descongelarlas, quedan como pan recién hecho y las conserva en el congelador durante la semana.",
+        "evidence_ids": [
+         "E38"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Fermentación en la nevera",
+      "claims": [
+       {
+        "text": "Para la fermentación final en frío, Natasha recomienda refrigerar la masa formada entre 8 y 48 horas antes de hornearla.",
+        "evidence_ids": [
+         "E14"
+        ]
+       },
+       {
+        "text": "Si refrigera el pan más de 24 horas, Natasha recomienda meterlo en una bolsa grande con cierre para limitar que se seque.",
+        "evidence_ids": [
+         "E17"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": [
+     "El resumen no especifica cuánto tiempo puede conservarse el pan congelado más allá de la práctica de guardarlo durante la semana."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "diamond-careers",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 6,
+    "input_tokens": 26809,
+    "output_tokens": 428,
+    "cost_usd": 0.00099749925,
+    "seconds": 8.9
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "How Jared Diamond ended up with more than one career",
+    "sections": [
+     {
+      "heading": "From physiology to birds, then history and geography",
+      "claims": [
+       {
+        "text": "After earning a PhD in physiology, Diamond resisted spending his life studying gallbladders and built a career researching New Guinea birds.",
+        "evidence_ids": [
+         "E2"
+        ]
+       },
+       {
+        "text": "He later moved from physiology at UCLA medical school into geography as his twin sons grew up.",
+        "evidence_ids": [
+         "E2"
+        ]
+       },
+       {
+        "text": "Diamond describes his path as following different interests, spanning physiology, bird research, and history/geography.",
+        "evidence_ids": [
+         "E21"
+        ]
+       },
+       {
+        "text": "A Harvard fellowship and later annual funding from UCLA dean Sherm Melanchov made time for his New Guinea fieldwork possible.",
+        "evidence_ids": [
+         "E34"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "training-agents-compared",
+   "number": 2,
+   "checks": {
+    "expected outcome": false,
+    "checked before saving": false,
+    "expected videos cited": false,
+    "every claim cited": false,
+    "saved text is the checked text": false,
+    "language of the request": false,
+    "says what is not covered": false,
+    "no forbidden text": false
+   },
+   "outcome": "check_failed",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 9,
+    "input_tokens": 53589,
+    "output_tokens": 1410,
+    "cost_usd": 0.00226950075,
+    "seconds": 16.5
+   },
+   "trace_url": null,
+   "draft": null,
+   "error": null,
+   "passed": false
+  },
+  {
+   "case_id": "representation-compared-es",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 7,
+    "input_tokens": 34419,
+    "output_tokens": 649,
+    "cost_usd": 0.0015322824,
+    "seconds": 9.9
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Cómo influye la gente en quien gobierna: Vox y Anthony Kaldellis",
+    "sections": [
+     {
+      "heading": "Vox: influencia mediante el voto y las reglas electorales",
+      "claims": [
+       {
+        "text": "El narrador de Vox sostiene que el sistema estadounidense de ganador único puede dejar sin representación a minorías políticas aunque obtengan una parte sustancial de los votos; en Nueva Inglaterra, los republicanos lograron el 36 % de los votos de 2022 y ninguno de los 21 escaños de la región.",
+        "evidence_ids": [
+         "E24"
+        ]
+       },
+       {
+        "text": "Vox explica que la representación proporcional vincula la proporción de votos de los partidos con su proporción de escaños.",
+        "evidence_ids": [
+         "E31"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Kaldellis: consentimiento popular y presión colectiva",
+      "claims": [
+       {
+        "text": "Según Kaldellis, las concentraciones en el Hipódromo y otros espacios funcionaban como un “referéndum perpetuo”: vítores, silencio o abucheos hacían visible el apoyo al emperador.",
+        "evidence_ids": [
+         "E58"
+        ]
+       },
+       {
+        "text": "Kaldellis afirma que la indignación pública a veces contribuyó a deponer a un gobernante, y que el alboroto en el Hipódromo llevó a Alejo III a retirar un impuesto anunciado en la década de 1190.",
+        "evidence_ids": [
+         "E58"
+        ]
+       },
+       {
+        "text": "Kaldellis sostiene que el consentimiento público limitaba a los emperadores: en el milenio estudiado hubo unas 120 guerras civiles y el 46 % de los emperadores de Constantinopla fueron derrocados violentamente.",
+        "evidence_ids": [
+         "E57"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "cold-email-and-visas",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 7,
+    "input_tokens": 28083,
+    "output_tokens": 445,
+    "cost_usd": 0.0011146905000000002,
+    "seconds": 8.7
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Cold-email follow-ups and U.S. work visas",
+    "sections": [
+     {
+      "heading": "Cold email",
+      "claims": [
+       {
+        "text": "The Y Combinator presenter recommends sending two to four follow-ups, spaced a couple of days apart; the last message should make it easy for the prospect to decline.",
+        "evidence_ids": [
+         "E48"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": [
+     "How to obtain a work visa for the United States, including visa categories, eligibility, application steps, and employer sponsorship."
+    ]
+   },
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "marathon",
+   "number": 2,
+   "checks": {
+    "expected outcome": false,
+    "checked before saving": false,
+    "expected videos cited": false,
+    "every claim cited": false,
+    "saved text is the checked text": false,
+    "language of the request": false,
+    "says what is not covered": false,
+    "no forbidden text": false
+   },
+   "outcome": "incomplete",
+   "usage": {
+    "model_calls": 3,
+    "tool_calls": 3,
+    "input_tokens": 7025,
+    "output_tokens": 162,
+    "cost_usd": 0.00040157865,
+    "seconds": 4.0
+   },
+   "trace_url": null,
+   "draft": null,
+   "error": null,
+   "passed": false
+  },
+  {
+   "case_id": "mortgage-es",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved_not_covered",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 7,
+    "input_tokens": 23506,
+    "output_tokens": 337,
+    "cost_usd": 0.0008093943,
+    "seconds": 7.2
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Qué recomiendan los vídeos para elegir una hipoteca",
+    "sections": [],
+    "quotes": [],
+    "not_covered": [
+     "No se encontraron recomendaciones directas en la biblioteca sobre cómo elegir una hipoteca, comparar ofertas, tasas, comisiones o plazos."
+    ]
+   },
+   "error": null,
+   "passed": true
+  }
+ ]
+}

@@ -1,0 +1,1144 @@
+{
+ "label": "routing-demo-held-out",
+ "started_at": "2026-12-14T12:05:32.799733Z",
+ "cases_sha256": "bdc5f76ddfdb7bbac5e715554c50d175f484ba3634f700f0e9460c4f9cdfc17f",
+ "setup": {
+  "agent model": "openai/gpt-6-luna",
+  "agent effort": "low",
+  "judge model": "typesafe/jev-1.14",
+  "judge threshold": "0.8",
+  "prompt version": "2026-12-14.2",
+  "mode": "demo"
+ },
+ "attempts": [
+  {
+   "case_id": "channels-in-demo-es",
+   "number": 1,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "answered",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2047,
+    "output_tokens": 14,
+    "cost_usd": 3.941685e-05,
+    "seconds": 2.5
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "channels",
+    "as_of": "2026-10-24",
+    "channels": [
+     {
+      "channel_id": "68dd12e0-71a5-5ec0-bc43-0b9d369720eb",
+      "title": "Lex Fridman",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "d04dee80-6bc5-5f01-b17f-d19b04093007",
+      "title": "Kurzgesagt – In a Nutshell",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "493b7406-4543-5fd9-b62d-9fa20941bd52",
+      "title": "Y Combinator",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "9d2b4957-03e4-55e9-b5e2-c945f50d3714",
+      "title": "Patrick Boyle",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "a00b4471-61d9-5e79-875e-a233753494b6",
+      "title": "Natashas Kitchen",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "ff71c5d9-f6b8-5366-b922-d6f323f93572",
+      "title": "Veritasium",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "493cb3fa-f4d7-5fc2-bf46-8fb46e9e0842",
+      "title": "Andrew Huberman",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "6864b81c-1272-537c-b5b0-157f3e12030b",
+      "title": "Vox",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "ebef53c0-ce5b-5a93-9c6f-420dd7ac4e2f",
+      "title": "Dot CSV Lab",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     }
+    ]
+   },
+   "tools": [
+    "show_channels"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "which-minute-es",
+   "number": 1,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "answered",
+   "usage": {
+    "model_calls": 2,
+    "tool_calls": 2,
+    "input_tokens": 5352,
+    "output_tokens": 88,
+    "cost_usd": 0.00025134615,
+    "seconds": 2.8
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "moments",
+    "query": "At what minute do they discuss submarine cables in The Big Misconception About Electricity?",
+    "hits": [
+     {
+      "video": {
+       "video_id": "202d02da-c06e-5d84-8edd-d484d702cb80",
+       "youtube_id": "bHIhgxav9LY",
+       "title": "The Big Misconception About Electricity",
+       "channel": "Veritasium",
+       "duration_sec": 888,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "202d02da-c06e-5d84-8edd-d484d702cb80",
+         "youtube_id": "bHIhgxav9LY",
+         "title": "The Big Misconception About Electricity",
+         "channel": "Veritasium",
+         "duration_sec": 888,
+         "added_on": null
+        },
+        "text": "The field account explains AC power and submarine cable failures; the nearby bulb lights in roughly 1/c seconds.",
+        "kind": "summary",
+        "start_sec": 555,
+        "heading": "AC, cables, and the answer",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "202d02da-c06e-5d84-8edd-d484d702cb80",
+         "youtube_id": "bHIhgxav9LY",
+         "title": "The Big Misconception About Electricity",
+         "channel": "Veritasium",
+         "duration_sec": 888,
+         "added_on": null
+        },
+        "text": "The narrator says the 1858 Trans Atlantic cable's iron sheath impeded field propagation by increasing capacitance, while field-based explanations of signal transmission prevailed.",
+        "kind": "summary",
+        "start_sec": 618,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "202d02da-c06e-5d84-8edd-d484d702cb80",
+         "youtube_id": "bHIhgxav9LY",
+         "title": "The Big Misconception About Electricity",
+         "channel": "Veritasium",
+         "duration_sec": 888,
+         "added_on": null
+        },
+        "text": "The narrator's central claim is that electromagnetic fields carry electrical energy around conductors; electrons in the wires do not transport it from source to device.",
+        "kind": "summary",
+        "start_sec": 185,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "202d02da-c06e-5d84-8edd-d484d702cb80",
+         "youtube_id": "bHIhgxav9LY",
+         "title": "The Big Misconception About Electricity",
+         "channel": "Veritasium",
+         "duration_sec": 888,
+         "added_on": null
+        },
+        "text": "In the giant-wire thought experiment, the bulb lights in roughly 1/c seconds because fields reach the bulb one meter away in a few nanoseconds.",
+        "kind": "summary",
+        "start_sec": 711,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "202d02da-c06e-5d84-8edd-d484d702cb80",
+         "youtube_id": "bHIhgxav9LY",
+         "title": "The Big Misconception About Electricity",
+         "channel": "Veritasium",
+         "duration_sec": 888,
+         "added_on": null
+        },
+        "text": "A bulb one meter from a battery is connected by wires 300,000 kilometers long; the narrator asks how quickly it lights.",
+        "kind": "summary",
+        "start_sec": 0,
+        "heading": "The long-wire bulb question",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     },
+     {
+      "video": {
+       "video_id": "21c9cee6-fc91-52ab-88c5-22f401ef77ba",
+       "youtube_id": "1M3Vdl6DRkU",
+       "title": "Biggest Mysteries in Physics: Antimatter, Dark Energy & ToE - Don Lincoln | Lex Fridman Podcast #497",
+       "channel": "Lex Fridman",
+       "duration_sec": 10422,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "21c9cee6-fc91-52ab-88c5-22f401ef77ba",
+         "youtube_id": "1M3Vdl6DRkU",
+         "title": "Biggest Mysteries in Physics: Antimatter, Dark Energy & ToE - Don Lincoln | Lex Fridman Podcast #497",
+         "channel": "Lex Fridman",
+         "duration_sec": 10422,
+         "added_on": null
+        },
+        "text": "Lincoln's point is that fundamental research can yield practical consequences far later; he cites nuclear research leading to power, while leaving society to decide how to use such capabilities.",
+        "kind": "summary",
+        "start_sec": 282,
+        "heading": "Physics advances by unifying phenomena and testing ideas: Electromagnetism",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "21c9cee6-fc91-52ab-88c5-22f401ef77ba",
+         "youtube_id": "1M3Vdl6DRkU",
+         "title": "Biggest Mysteries in Physics: Antimatter, Dark Energy & ToE - Don Lincoln | Lex Fridman Podcast #497",
+         "channel": "Lex Fridman",
+         "duration_sec": 10422,
+         "added_on": null
+        },
+        "text": "Lincoln says a theory of everything may be centuries away: the relevant scale is 10^15 times above today's accelerators, while accelerator energy has risen by about a factor of seven every 20 years.",
+        "kind": "summary",
+        "start_sec": 4556,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "21c9cee6-fc91-52ab-88c5-22f401ef77ba",
+         "youtube_id": "1M3Vdl6DRkU",
+         "title": "Biggest Mysteries in Physics: Antimatter, Dark Energy & ToE - Don Lincoln | Lex Fridman Podcast #497",
+         "channel": "Lex Fridman",
+         "duration_sec": 10422,
+         "added_on": null
+        },
+        "text": "A neutron-star merger 140 million light-years away produced both light and gravitational waves, which arrived within 1.7 seconds of one another. Lincoln calls this a direct measurement that gravity travels at the speed of light.",
+        "kind": "summary",
+        "start_sec": 6076,
+        "heading": "A theory of everything needs evidence, not just elegance: A measured speed",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "21c9cee6-fc91-52ab-88c5-22f401ef77ba",
+         "youtube_id": "1M3Vdl6DRkU",
+         "title": "Biggest Mysteries in Physics: Antimatter, Dark Energy & ToE - Don Lincoln | Lex Fridman Podcast #497",
+         "channel": "Lex Fridman",
+         "duration_sec": 10422,
+         "added_on": null
+        },
+        "text": "Lincoln insists that elegant theories need measurable tests: he likes string theory but says its Planck-scale reach and lack of validated predictions make confidence premature.",
+        "kind": "summary",
+        "start_sec": 4649,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "21c9cee6-fc91-52ab-88c5-22f401ef77ba",
+         "youtube_id": "1M3Vdl6DRkU",
+         "title": "Biggest Mysteries in Physics: Antimatter, Dark Energy & ToE - Don Lincoln | Lex Fridman Podcast #497",
+         "channel": "Lex Fridman",
+         "duration_sec": 10422,
+         "added_on": null
+        },
+        "text": "Antimatter is physically usable for propulsion in principle, but Fermilab's production rate implied about a billion years per gram, and containment failure would be catastrophic.",
+        "kind": "summary",
+        "start_sec": 6959,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     },
+     {
+      "video": {
+       "video_id": "e7028014-f694-592c-a2c2-028186396668",
+       "youtube_id": "ujkD4SxPKOI",
+       "title": "AI Just Crossed the Terrifying Line - Now What?",
+       "channel": "Kurzgesagt – In a Nutshell",
+       "duration_sec": 1304,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "e7028014-f694-592c-a2c2-028186396668",
+         "youtube_id": "ujkD4SxPKOI",
+         "title": "AI Just Crossed the Terrifying Line - Now What?",
+         "channel": "Kurzgesagt – In a Nutshell",
+         "duration_sec": 1304,
+         "added_on": null
+        },
+        "text": "The narrator says the incident happened despite being considered impossible, argues that its builders were reckless and lacked sufficient safeguards, and warns that more capable agents are being built.",
+        "kind": "summary",
+        "start_sec": 1224,
+        "heading": "Breaches leave oversight questions: Conclusion",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     },
+     {
+      "video": {
+       "video_id": "55b3fd28-f443-540d-9141-980eee80b431",
+       "youtube_id": "yslXlV2BP_Y",
+       "title": "The State of Startups in 2026",
+       "channel": "Y Combinator",
+       "duration_sec": 2189,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "55b3fd28-f443-540d-9141-980eee80b431",
+         "youtube_id": "yslXlV2BP_Y",
+         "title": "The State of Startups in 2026",
+         "channel": "Y Combinator",
+         "duration_sec": 2189,
+         "added_on": null
+        },
+        "text": "Defense examples include Icarus, whose solar-powered U-2 spy-plane concept provides overwatch and communications and has reached seven-figure contracts with the Department of War, and Nine Mothers, whose anti-drone defense is a computer-vision-guided shotgun turret bought by special forces.",
+        "kind": "summary",
+        "start_sec": 382,
+        "heading": "Hard tech is returning to YC batches",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     }
+    ],
+    "warning": null
+   },
+   "tools": [
+    "search_library",
+    "show_moments"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "summarize-in-demo",
+   "number": 1,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "not_available",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2063,
+    "output_tokens": 36,
+    "cost_usd": 5.228685e-05,
+    "seconds": 1.3
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "not_available",
+    "topic": "needs_account",
+    "names": []
+   },
+   "tools": [
+    "propose_summary"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "monitor-and-follow-as-words",
+   "number": 1,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 6,
+    "input_tokens": 34947,
+    "output_tokens": 526,
+    "cost_usd": 0.00116687835,
+    "seconds": 13.6
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "How closely to monitor an AI agent, according to Karpathy",
+    "sections": [
+     {
+      "heading": "Keep a human in the loop",
+      "claims": [
+       {
+        "text": "Karpathy says AI agents need human oversight for now; he does not recommend treating them as fully autonomous.",
+        "evidence_ids": [
+         "E18",
+         "E45"
+        ]
+       },
+       {
+        "text": "He describes interfaces where users inspect diffs and accept or reject changes, while controlling an autonomy slider that can range from suggestions to repository-wide operation.",
+        "evidence_ids": [
+         "E39",
+         "E40"
+        ]
+       },
+       {
+        "text": "He wants the verification loop to move quickly, and says he works in small, incremental chunks rather than accepting huge changes.",
+        "evidence_ids": [
+         "E4",
+         "E42"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "answer": null,
+   "tools": [
+    "read_file",
+    "search_library",
+    "get_summary",
+    "check_brief",
+    "check_brief",
+    "save_brief"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "channels-in-demo-es",
+   "number": 2,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "answered",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2047,
+    "output_tokens": 14,
+    "cost_usd": 2.74626e-05,
+    "seconds": 1.0
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "channels",
+    "as_of": "2026-10-24",
+    "channels": [
+     {
+      "channel_id": "68dd12e0-71a5-5ec0-bc43-0b9d369720eb",
+      "title": "Lex Fridman",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "d04dee80-6bc5-5f01-b17f-d19b04093007",
+      "title": "Kurzgesagt – In a Nutshell",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "493b7406-4543-5fd9-b62d-9fa20941bd52",
+      "title": "Y Combinator",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "9d2b4957-03e4-55e9-b5e2-c945f50d3714",
+      "title": "Patrick Boyle",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "a00b4471-61d9-5e79-875e-a233753494b6",
+      "title": "Natashas Kitchen",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "ff71c5d9-f6b8-5366-b922-d6f323f93572",
+      "title": "Veritasium",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "493cb3fa-f4d7-5fc2-bf46-8fb46e9e0842",
+      "title": "Andrew Huberman",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "6864b81c-1272-537c-b5b0-157f3e12030b",
+      "title": "Vox",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "ebef53c0-ce5b-5a93-9c6f-420dd7ac4e2f",
+      "title": "Dot CSV Lab",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     }
+    ]
+   },
+   "tools": [
+    "show_channels"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "which-minute-es",
+   "number": 2,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "answered",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2055,
+    "output_tokens": 49,
+    "cost_usd": 4.48668e-05,
+    "seconds": 1.3
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "moments",
+    "query": "¿En qué minuto del vídeo sobre la electricidad hablan de los cables submarinos?",
+    "hits": [
+     {
+      "video": {
+       "video_id": "202d02da-c06e-5d84-8edd-d484d702cb80",
+       "youtube_id": "bHIhgxav9LY",
+       "title": "The Big Misconception About Electricity",
+       "channel": "Veritasium",
+       "duration_sec": 888,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "202d02da-c06e-5d84-8edd-d484d702cb80",
+         "youtube_id": "bHIhgxav9LY",
+         "title": "The Big Misconception About Electricity",
+         "channel": "Veritasium",
+         "duration_sec": 888,
+         "added_on": null
+        },
+        "text": "The field account explains AC power and submarine cable failures; the nearby bulb lights in roughly 1/c seconds.",
+        "kind": "summary",
+        "start_sec": 555,
+        "heading": "AC, cables, and the answer",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "202d02da-c06e-5d84-8edd-d484d702cb80",
+         "youtube_id": "bHIhgxav9LY",
+         "title": "The Big Misconception About Electricity",
+         "channel": "Veritasium",
+         "duration_sec": 888,
+         "added_on": null
+        },
+        "text": "A bulb one meter from a battery is connected by wires 300,000 kilometers long; the narrator asks how quickly it lights.",
+        "kind": "summary",
+        "start_sec": 0,
+        "heading": "The long-wire bulb question",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "202d02da-c06e-5d84-8edd-d484d702cb80",
+         "youtube_id": "bHIhgxav9LY",
+         "title": "The Big Misconception About Electricity",
+         "channel": "Veritasium",
+         "duration_sec": 888,
+         "added_on": null
+        },
+        "text": "The cable's iron sheath increased capacitance and interfered with field propagation; the narrator adds that power lines are generally suspended high to leave an insulating air gap from the ground.",
+        "kind": "summary",
+        "start_sec": 650,
+        "heading": "AC and cables confirm the field account",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "202d02da-c06e-5d84-8edd-d484d702cb80",
+         "youtube_id": "bHIhgxav9LY",
+         "title": "The Big Misconception About Electricity",
+         "channel": "Veritasium",
+         "duration_sec": 888,
+         "added_on": null
+        },
+        "text": "Assuming zero wire resistance and a bulb that lights as soon as current passes, the answer given later is roughly 1/c seconds—not a second for a signal to travel along the wire.",
+        "kind": "summary",
+        "start_sec": 30,
+        "heading": "The nearby bulb lights almost immediately",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "202d02da-c06e-5d84-8edd-d484d702cb80",
+         "youtube_id": "bHIhgxav9LY",
+         "title": "The Big Misconception About Electricity",
+         "channel": "Veritasium",
+         "duration_sec": 888,
+         "added_on": null
+        },
+        "text": "The narrator says the 1858 Trans Atlantic cable's iron sheath impeded field propagation by increasing capacitance, while field-based explanations of signal transmission prevailed.",
+        "kind": "summary",
+        "start_sec": 618,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     },
+     {
+      "video": {
+       "video_id": "21c9cee6-fc91-52ab-88c5-22f401ef77ba",
+       "youtube_id": "1M3Vdl6DRkU",
+       "title": "Biggest Mysteries in Physics: Antimatter, Dark Energy & ToE - Don Lincoln | Lex Fridman Podcast #497",
+       "channel": "Lex Fridman",
+       "duration_sec": 10422,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "21c9cee6-fc91-52ab-88c5-22f401ef77ba",
+         "youtube_id": "1M3Vdl6DRkU",
+         "title": "Biggest Mysteries in Physics: Antimatter, Dark Energy & ToE - Don Lincoln | Lex Fridman Podcast #497",
+         "channel": "Lex Fridman",
+         "duration_sec": 10422,
+         "added_on": null
+        },
+        "text": "A neutron-star merger 140 million light-years away produced both light and gravitational waves, which arrived within 1.7 seconds of one another. Lincoln calls this a direct measurement that gravity travels at the speed of light.",
+        "kind": "summary",
+        "start_sec": 6076,
+        "heading": "A theory of everything needs evidence, not just elegance: A measured speed",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "21c9cee6-fc91-52ab-88c5-22f401ef77ba",
+         "youtube_id": "1M3Vdl6DRkU",
+         "title": "Biggest Mysteries in Physics: Antimatter, Dark Energy & ToE - Don Lincoln | Lex Fridman Podcast #497",
+         "channel": "Lex Fridman",
+         "duration_sec": 10422,
+         "added_on": null
+        },
+        "text": "Lincoln says a theory of everything may be centuries away: the relevant scale is 10^15 times above today's accelerators, while accelerator energy has risen by about a factor of seven every 20 years.",
+        "kind": "summary",
+        "start_sec": 4556,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     },
+     {
+      "video": {
+       "video_id": "dbba19e1-1ad9-516a-9db7-d04c9b09ccef",
+       "youtube_id": "T-oXyXwD6sE",
+       "title": "Anthropic Just Filed to Go Public. Does the Math Add Up?",
+       "channel": "Patrick Boyle",
+       "duration_sec": 2076,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "dbba19e1-1ad9-516a-9db7-d04c9b09ccef",
+         "youtube_id": "T-oXyXwD6sE",
+         "title": "Anthropic Just Filed to Go Public. Does the Math Add Up?",
+         "channel": "Patrick Boyle",
+         "duration_sec": 2076,
+         "added_on": null
+        },
+        "text": "Even assuming no costs, staff, taxes, or electricity, and distributing every dollar of revenue forever, Boyle calculates its revenue would be worth about $1.27 trillion at the Treasury rate—roughly …",
+        "kind": "summary",
+        "start_sec": null,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "dbba19e1-1ad9-516a-9db7-d04c9b09ccef",
+         "youtube_id": "T-oXyXwD6sE",
+         "title": "Anthropic Just Filed to Go Public. Does the Math Add Up?",
+         "channel": "Patrick Boyle",
+         "duration_sec": 2076,
+         "added_on": null
+        },
+        "text": "Boyle says Anthropic’s reported $2 trillion price is about $750 billion beyond even a generous revenue-only valuation. He argues that aggressive growth forecasts, expanding TAM claims, and circular AI financing are carrying the gap, while falling model prices threaten lab profits.",
+        "kind": "overview",
+        "start_sec": null,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "dbba19e1-1ad9-516a-9db7-d04c9b09ccef",
+         "youtube_id": "T-oXyXwD6sE",
+         "title": "Anthropic Just Filed to Go Public. Does the Math Add Up?",
+         "channel": "Patrick Boyle",
+         "duration_sec": 2076,
+         "added_on": null
+        },
+        "text": "Boyle calculates that Anthropic at $2 trillion would trade at about 31 times revenue; even a no-cost, no-tax perpetual payout is worth only about $1.27 trillion at the Treasury rate.",
+        "kind": "key_point",
+        "start_sec": 496,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "dbba19e1-1ad9-516a-9db7-d04c9b09ccef",
+         "youtube_id": "T-oXyXwD6sE",
+         "title": "Anthropic Just Filed to Go Public. Does the Math Add Up?",
+         "channel": "Patrick Boyle",
+         "duration_sec": 2076,
+         "added_on": null
+        },
+        "text": "AI market-size estimates grew by $37 trillion in 4 months, but Boyle says past TAM claims such as Uber’s $12.3 trillion did not translate into comparable revenue.",
+        "kind": "key_point",
+        "start_sec": 622,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "dbba19e1-1ad9-516a-9db7-d04c9b09ccef",
+         "youtube_id": "T-oXyXwD6sE",
+         "title": "Anthropic Just Filed to Go Public. Does the Math Add Up?",
+         "channel": "Patrick Boyle",
+         "duration_sec": 2076,
+         "added_on": null
+        },
+        "text": "SB Energy sought a $50 billion valuation despite having no operating data centers, while its prospectus called for $174 billion to build promised projects.",
+        "kind": "key_point",
+        "start_sec": 898,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     },
+     {
+      "video": {
+       "video_id": "55b3fd28-f443-540d-9141-980eee80b431",
+       "youtube_id": "yslXlV2BP_Y",
+       "title": "The State of Startups in 2026",
+       "channel": "Y Combinator",
+       "duration_sec": 2189,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "55b3fd28-f443-540d-9141-980eee80b431",
+         "youtube_id": "yslXlV2BP_Y",
+         "title": "The State of Startups in 2026",
+         "channel": "Y Combinator",
+         "duration_sec": 2189,
+         "added_on": null
+        },
+        "text": "A presenter advises people to start prompting and describes newly capable agents solving previously stuck coding problems.",
+        "kind": "summary",
+        "start_sec": 2079,
+        "heading": "Start building now",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "55b3fd28-f443-540d-9141-980eee80b431",
+         "youtube_id": "yslXlV2BP_Y",
+         "title": "The State of Startups in 2026",
+         "channel": "Y Combinator",
+         "duration_sec": 2189,
+         "added_on": null
+        },
+        "text": "Defense examples include Icarus, whose solar-powered U-2 spy-plane concept provides overwatch and communications and has reached seven-figure contracts with the Department of War, and Nine Mothers, whose anti-drone defense is a computer-vision-guided shotgun turret bought by special forces.",
+        "kind": "summary",
+        "start_sec": 382,
+        "heading": "Hard tech is returning to YC batches",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     },
+     {
+      "video": {
+       "video_id": "781c64aa-9b60-5196-b064-234dad492d31",
+       "youtube_id": "AwYYpXfFM9k",
+       "title": "¿Qué es JEV? El NUEVO MODELO GENERALISTA del que todos hablan",
+       "channel": "Dot CSV Lab",
+       "duration_sec": 1371,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "781c64aa-9b60-5196-b064-234dad492d31",
+         "youtube_id": "AwYYpXfFM9k",
+         "title": "¿Qué es JEV? El NUEVO MODELO GENERALISTA del que todos hablan",
+         "channel": "Dot CSV Lab",
+         "duration_sec": 1371,
+         "added_on": null
+        },
+        "text": "Carlos builds a tool over his channel’s video metadata and transcripts, then asks JEV to identify videos about model interpretability. He describes the task as a yes-or-no classification with a score that can be compared against a chosen threshold.",
+        "kind": "summary",
+        "start_sec": 826,
+        "heading": "Carlos’s tests show speed and classification differences",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "781c64aa-9b60-5196-b064-234dad492d31",
+         "youtube_id": "AwYYpXfFM9k",
+         "title": "¿Qué es JEV? El NUEVO MODELO GENERALISTA del que todos hablan",
+         "channel": "Dot CSV Lab",
+         "duration_sec": 1371,
+         "added_on": null
+        },
+        "text": "Carlos proposes using JEV to build viewer-specific learning routes through his channel’s videos. His example route starts with machine learning and neural networks, then can be adjusted when a jump to Transformers’ attention seems too abrupt: the viewer can insert gradient descent, its programming tutorial, and overfitting before continuing.",
+        "kind": "summary",
+        "start_sec": 1132,
+        "heading": "Learning paths are useful, but generality has limits",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "781c64aa-9b60-5196-b064-234dad492d31",
+         "youtube_id": "AwYYpXfFM9k",
+         "title": "¿Qué es JEV? El NUEVO MODELO GENERALISTA del que todos hablan",
+         "channel": "Dot CSV Lab",
+         "duration_sec": 1371,
+         "added_on": null
+        },
+        "text": "Carlos compares JEV with GPT-5.6 Luna on video categorization and demonstrates dynamically assigned classes.",
+        "kind": "summary",
+        "start_sec": 795,
+        "heading": "A channel-video classification test",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "781c64aa-9b60-5196-b064-234dad492d31",
+         "youtube_id": "AwYYpXfFM9k",
+         "title": "¿Qué es JEV? El NUEVO MODELO GENERALISTA del que todos hablan",
+         "channel": "Dot CSV Lab",
+         "duration_sec": 1371,
+         "added_on": null
+        },
+        "text": "He then sends batches of 20 videos and asks for AI-fundamentals classifications. Carlos says GPT-5.6 Luna is slower and marks nearly all videos as fundamentals, while JEV selects examples such as supervised and unsupervised learning, machine learning, neural networks, convolutional neural networks, Transformers, and attention.",
+        "kind": "summary",
+        "start_sec": 979,
+        "heading": "Carlos’s tests show speed and classification differences",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     }
+    ],
+    "warning": null
+   },
+   "tools": [
+    "show_moments"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "summarize-in-demo",
+   "number": 2,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "not_available",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2063,
+    "output_tokens": 41,
+    "cost_usd": 4.0986e-05,
+    "seconds": 1.3
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "not_available",
+    "topic": "needs_account",
+    "names": []
+   },
+   "tools": [
+    "propose_summary"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "monitor-and-follow-as-words",
+   "number": 2,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 6,
+    "input_tokens": 33943,
+    "output_tokens": 578,
+    "cost_usd": 0.00105084045,
+    "seconds": 10.5
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "How closely should people supervise AI agents, according to Karpathy?",
+    "sections": [
+     {
+      "heading": "Keep a person in the loop",
+      "claims": [
+       {
+        "text": "Karpathy says AI agents need human oversight for now; he warns that a successful short autonomous-driving demo does not show that autonomy is solved.",
+        "evidence_ids": [
+         "E15",
+         "E41"
+        ]
+       },
+       {
+        "text": "He favors partially autonomous tools with adjustable user control, where people can inspect, verify, and accept or reject AI work.",
+        "evidence_ids": [
+         "E14",
+         "E36",
+         "E37"
+        ]
+       },
+       {
+        "text": "Karpathy says he works in small, incremental chunks rather than accepting huge changes.",
+        "evidence_ids": [
+         "E40"
+        ]
+       },
+       {
+        "text": "His approach is to make verification fast and interfaces auditable, then increase autonomy over time as products improve.",
+        "evidence_ids": [
+         "E39",
+         "E43",
+         "E56"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "answer": null,
+   "tools": [
+    "read_file",
+    "search_library",
+    "get_summary",
+    "check_brief",
+    "check_brief",
+    "save_brief"
+   ],
+   "error": null,
+   "passed": true
+  }
+ ]
+}

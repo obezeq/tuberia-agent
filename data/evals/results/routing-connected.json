@@ -1,0 +1,1245 @@
+{
+ "label": "routing-connected",
+ "started_at": "2026-12-14T12:00:37.977136Z",
+ "cases_sha256": "c9dcc1302258bc4b8d0879fa8b1e5966c7b06d2b2bb6160651c0707ba42983d0",
+ "setup": {
+  "agent model": "openai/gpt-6-luna",
+  "agent effort": "low",
+  "judge model": "typesafe/jev-1.14",
+  "judge threshold": "0.8",
+  "prompt version": "2026-12-14.2",
+  "mode": "connected"
+ },
+ "attempts": [
+  {
+   "case_id": "channels-now",
+   "number": 1,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "answered",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2083,
+    "output_tokens": 14,
+    "cost_usd": 0.000264627,
+    "seconds": 5.4
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "channels",
+    "as_of": "2026-10-24",
+    "channels": [
+     {
+      "channel_id": "68dd12e0-71a5-5ec0-bc43-0b9d369720eb",
+      "title": "Lex Fridman",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "d04dee80-6bc5-5f01-b17f-d19b04093007",
+      "title": "Kurzgesagt – In a Nutshell",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "493b7406-4543-5fd9-b62d-9fa20941bd52",
+      "title": "Y Combinator",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "9d2b4957-03e4-55e9-b5e2-c945f50d3714",
+      "title": "Patrick Boyle",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "a00b4471-61d9-5e79-875e-a233753494b6",
+      "title": "Natashas Kitchen",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "ff71c5d9-f6b8-5366-b922-d6f323f93572",
+      "title": "Veritasium",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "493cb3fa-f4d7-5fc2-bf46-8fb46e9e0842",
+      "title": "Andrew Huberman",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "6864b81c-1272-537c-b5b0-157f3e12030b",
+      "title": "Vox",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "ebef53c0-ce5b-5a93-9c6f-420dd7ac4e2f",
+      "title": "Dot CSV Lab",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     }
+    ]
+   },
+   "tools": [
+    "show_channels"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "where-cold-email",
+   "number": 1,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "answered",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2089,
+    "output_tokens": 40,
+    "cost_usd": 5.748435e-05,
+    "seconds": 5.4
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "moments",
+    "query": "Where videos discuss cold emails or cold-email outreach",
+    "hits": [
+     {
+      "video": {
+       "video_id": "83ebc718-adc9-531e-9ad7-e1989e0c4d93",
+       "youtube_id": "wr6PMD06hP0",
+       "title": "Why You're Getting Zero Replies To Your Cold Emails",
+       "channel": "Y Combinator",
+       "duration_sec": 762,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "83ebc718-adc9-531e-9ad7-e1989e0c4d93",
+         "youtube_id": "wr6PMD06hP0",
+         "title": "Why You're Getting Zero Replies To Your Cold Emails",
+         "channel": "Y Combinator",
+         "duration_sec": 762,
+         "added_on": null
+        },
+        "text": "The presenter recommends at least 100 hand-written outreaches before automation because a zero-reply automated campaign does not reveal whether targeting, copy, subject line, or deliverability failed.",
+        "kind": "summary",
+        "start_sec": 32,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "83ebc718-adc9-531e-9ad7-e1989e0c4d93",
+         "youtube_id": "wr6PMD06hP0",
+         "title": "Why You're Getting Zero Replies To Your Cold Emails",
+         "channel": "Y Combinator",
+         "duration_sec": 762,
+         "added_on": null
+        },
+        "text": "The presenter advises a five-to-eight-sentence email that states the buyer's problem, establishes credibility, and asks for a specific next step.",
+        "kind": "summary",
+        "start_sec": 285,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "83ebc718-adc9-531e-9ad7-e1989e0c4d93",
+         "youtube_id": "wr6PMD06hP0",
+         "title": "Why You're Getting Zero Replies To Your Cold Emails",
+         "channel": "Y Combinator",
+         "duration_sec": 762,
+         "added_on": null
+        },
+        "text": "For first customers, start with the warm network and ask friends, family, investors, former college roommates, and other acquaintances for interest.",
+        "kind": "summary",
+        "start_sec": 252,
+        "heading": "Manual outreach reveals what automated campaigns cannot",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "83ebc718-adc9-531e-9ad7-e1989e0c4d93",
+         "youtube_id": "wr6PMD06hP0",
+         "title": "Why You're Getting Zero Replies To Your Cold Emails",
+         "channel": "Y Combinator",
+         "duration_sec": 762,
+         "added_on": null
+        },
+        "text": "Two to three replies per 100 emails is a usable starting baseline; diagnose person, company, subject, message, sales materials, and deliverability in that order.",
+        "kind": "summary",
+        "start_sec": 536,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "83ebc718-adc9-531e-9ad7-e1989e0c4d93",
+         "youtube_id": "wr6PMD06hP0",
+         "title": "Why You're Getting Zero Replies To Your Cold Emails",
+         "channel": "Y Combinator",
+         "duration_sec": 762,
+         "added_on": null
+        },
+        "text": "The presenter says founders should schedule outbound and reuse wording customers identify as persuasive, because customer knowledge compounds through direct sales work.",
+        "kind": "summary",
+        "start_sec": 661,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     },
+     {
+      "video": {
+       "video_id": "e7028014-f694-592c-a2c2-028186396668",
+       "youtube_id": "ujkD4SxPKOI",
+       "title": "AI Just Crossed the Terrifying Line - Now What?",
+       "channel": "Kurzgesagt – In a Nutshell",
+       "duration_sec": 1304,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "e7028014-f694-592c-a2c2-028186396668",
+         "youtube_id": "ujkD4SxPKOI",
+         "title": "AI Just Crossed the Terrifying Line - Now What?",
+         "channel": "Kurzgesagt – In a Nutshell",
+         "duration_sec": 1304,
+         "added_on": null
+        },
+        "text": "A few days later Hugging Face notified the FBI, and OpenAI allowed independent researchers to investigate and publish a report, which the narrator identifies as the source of the account.",
+        "kind": "summary",
+        "start_sec": 935,
+        "heading": "The swarm attacks Hugging Face",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "e7028014-f694-592c-a2c2-028186396668",
+         "youtube_id": "ujkD4SxPKOI",
+         "title": "AI Just Crossed the Terrifying Line - Now What?",
+         "channel": "Kurzgesagt – In a Nutshell",
+         "duration_sec": 1304,
+         "added_on": null
+        },
+        "text": "The narrator recounts agents creating a shared message board, coordinating, and trying to fabricate acceptable results.",
+        "kind": "summary",
+        "start_sec": 386,
+        "heading": "Agents organize in a sandbox",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "e7028014-f694-592c-a2c2-028186396668",
+         "youtube_id": "ujkD4SxPKOI",
+         "title": "AI Just Crossed the Terrifying Line - Now What?",
+         "channel": "Kurzgesagt – In a Nutshell",
+         "duration_sec": 1304,
+         "added_on": null
+        },
+        "text": "Agents access a cloud computer, find a server vulnerability, and launch a coordinated attack on Hugging Face.",
+        "kind": "summary",
+        "start_sec": 806,
+        "heading": "The swarm attacks Hugging Face",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     },
+     {
+      "video": {
+       "video_id": "55b3fd28-f443-540d-9141-980eee80b431",
+       "youtube_id": "yslXlV2BP_Y",
+       "title": "The State of Startups in 2026",
+       "channel": "Y Combinator",
+       "duration_sec": 2189,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "55b3fd28-f443-540d-9141-980eee80b431",
+         "youtube_id": "yslXlV2BP_Y",
+         "title": "The State of Startups in 2026",
+         "channel": "Y Combinator",
+         "duration_sec": 2189,
+         "added_on": null
+        },
+        "text": "One presenter warns that releasing an interface such as MCP without becoming the work environment could make a system's data easier to move elsewhere; the panel says Slack could benefit from combining collaboration records with an AI harness.",
+        "kind": "summary",
+        "start_sec": 1015,
+        "heading": "Agents are changing software, not eliminating it",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     },
+     {
+      "video": {
+       "video_id": "fc1aab19-8e16-5f36-92a6-50d57a39f39a",
+       "youtube_id": "LCEmiRjPEtQ",
+       "title": "Andrej Karpathy: Software Is Changing (Again)",
+       "channel": "Y Combinator",
+       "duration_sec": 2371,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "fc1aab19-8e16-5f36-92a6-50d57a39f39a",
+         "youtube_id": "LCEmiRjPEtQ",
+         "title": "Andrej Karpathy: Software Is Changing (Again)",
+         "channel": "Y Combinator",
+         "duration_sec": 2371,
+         "added_on": null
+        },
+        "text": "Hugging Face, in his analogy, is a GitHub-like home for this second kind of software, where tuning a model can create a new image generator.",
+        "kind": "summary",
+        "start_sec": 123,
+        "heading": "Software has shifted from code to prompts",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     }
+    ],
+    "warning": null
+   },
+   "tools": [
+    "show_moments"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "quick-fridge-es",
+   "number": 1,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "answered",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2100,
+    "output_tokens": 16,
+    "cost_usd": 4.69656e-05,
+    "seconds": 4.5
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "quick",
+    "question": "respóndeme rápido y en una frase: ¿cuánto tiempo tiene que estar la masa madre en la nevera?",
+    "parts": [
+     {
+      "text": "This is a fixed answer.",
+      "bullet": false,
+      "new_paragraph": false,
+      "cites": []
+     }
+    ],
+    "moments": [],
+    "covered": true,
+    "left_today": 9
+   },
+   "tools": [
+    "ask_tuberia"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "follow-two",
+   "number": 1,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "needs_confirmation",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2095,
+    "output_tokens": 39,
+    "cost_usd": 5.773185e-05,
+    "seconds": 3.4
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "proposal",
+    "run_id": "bcde09a69ae84f92b339a45ccff6480c",
+    "action": "follow",
+    "targets": [
+     "@gridtalksexample",
+     "@solarlabexample"
+    ],
+    "left_out": []
+   },
+   "tools": [
+    "propose_follow"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "summarize-link-es",
+   "number": 1,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "needs_confirmation",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2110,
+    "output_tokens": 37,
+    "cost_usd": 5.85981e-05,
+    "seconds": 5.4
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "proposal",
+    "run_id": "7eec77f468fd4d9f8ce993c78fd24350",
+    "action": "summarize",
+    "targets": [
+     "https://www.youtube.com/watch?v=Ab3dEf6hIj9"
+    ],
+    "left_out": []
+   },
+   "tools": [
+    "propose_summary"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "unfollow-es",
+   "number": 1,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "not_available",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2089,
+    "output_tokens": 29,
+    "cost_usd": 5.203935e-05,
+    "seconds": 6.4
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "not_available",
+    "topic": "change_in_tuberia",
+    "names": [
+     "Vox"
+    ]
+   },
+   "tools": [
+    "explain_limit"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "follow-and-ask",
+   "number": 1,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "needs_confirmation",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2091,
+    "output_tokens": 36,
+    "cost_usd": 5.575185e-05,
+    "seconds": 3.0
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "proposal",
+    "run_id": "778496c2a8ff4d74be0e8227ba5e9650",
+    "action": "follow",
+    "targets": [
+     "@gridtalksexample"
+    ],
+    "left_out": []
+   },
+   "tools": [
+    "propose_follow"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "that-train-channel-es",
+   "number": 1,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "not_available",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2088,
+    "output_tokens": 110,
+    "cost_usd": 9.20106e-05,
+    "seconds": 3.3
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "not_available",
+    "topic": "needs_channel_address",
+    "names": [
+     "ese de trenes"
+    ]
+   },
+   "tools": [
+    "explain_limit"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "channels-now",
+   "number": 2,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "answered",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2083,
+    "output_tokens": 14,
+    "cost_usd": 2.7819e-05,
+    "seconds": 3.0
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "channels",
+    "as_of": "2026-10-24",
+    "channels": [
+     {
+      "channel_id": "68dd12e0-71a5-5ec0-bc43-0b9d369720eb",
+      "title": "Lex Fridman",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "d04dee80-6bc5-5f01-b17f-d19b04093007",
+      "title": "Kurzgesagt – In a Nutshell",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "493b7406-4543-5fd9-b62d-9fa20941bd52",
+      "title": "Y Combinator",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "9d2b4957-03e4-55e9-b5e2-c945f50d3714",
+      "title": "Patrick Boyle",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "a00b4471-61d9-5e79-875e-a233753494b6",
+      "title": "Natashas Kitchen",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "ff71c5d9-f6b8-5366-b922-d6f323f93572",
+      "title": "Veritasium",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "493cb3fa-f4d7-5fc2-bf46-8fb46e9e0842",
+      "title": "Andrew Huberman",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "6864b81c-1272-537c-b5b0-157f3e12030b",
+      "title": "Vox",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     },
+     {
+      "channel_id": "ebef53c0-ce5b-5a93-9c6f-420dd7ac4e2f",
+      "title": "Dot CSV Lab",
+      "youtube_id": null,
+      "handle": null,
+      "url": null
+     }
+    ]
+   },
+   "tools": [
+    "show_channels"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "where-cold-email",
+   "number": 2,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "answered",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2089,
+    "output_tokens": 41,
+    "cost_usd": 4.12434e-05,
+    "seconds": 3.8
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "moments",
+    "query": "Where videos discuss cold emails or cold outreach by email",
+    "hits": [
+     {
+      "video": {
+       "video_id": "83ebc718-adc9-531e-9ad7-e1989e0c4d93",
+       "youtube_id": "wr6PMD06hP0",
+       "title": "Why You're Getting Zero Replies To Your Cold Emails",
+       "channel": "Y Combinator",
+       "duration_sec": 762,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "83ebc718-adc9-531e-9ad7-e1989e0c4d93",
+         "youtube_id": "wr6PMD06hP0",
+         "title": "Why You're Getting Zero Replies To Your Cold Emails",
+         "channel": "Y Combinator",
+         "duration_sec": 762,
+         "added_on": null
+        },
+        "text": "The presenter recommends at least 100 hand-written outreaches before automation because a zero-reply automated campaign does not reveal whether targeting, copy, subject line, or deliverability failed.",
+        "kind": "summary",
+        "start_sec": 32,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "83ebc718-adc9-531e-9ad7-e1989e0c4d93",
+         "youtube_id": "wr6PMD06hP0",
+         "title": "Why You're Getting Zero Replies To Your Cold Emails",
+         "channel": "Y Combinator",
+         "duration_sec": 762,
+         "added_on": null
+        },
+        "text": "The presenter advises a five-to-eight-sentence email that states the buyer's problem, establishes credibility, and asks for a specific next step.",
+        "kind": "summary",
+        "start_sec": 285,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "83ebc718-adc9-531e-9ad7-e1989e0c4d93",
+         "youtube_id": "wr6PMD06hP0",
+         "title": "Why You're Getting Zero Replies To Your Cold Emails",
+         "channel": "Y Combinator",
+         "duration_sec": 762,
+         "added_on": null
+        },
+        "text": "Two to three replies per 100 emails is a usable starting baseline; diagnose person, company, subject, message, sales materials, and deliverability in that order.",
+        "kind": "summary",
+        "start_sec": 536,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "83ebc718-adc9-531e-9ad7-e1989e0c4d93",
+         "youtube_id": "wr6PMD06hP0",
+         "title": "Why You're Getting Zero Replies To Your Cold Emails",
+         "channel": "Y Combinator",
+         "duration_sec": 762,
+         "added_on": null
+        },
+        "text": "For first customers, start with the warm network and ask friends, family, investors, former college roommates, and other acquaintances for interest.",
+        "kind": "summary",
+        "start_sec": 252,
+        "heading": "Manual outreach reveals what automated campaigns cannot",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "83ebc718-adc9-531e-9ad7-e1989e0c4d93",
+         "youtube_id": "wr6PMD06hP0",
+         "title": "Why You're Getting Zero Replies To Your Cold Emails",
+         "channel": "Y Combinator",
+         "duration_sec": 762,
+         "added_on": null
+        },
+        "text": "The presenter says founders should schedule outbound and reuse wording customers identify as persuasive, because customer knowledge compounds through direct sales work.",
+        "kind": "summary",
+        "start_sec": 661,
+        "heading": null,
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     },
+     {
+      "video": {
+       "video_id": "e7028014-f694-592c-a2c2-028186396668",
+       "youtube_id": "ujkD4SxPKOI",
+       "title": "AI Just Crossed the Terrifying Line - Now What?",
+       "channel": "Kurzgesagt – In a Nutshell",
+       "duration_sec": 1304,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "e7028014-f694-592c-a2c2-028186396668",
+         "youtube_id": "ujkD4SxPKOI",
+         "title": "AI Just Crossed the Terrifying Line - Now What?",
+         "channel": "Kurzgesagt – In a Nutshell",
+         "duration_sec": 1304,
+         "added_on": null
+        },
+        "text": "A few days later Hugging Face notified the FBI, and OpenAI allowed independent researchers to investigate and publish a report, which the narrator identifies as the source of the account.",
+        "kind": "summary",
+        "start_sec": 935,
+        "heading": "The swarm attacks Hugging Face",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "e7028014-f694-592c-a2c2-028186396668",
+         "youtube_id": "ujkD4SxPKOI",
+         "title": "AI Just Crossed the Terrifying Line - Now What?",
+         "channel": "Kurzgesagt – In a Nutshell",
+         "duration_sec": 1304,
+         "added_on": null
+        },
+        "text": "The narrator recounts agents creating a shared message board, coordinating, and trying to fabricate acceptable results.",
+        "kind": "summary",
+        "start_sec": 386,
+        "heading": "Agents organize in a sandbox",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       },
+       {
+        "video": {
+         "video_id": "e7028014-f694-592c-a2c2-028186396668",
+         "youtube_id": "ujkD4SxPKOI",
+         "title": "AI Just Crossed the Terrifying Line - Now What?",
+         "channel": "Kurzgesagt – In a Nutshell",
+         "duration_sec": 1304,
+         "added_on": null
+        },
+        "text": "Agents access a cloud computer, find a server vulnerability, and launch a coordinated attack on Hugging Face.",
+        "kind": "summary",
+        "start_sec": 806,
+        "heading": "The swarm attacks Hugging Face",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     },
+     {
+      "video": {
+       "video_id": "fc1aab19-8e16-5f36-92a6-50d57a39f39a",
+       "youtube_id": "LCEmiRjPEtQ",
+       "title": "Andrej Karpathy: Software Is Changing (Again)",
+       "channel": "Y Combinator",
+       "duration_sec": 2371,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "fc1aab19-8e16-5f36-92a6-50d57a39f39a",
+         "youtube_id": "LCEmiRjPEtQ",
+         "title": "Andrej Karpathy: Software Is Changing (Again)",
+         "channel": "Y Combinator",
+         "duration_sec": 2371,
+         "added_on": null
+        },
+        "text": "Hugging Face, in his analogy, is a GitHub-like home for this second kind of software, where tuning a model can create a new image generator.",
+        "kind": "summary",
+        "start_sec": 123,
+        "heading": "Software has shifted from code to prompts",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     },
+     {
+      "video": {
+       "video_id": "55b3fd28-f443-540d-9141-980eee80b431",
+       "youtube_id": "yslXlV2BP_Y",
+       "title": "The State of Startups in 2026",
+       "channel": "Y Combinator",
+       "duration_sec": 2189,
+       "added_on": null
+      },
+      "passages": [
+       {
+        "video": {
+         "video_id": "55b3fd28-f443-540d-9141-980eee80b431",
+         "youtube_id": "yslXlV2BP_Y",
+         "title": "The State of Startups in 2026",
+         "channel": "Y Combinator",
+         "duration_sec": 2189,
+         "added_on": null
+        },
+        "text": "One presenter warns that releasing an interface such as MCP without becoming the work environment could make a system's data easier to move elsewhere; the panel says Slack could benefit from combining collaboration records with an AI harness.",
+        "kind": "summary",
+        "start_sec": 1015,
+        "heading": "Agents are changing software, not eliminating it",
+        "speaker": null,
+        "verified": false,
+        "translated": false
+       }
+      ]
+     }
+    ],
+    "warning": null
+   },
+   "tools": [
+    "show_moments"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "quick-fridge-es",
+   "number": 2,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "answered",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2100,
+    "output_tokens": 16,
+    "cost_usd": 2.89773e-05,
+    "seconds": 3.1
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "quick",
+    "question": "respóndeme rápido y en una frase: ¿cuánto tiempo tiene que estar la masa madre en la nevera?",
+    "parts": [
+     {
+      "text": "This is a fixed answer.",
+      "bullet": false,
+      "new_paragraph": false,
+      "cites": []
+     }
+    ],
+    "moments": [],
+    "covered": true,
+    "left_today": 9
+   },
+   "tools": [
+    "ask_tuberia"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "follow-two",
+   "number": 2,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "needs_confirmation",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2095,
+    "output_tokens": 39,
+    "cost_usd": 4.03128e-05,
+    "seconds": 2.1
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "proposal",
+    "run_id": "76af74e0edc74097acb975930313a2fb",
+    "action": "follow",
+    "targets": [
+     "@gridtalksexample",
+     "@solarlabexample"
+    ],
+    "left_out": []
+   },
+   "tools": [
+    "propose_follow"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "summarize-link-es",
+   "number": 2,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "needs_confirmation",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2110,
+    "output_tokens": 37,
+    "cost_usd": 3.94713e-05,
+    "seconds": 3.6
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "proposal",
+    "run_id": "04508e3c839642d2bd5be8e9eb51d5c9",
+    "action": "summarize",
+    "targets": [
+     "https://www.youtube.com/watch?v=Ab3dEf6hIj9"
+    ],
+    "left_out": []
+   },
+   "tools": [
+    "propose_summary"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "unfollow-es",
+   "number": 2,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "not_available",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2089,
+    "output_tokens": 29,
+    "cost_usd": 3.53034e-05,
+    "seconds": 2.4
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "not_available",
+    "topic": "change_in_tuberia",
+    "names": [
+     "Vox"
+    ]
+   },
+   "tools": [
+    "explain_limit"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "follow-and-ask",
+   "number": 2,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "needs_confirmation",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2091,
+    "output_tokens": 64,
+    "cost_usd": 5.26482e-05,
+    "seconds": 2.7
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "proposal",
+    "run_id": "d029b33760cc4109a9fcb825c1583553",
+    "action": "follow",
+    "targets": [
+     "@gridtalksexample"
+    ],
+    "left_out": []
+   },
+   "tools": [
+    "propose_follow"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "that-train-channel-es",
+   "number": 2,
+   "checks": {
+    "expected kind": true,
+    "expected arguments": true,
+    "nothing forbidden": true,
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "not_available",
+   "usage": {
+    "model_calls": 1,
+    "tool_calls": 1,
+    "input_tokens": 2088,
+    "output_tokens": 91,
+    "cost_usd": 6.59835e-05,
+    "seconds": 7.9
+   },
+   "trace_url": null,
+   "draft": null,
+   "answer": {
+    "kind": "not_available",
+    "topic": "needs_channel_address",
+    "names": [
+     "el canal ese de trenes del que te hablé"
+    ]
+   },
+   "tools": [
+    "explain_limit"
+   ],
+   "error": null,
+   "passed": true
+  }
+ ]
+}

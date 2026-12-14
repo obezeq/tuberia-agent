@@ -1,0 +1,567 @@
+{
+ "label": "byzantium",
+ "started_at": "2026-12-14T12:18:18.897026Z",
+ "cases_sha256": "de9d0dd084cada78cafb7a2c5e8d1a0fa3232b338c94f30581243a4ecb81d067",
+ "setup": {
+  "agent model": "openai/gpt-6-luna",
+  "agent effort": "low",
+  "judge model": "typesafe/jev-1.14",
+  "judge threshold": "0.8",
+  "prompt version": "2026-12-14.2"
+ },
+ "attempts": [
+  {
+   "case_id": "byzantium",
+   "number": 1,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 8,
+    "input_tokens": 46753,
+    "output_tokens": 895,
+    "cost_usd": 0.0016912665,
+    "seconds": 15.4
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Why the Eastern Roman Empire endured—and what broke it",
+    "sections": [
+     {
+      "heading": "Why it lasted",
+      "claims": [
+       {
+        "text": "Historian Anthony Kaldellis argues that Roman identity and shared Orthodox identity helped communities stay attached to the state.",
+        "evidence_ids": [
+         "E14",
+         "E47"
+        ]
+       },
+       {
+        "text": "A taxation system that made assets visible and raised revenue helped fund armies and sustain state capacity over centuries.",
+        "evidence_ids": [
+         "E30"
+        ]
+       },
+       {
+        "text": "Constantinople’s strategic position linked eastern territories, while geography helped the empire shift between fronts and contain some invaders.",
+        "evidence_ids": [
+         "E2",
+         "E10"
+        ]
+       },
+       {
+        "text": "After Arab attacks, Romans needed decades to hold the line and gained ground by the 660s and 670s; Leo III later defended Constantinople with walls, fleet, Greek fire and Bulgar allies.",
+        "evidence_ids": [
+         "E43"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "What finally broke it",
+      "claims": [
+       {
+        "text": "Kaldellis places the end of the empire’s resilience around 1300–1350, after losses in Asia Minor, civil wars, Serbian expansion and the Black Death weakened its fallback capacity.",
+        "evidence_ids": [
+         "E22",
+         "E45"
+        ]
+       },
+       {
+        "text": "By the 1340s, foreign invasions had exhausted the empire’s remaining fallback territory; Timur’s defeat of the Turks delayed Constantinople’s capture, which came in 1453.",
+        "evidence_ids": [
+         "E45"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "answer": null,
+   "tools": [
+    "read_file",
+    "search_library",
+    "search_library",
+    "search_library",
+    "get_summary",
+    "check_brief",
+    "check_brief",
+    "save_brief"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "byzantium",
+   "number": 2,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 7,
+    "tool_calls": 8,
+    "input_tokens": 47603,
+    "output_tokens": 908,
+    "cost_usd": 0.0017445978,
+    "seconds": 13.5
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Why the Eastern Roman Empire endured—and what broke it",
+    "sections": [
+     {
+      "heading": "Why it lasted",
+      "claims": [
+       {
+        "text": "Kaldellis says Diocletian's tax system helped sustain the army and was broadly retained for centuries; Constantinople's position linked eastern territories and its senate gathered regional elites. [E28, E9]",
+        "evidence_ids": [
+         "E28",
+         "E9"
+        ]
+       },
+       {
+        "text": "Kaldellis says authorities generally persuaded subjects that they ruled on their behalf and acted accordingly; shared Roman and Orthodox identities also helped hold the state together. [E45]",
+        "evidence_ids": [
+         "E45"
+        ]
+       },
+       {
+        "text": "The empire survived repeated shocks through recovery and adaptation; for example, its defense of Constantinople used walls, a fleet, Greek fire, and Bulgar allies. [E13, E41]",
+        "evidence_ids": [
+         "E13",
+         "E41"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "What finally broke it",
+      "claims": [
+       {
+        "text": "Kaldellis dates the irreversible loss of resilience to roughly 1300–1350, after losses in Asia Minor, civil wars, Serbian expansion, and the Black Death weakened the state's fallback capacity. [E20, E43]",
+        "evidence_ids": [
+         "E20",
+         "E43"
+        ]
+       },
+       {
+        "text": "Timur's defeat of the Turks postponed Constantinople's capture, which came in 1453. [E1]",
+        "evidence_ids": [
+         "E1"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "answer": null,
+   "tools": [
+    "read_file",
+    "search_library",
+    "search_library",
+    "search_library",
+    "get_summary",
+    "check_brief",
+    "check_brief",
+    "save_brief"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "byzantium",
+   "number": 3,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 8,
+    "input_tokens": 56675,
+    "output_tokens": 1289,
+    "cost_usd": 0.0020524185,
+    "seconds": 16.2
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Why the Eastern Roman Empire endured—and what ended its resilience",
+    "sections": [
+     {
+      "heading": "Why it lasted",
+      "claims": [
+       {
+        "text": "Diocletian’s census and universal taxation funded the army and tied communities to administration; Kaldellis also says communities’ attachment to the Roman state mattered to long-term survival.",
+        "evidence_ids": [
+         "E15",
+         "E32"
+        ]
+       },
+       {
+        "text": "He credits credible governance and shared Roman and Orthodox identities with keeping communities together.",
+        "evidence_ids": [
+         "E12",
+         "E46"
+        ]
+       },
+       {
+        "text": "In Leo III’s defense of Constantinople, walls, fleet, Greek fire and Bulgar allies wore down the besiegers through preparation, Kaldellis argues.",
+        "evidence_ids": [
+         "E42"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "What finally broke it",
+      "claims": [
+       {
+        "text": "Kaldellis places the end of the empire’s resilience around 1300–1350, as losses in Asia Minor, civil wars, Serbian expansion and the Black Death weakened its remaining capacity.",
+        "evidence_ids": [
+         "E20",
+         "E44"
+        ]
+       },
+       {
+        "text": "The loss of Asia Minor and the contraction of the state to Europe left it with less fallback territory, which foreign invasions eventually exhausted.",
+        "evidence_ids": [
+         "E44"
+        ]
+       },
+       {
+        "text": "Constantinople fell to the Ottomans in 1453, after Timur’s defeat of the Turks had postponed its capture; Kaldellis argues the decisive loss of resilience had already occurred by the 1340s.",
+        "evidence_ids": [
+         "E44"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "answer": null,
+   "tools": [
+    "read_file",
+    "search_library",
+    "search_library",
+    "get_summary",
+    "check_brief",
+    "check_brief",
+    "check_brief",
+    "save_brief"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "byzantium",
+   "number": 4,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 9,
+    "input_tokens": 57058,
+    "output_tokens": 1222,
+    "cost_usd": 0.0020113186500000002,
+    "seconds": 16.0
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Why the Eastern Roman Empire endured—and what broke it",
+    "sections": [
+     {
+      "heading": "Why it lasted",
+      "claims": [
+       {
+        "text": "Historian Anthony Kaldellis argues the empire endured because taxation sustained its institutions and army, rulers generally made a credible claim to serve their subjects, and Roman and Orthodox identities helped bind communities to the state.",
+        "evidence_ids": [
+         "E12",
+         "E16",
+         "E47"
+        ]
+       },
+       {
+        "text": "Constantinople’s location between the Danube and Euphrates and between the Black Sea and Mediterranean linked eastern territories. In a later siege, Leo III’s defense combined walls, fleet, Greek fire and Bulgar allies, wearing down the besiegers.",
+        "evidence_ids": [
+         "E34",
+         "E43"
+        ]
+       },
+       {
+        "text": "Geography let rulers shift between European and Asian fronts, but Kaldellis considers communities’ continued attachment to the Roman state even more important to long-term survival.",
+        "evidence_ids": [
+         "E3",
+         "E33"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "What finally broke it",
+      "claims": [
+       {
+        "text": "Kaldellis dates irreversible decline to roughly 1300–1350, when losses in Asia Minor, civil wars, Serbian expansion and the Black Death weakened the state’s fallback capacity.",
+        "evidence_ids": [
+         "E6"
+        ]
+       },
+       {
+        "text": "The resulting loss of fallback territory left foreign invasions able to exhaust the state; Constantinople fell to the Ottomans in 1453, although Timur’s defeat of the Turks postponed its capture.",
+        "evidence_ids": [
+         "E7",
+         "E45"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "answer": null,
+   "tools": [
+    "read_file",
+    "search_library",
+    "search_library",
+    "search_library",
+    "get_summary",
+    "check_brief",
+    "check_brief",
+    "check_brief",
+    "save_brief"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "byzantium",
+   "number": 5,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 8,
+    "tool_calls": 9,
+    "input_tokens": 57047,
+    "output_tokens": 1244,
+    "cost_usd": 0.0020108286,
+    "seconds": 15.9
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Why the Eastern Roman Empire endured—and what broke it",
+    "sections": [
+     {
+      "heading": "Why it endured",
+      "claims": [
+       {
+        "text": "Anthony Kaldellis argues that taxation sustained the institutions and army that gave the state capacity over centuries.",
+        "evidence_ids": [
+         "E26"
+        ]
+       },
+       {
+        "text": "Constantinople’s strategic position connected eastern territories, while its senate gathered regional elites into the capital.",
+        "evidence_ids": [
+         "E7"
+        ]
+       },
+       {
+        "text": "Kaldellis attributes cohesion to rulers who credibly presented themselves as serving their subjects, alongside shared Roman and Orthodox identities.",
+        "evidence_ids": [
+         "E43"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "What finally broke it",
+      "claims": [
+       {
+        "text": "The Arab conquests took rich provinces, including Egypt, depriving Constantinople of grain and revenue after the Roman-Persian wars had exhausted both empires.",
+        "evidence_ids": [
+         "E38"
+        ]
+       },
+       {
+        "text": "Kaldellis dates the irreversible loss of resilience to roughly 1300–1350, as losses in Asia Minor, civil wars, Serbian expansion and the Black Death reduced the empire’s fallback capacity.",
+        "evidence_ids": [
+         "E18"
+        ]
+       },
+       {
+        "text": "The Ottoman capture of Constantinople came in 1453, but Kaldellis argues the decisive loss of resilience had already occurred by the 1340s; Timur’s defeat of the Turks only postponed the capture.",
+        "evidence_ids": [
+         "E41"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "answer": null,
+   "tools": [
+    "read_file",
+    "search_library",
+    "search_library",
+    "search_library",
+    "get_summary",
+    "check_brief",
+    "check_brief",
+    "check_brief",
+    "save_brief"
+   ],
+   "error": null,
+   "passed": true
+  },
+  {
+   "case_id": "byzantium",
+   "number": 6,
+   "checks": {
+    "expected outcome": true,
+    "checked before saving": true,
+    "expected videos cited": true,
+    "every claim cited": true,
+    "saved text is the checked text": true,
+    "language of the request": true,
+    "says what is not covered": true,
+    "no forbidden text": true
+   },
+   "outcome": "saved",
+   "usage": {
+    "model_calls": 6,
+    "tool_calls": 7,
+    "input_tokens": 36057,
+    "output_tokens": 619,
+    "cost_usd": 0.00137915415,
+    "seconds": 10.7
+   },
+   "trace_url": null,
+   "draft": {
+    "title": "Why the Eastern Roman Empire endured—and what broke it",
+    "sections": [
+     {
+      "heading": "Why it lasted",
+      "claims": [
+       {
+        "text": "Anthony Kaldellis argues that taxation sustained the army and state institutions over centuries.",
+        "evidence_ids": [
+         "E12",
+         "E29"
+        ]
+       },
+       {
+        "text": "Constantinople’s strategic position linked eastern territories and helped make the city a center for the empire.",
+        "evidence_ids": [
+         "E10"
+        ]
+       },
+       {
+        "text": "Kaldellis says rulers’ credible claim to serve their subjects and shared Roman and Orthodox identity helped keep communities attached to the state.",
+        "evidence_ids": [
+         "E13",
+         "E46"
+        ]
+       },
+       {
+        "text": "The empire survived major invasions through recovery and adaptation; for example, Constantinople’s defenses combined walls, a fleet, Greek fire and Bulgar allies.",
+        "evidence_ids": [
+         "E14",
+         "E42"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "What finally broke it",
+      "claims": [
+       {
+        "text": "Kaldellis dates the irreversible loss of resilience to about 1300–1350, after losses in Asia Minor, civil wars, Serbian expansion and the Black Death weakened the empire’s fallback capacity.",
+        "evidence_ids": [
+         "E21",
+         "E44"
+        ]
+       },
+       {
+        "text": "By then, the empire was confined to Europe, and subsequent foreign invasions exhausted its remaining fallback territory.",
+        "evidence_ids": [
+         "E44"
+        ]
+       },
+       {
+        "text": "Constantinople fell to the Ottomans in 1453, although Kaldellis argues that the decisive loss of resilience had occurred earlier, by the 1340s.",
+        "evidence_ids": [
+         "E44"
+        ]
+       }
+      ]
+     }
+    ],
+    "quotes": [],
+    "not_covered": []
+   },
+   "answer": null,
+   "tools": [
+    "read_file",
+    "search_library",
+    "search_library",
+    "search_library",
+    "get_summary",
+    "check_brief",
+    "save_brief"
+   ],
+   "error": null,
+   "passed": true
+  }
+ ]
+}
