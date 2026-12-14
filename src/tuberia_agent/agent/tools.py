@@ -195,8 +195,8 @@ def _what_next(report: CheckReport, claims: int) -> str:
     failed = {problem.claim for problem in report.problems if problem.evidence_ids}
     if report.checks_left == 1 and report.verdicts and len(failed) < claims:
         return (
-            "One check is left. Do not rewrite these claims again: delete them, keep every other claim word for "
-            "word, and check the draft."
+            "One check is left. Do not rewrite these claims again: delete them, "
+            "keep every other claim word for word, and check the draft."
         )
     return "Repair only these and check again."
 
