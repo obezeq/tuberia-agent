@@ -174,3 +174,8 @@ def test_a_lost_connection_is_opened_again() -> None:
             )
             library.info()
         assert library.get_summary(BRIDGES).video.youtube_id == BRIDGES
+
+
+def test_the_preview_key_is_sent_only_when_there_is_one() -> None:
+    assert live_target("https://example.test/mcp", "key", "open").headers == {"X-Preview-Key": "open"}
+    assert live_target("https://example.test/mcp", "key").headers == {}

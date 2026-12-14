@@ -59,7 +59,12 @@ def build_judge(settings: Settings | None = None) -> ClaimJudge:
 def build_library(settings: Settings) -> McpLibrary:
     """The live account when it is configured, the bundled snapshot otherwise. Same client for both."""
     if settings.tuberia_mcp_url and settings.tuberia_api_key:
-        target = live_target(settings.tuberia_mcp_url, settings.tuberia_api_key.get_secret_value())
+        preview = settings.tuberia_preview_key
+        target = live_target(
+            settings.tuberia_mcp_url,
+            settings.tuberia_api_key.get_secret_value(),
+            preview.get_secret_value() if preview else None,
+        )
         return McpLibrary(target, mode="live", as_of=_today, search_by_meaning=settings.semantic_search)
     embedder = None
     if settings.semantic_search:

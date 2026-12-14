@@ -122,7 +122,7 @@ def test_the_live_account_is_used_only_when_address_and_key_are_set(
 ) -> None:
     asked: list[tuple[str, str]] = []
 
-    def live_target(url: str, key: str) -> Any:
+    def live_target(url: str, key: str, preview_key: str | None) -> Any:
         asked.append((url, key))
         return build_snapshot_server(DATA)
 

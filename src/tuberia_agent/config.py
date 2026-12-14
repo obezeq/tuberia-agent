@@ -26,6 +26,8 @@ class Settings(BaseSettings):
 
     tuberia_mcp_url: str | None = None
     tuberia_api_key: SecretStr | None = None
+    tuberia_preview_key: SecretStr | None = None
+    """Only while the TuberIA site is a private preview."""
 
     app_access_code: SecretStr | None = None
     """When set, the web app asks for it before running the agent or recording a review."""

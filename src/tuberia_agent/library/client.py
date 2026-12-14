@@ -37,9 +37,10 @@ _RETRY_IN = re.compile(r"Retry in (\d+) s")
 logger = logging.getLogger(__name__)
 
 
-def live_target(url: str, api_key: str) -> StreamableHttpTransport:
-    """A live TuberIA server, for `McpLibrary`."""
-    return StreamableHttpTransport(url, auth=api_key, httpx_client_factory=_http_client)
+def live_target(url: str, api_key: str, preview_key: str | None = None) -> StreamableHttpTransport:
+    """A live TuberIA server, for `McpLibrary`. `preview_key` opens a server that is not public yet."""
+    headers = {"X-Preview-Key": preview_key} if preview_key else None
+    return StreamableHttpTransport(url, headers=headers, auth=api_key, httpx_client_factory=_http_client)
 
 
 class McpLibrary:
