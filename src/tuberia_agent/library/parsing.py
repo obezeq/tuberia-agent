@@ -30,19 +30,27 @@ def moment_hits(result: contract.MomentSearchResult) -> list[SearchHit]:
 
 def summary_hit(item: contract.FoundSummary) -> SearchHit:
     """The passage that matched comes first, then the rest of the short summary."""
-    video = listed_video(item)
-    passages = [
-        Passage(video=video, text=item.tldr, kind=PassageKind.OVERVIEW),
-        *(
-            Passage(video=video, text=point.text, kind=PassageKind.KEY_POINT, start_sec=_second(point.url))
-            for point in item.key_points
-        ),
-    ]
+    video, passages = listed_video(item), _short_passages(item)
     # The snippet has no second of its own. When it is cut from a passage that has one, show that passage.
     words = item.snippet.removesuffix("…").strip()
     source = next((passage for passage in passages if words in passage.text), None)
     matched = source or Passage(video=video, text=item.snippet, kind=PassageKind.SUMMARY)
     return SearchHit(video=video, passages=(matched, *(p for p in passages if p is not source)))
+
+
+def listed_summary(item: contract.CompactSummary) -> VideoSummary:
+    return VideoSummary(
+        video=listed_video(item), headline=item.headline, passages=tuple(_short_passages(item))
+    )
+
+
+def _short_passages(item: contract.CompactSummary) -> list[Passage]:
+    video = listed_video(item)
+    points = (
+        Passage(video=video, text=point.text, kind=PassageKind.KEY_POINT, start_sec=_second(point.url))
+        for point in item.key_points
+    )
+    return [Passage(video=video, text=item.tldr, kind=PassageKind.OVERVIEW), *points]
 
 
 def listed_video(item: contract.CompactSummary) -> Video:

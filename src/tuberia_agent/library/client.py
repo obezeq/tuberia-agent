@@ -141,25 +141,30 @@ class McpLibrary:
 
     def latest(self, *, days: int, channel: str | None = None, limit: int = 50) -> list[Video]:
         """Newest first, from the start of the day `days` before the library's date."""
+        return [item.video for item in self.latest_summaries(days=days, channel=channel, limit=limit)]
+
+    def latest_summaries(
+        self, *, days: int, channel: str | None = None, limit: int = 20
+    ) -> list[VideoSummary]:
         start = dt.datetime.combine(self._today() - dt.timedelta(days=days), dt.time(), dt.UTC)
         # The same `since` on every page: the cursor only works with the filters it was made for.
         since = start.isoformat(timespec="milliseconds").replace("+00:00", "Z")
-        videos: list[Video] = []
+        found: list[VideoSummary] = []
         cursor: str | None = None
-        while len(videos) < limit:
+        while len(found) < limit:
             page = self._read(
                 "get_latest_summaries",
                 contract.LatestSummaries,
                 since=since,
                 channel=channel,
-                limit=min(_PAGE, limit - len(videos)),
+                limit=min(_PAGE, limit - len(found)),
                 cursor=cursor,
             )
-            videos += [parsing.listed_video(item) for item in page.items]
+            found += [parsing.listed_summary(item) for item in page.items]
             cursor = page.next_cursor
             if cursor is None:
                 break
-        return videos
+        return found
 
     def _today(self) -> dt.date:
         return self._as_of() if callable(self._as_of) else self._as_of

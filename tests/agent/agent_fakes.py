@@ -76,6 +76,11 @@ class FakeLibrary:
     def latest(self, *, days: int, channel: str | None = None, limit: int = 50) -> list[Video]:
         return [summary.video for summary in self.summaries.values()]
 
+    def latest_summaries(
+        self, *, days: int, channel: str | None = None, limit: int = 20
+    ) -> list[VideoSummary]:
+        return list(self.summaries.values())[:limit]
+
     @staticmethod
     def _hits(hits: Sequence[SearchHit] | LibraryError) -> list[SearchHit]:
         if isinstance(hits, LibraryError):
