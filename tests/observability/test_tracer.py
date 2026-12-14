@@ -91,6 +91,16 @@ def test_only_a_shared_snapshot_run_is_public(
     assert (PUBLIC in recorder.everything) is public
 
 
+def test_the_last_step_says_that_a_trace_is_public(make_tracer: TracerFactory, recorder: Recorder) -> None:
+    """Langfuse believes the step that started last. Visitors could not read a trace that said it earlier."""
+    complete_run(make_tracer(share=True))
+
+    last = max(recorder.spans.values(), key=lambda span: span.start_time or 0)
+
+    assert last.name == "published"
+    assert (last.attributes or {})[PUBLIC] is True
+
+
 def test_an_unfinished_run_stays_private_and_says_so(make_tracer: TracerFactory, recorder: Recorder) -> None:
     tracer = make_tracer(share=True)
     with pytest.raises(ValueError, match="sk-or"), tracer.start_run("r", "q", "s", "snapshot"):
