@@ -39,6 +39,8 @@ class FakeAccount:
     def __init__(self) -> None:
         self.writes: list[str] = []
         self.reads: list[str] = []
+        self.patient: list[bool] = []
+        """For each read of a summary, whether it may take its time."""
         self.answers: dict[str, object] = {}
         self.jobs: list[VideoJob | Exception] = []
         self.before_write: Callable[[str], object] = lambda target: None
@@ -58,8 +60,9 @@ class FakeAccount:
             raise answer
         return _channel(channel) if answer else None
 
-    def video_job(self, video_url: str) -> VideoJob:
+    def video_job(self, video_url: str, *, patient: bool = True) -> VideoJob:
         self.reads.append(video_url)
+        self.patient.append(patient)
         return self._next_job()
 
     def _write(self, target: str) -> None:
@@ -402,6 +405,18 @@ def test_refreshing_shows_the_summary_when_it_is_ready(
     assert desk.refresh(SUMMARIZE.proposal_id) == (ready,)
     assert desk.confirm(SUMMARIZE) == (ready,)
     assert (account.writes, account.reads) == ([LINK], [LINK])
+
+
+def test_looking_at_a_summary_in_progress_is_quick_but_an_uncertain_change_is_worth_a_wait(
+    desk: ActionDesk, account: FakeAccount, clock: Clock
+) -> None:
+    """The page can not react while it looks, and it will look again anyway."""
+    account.answers[LINK] = error("CONNECTION_FAILED")
+    account.jobs = [PROCESSING, PROCESSING]
+    desk.confirm(SUMMARIZE)
+    clock.now += 15
+    desk.refresh(SUMMARIZE.proposal_id)
+    assert account.patient == [True, False]
 
 
 @pytest.mark.parametrize("answer", [error("CONNECTION_FAILED"), NOT_STARTED])

@@ -4,6 +4,7 @@ from collections.abc import Iterator
 from concurrent.futures import CancelledError
 from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import partial
 
 from tuberia_agent.domain.action import FollowReceipt, JobState, VideoJob
 from tuberia_agent.domain.answer import QuickAnswer
@@ -24,6 +25,7 @@ class TimeLimits:
     follow: float = 20
     summarize: float = 40
     ask: float = 45
+    look: float = 10
 
 
 class McpAccount:
@@ -83,10 +85,13 @@ class McpAccount:
             followed = self._library.channels()
         return next((each for each in followed if _is_named(each, channel)), None)
 
-    def video_job(self, video_url: str) -> VideoJob:
+    def video_job(self, video_url: str, *, patient: bool = True) -> VideoJob:
+        read = (
+            self._library.read if patient else partial(self._library.call_once, timeout_sec=self._limits.look)
+        )
         try:
             with _closed_is_a_library_error():
-                answer = self._library.read("get_summary", contract.SummaryAnswer, video=video_url)
+                answer = read("get_summary", contract.SummaryAnswer, video=video_url)
         except LibraryError as error:
             if error.code == "VIDEO_NOT_FOUND":
                 return VideoJob(state=JobState.NOT_STARTED)

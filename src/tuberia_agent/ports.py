@@ -66,8 +66,8 @@ class AccountActions(Protocol):
         """Read: the channel with this handle or id, if the account follows it."""
         ...
 
-    def video_job(self, video_url: str) -> VideoJob:
-        """Read: where the summary of this video stands."""
+    def video_job(self, video_url: str, *, patient: bool = True) -> VideoJob:
+        """Read: where the summary of this video stands. Not patient: one short try, to ask again later."""
         ...
 
 

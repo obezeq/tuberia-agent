@@ -164,7 +164,7 @@ class Confirmations:
             return
         entry.reads += 1
         try:
-            now = _summarized(last.target, self._account.video_job(last.target))
+            now = _summarized(last.target, self._account.video_job(last.target, patient=False))
         except LibraryError:
             now = last
         if now.status is ActionStatus.UNKNOWN and entry.reads < len(_WAITS_SEC):

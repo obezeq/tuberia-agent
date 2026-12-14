@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from threading import Thread
 from typing import Any
 
@@ -248,6 +248,15 @@ def test_a_slow_summary_is_read_until_it_is_ready() -> None:
     assert states == [JobState.PROCESSING, JobState.PROCESSING, JobState.READY]
     assert summary is not None
     assert len(sent(fake, "summarize_video")) == 1
+
+
+@pytest.mark.parametrize(("patient", "reads"), [(True, 2), (False, 1)])
+def test_a_quick_look_at_a_summary_is_not_tried_again(patient: bool, reads: int) -> None:
+    fake = FakeTuberia()
+    fake.fail("get_summary", "RATE_LIMITED: Too many requests. Retry in 20 s.")
+    with opened(fake.server) as account, suppress(LibraryError):
+        account.video_job(NEW_VIDEO, patient=patient)
+    assert len(sent(fake, "get_summary")) == reads
 
 
 def test_a_long_video_says_when_to_come_back() -> None:
