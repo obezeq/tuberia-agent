@@ -170,7 +170,7 @@ def _show_library(app: App, session: Session, space: Space | None) -> None:
             if space and space.connection:
                 disconnect_button(app, session)
             elif space and app.account:
-                connect_button(session, key="connect-quiet", quiet=True)
+                connect_button(session, key="connect-quiet", kind="tertiary")
         bars = st.empty()
         if not session.library_shown:
             # The first visitor after a start waits for it, with the form already in reach.
@@ -190,10 +190,15 @@ def _ask(app: App, session: Session, space: Space | None) -> None:
         with st.container(key="left"):
             # A new name moves the page to its top, where an example has just filled the request.
             view = f"{space.id if space else 'choose'}-{len(session.finished)}-{session.examples_used}"
+            what = "a library of AI-written video summaries"
+            connected = ""
+            if space and space.connection:
+                channels = count(len(space.connection.overview.info.channels), "channel")
+                what, connected = "your summaries", f"Connected to your TuberIA, with {channels}. "
             st.html(
                 f'<h1 class="tr-head" tabindex="-1" data-tr-focus="ask-{view}">What should the brief answer?'
-                '</h1><p class="tr-why">An AI agent reads a library of AI-written video summaries, has each '
-                "claim checked against its evidence, and leaves you a draft to approve or reject.</p>"
+                f'</h1><p class="tr-why">{connected}An AI agent reads {what}, has each claim checked against '
+                "its evidence, and leaves you a draft to approve or reject.</p>"
             )
             if session.crashed:
                 _notice(
@@ -239,7 +244,7 @@ def _choose(app: App, session: Session) -> None:
                     f'<h2 class="tr-sub">{other} your own library</h2><p>The channels you follow on TuberIA '
                     "and their summaries. You need a TuberIA key, and no code.</p>"
                 )
-                connect_button(session, key="connect")
+                connect_button(session, key="connect", kind="secondary" if app.demo_door else "primary")
     if app.demo_door:
         asked = "".join(f"<li>{esc(one.text)}<span>{esc(one.shows)}</span></li>" for one in EXAMPLES)
         st.html(f'<h2 class="tr-sub">What you can ask in the demo</h2><ul class="tr-asks">{asked}</ul>')

@@ -2,6 +2,7 @@
 
 import logging
 from html import escape as esc
+from typing import Literal
 
 import streamlit as st
 from pydantic import SecretStr
@@ -13,7 +14,6 @@ from tuberia_agent.ui.state import DEMO, App, Session, demo_is_open
 from tuberia_agent.ui.tapes import opening_library_html, your_library_html
 
 CONNECT = "Connect your TuberIA"
-_FIELD = "tuberia-key"
 
 _log = logging.getLogger(__name__)
 
@@ -49,8 +49,10 @@ _REFUSALS = {
 }
 
 
-def connect_button(session: Session, *, key: str, quiet: bool = False) -> None:
-    st.button(CONNECT, key=key, type="tertiary" if quiet else "secondary", on_click=_open, args=(session,))
+def connect_button(
+    session: Session, *, key: str, kind: Literal["primary", "secondary", "tertiary"] = "secondary"
+) -> None:
+    st.button(CONNECT, key=key, type=kind, on_click=_open, args=(session,))
 
 
 def disconnect_button(app: App, session: Session) -> None:
@@ -80,28 +82,32 @@ def _disconnect(account: Account, session: Session) -> None:
     st.session_state.pop("question", None)
 
 
+def _field(session: Session) -> str:
+    """A new name for each try. The browser keeps what was typed in a field for as long as its name lives."""
+    return f"tuberia-key-{session.offers}"
+
+
 def _offer(session: Session) -> None:
     """Runs before the page is drawn again, so the key leaves the state of the field before anything else."""
-    session.offered = SecretStr(st.session_state.pop(_FIELD, ""))
+    session.offered = SecretStr(st.session_state.pop(_field(session), ""))
+    session.offers += 1
 
 
 def connect_view(app: App, session: Session, account: Account) -> None:
     """What will happen to the key and to the data, and then the field."""
     with st.container(key="desk"):
         with st.container(key="left"):
-            with st.container(key="back"):
-                back = "Back to the demo" if demo_is_open(app, session) else "Back"
-                st.button(back, type="tertiary", on_click=_back, args=(session,), key="leave-connect")
-            refused = session.refused.reason.name if session.refused else "new"
-            st.html(
-                f'<h1 class="tr-head" tabindex="-1" data-tr-focus="connect-{refused}">{CONNECT}</h1>'
-                f"{_how_html(account.host)}"
-            )
-            with st.form("connect", border=False):
-                st.text_input("TuberIA key", type="password", key=_FIELD, autocomplete="off")
-                st.form_submit_button("Connect", type="primary", on_click=_offer, args=(session,))
+            back = "Back to the demo" if demo_is_open(app, session) else "Back"
+            st.button(back, type="tertiary", on_click=_back, args=(session,), key="leave-connect")
+            # A new name after each try moves the page to its top, where the reason is.
+            tried = session.offers
+            st.html(f'<h1 class="tr-head" tabindex="-1" data-tr-focus="connect-{tried}">{CONNECT}</h1>')
             if session.refused:
                 _refusal(session.refused)
+            st.html(_how_html(account.host))
+            with st.form("connect", border=False):
+                st.text_input("TuberIA key", type="password", key=_field(session), autocomplete="off")
+                st.form_submit_button("Connect", type="primary", on_click=_offer, args=(session,))
         with st.container(key="library"):
             st.html(your_library_html())
 

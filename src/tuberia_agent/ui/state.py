@@ -99,6 +99,7 @@ class Session:
     """The page that asks for a key is open."""
     offered: SecretStr | None = field(default=None, repr=False)
     """A key that was just sent. It is taken from here before it is used."""
+    offers: int = 0
     refused: ConnectionRefused | None = None
     connected: str | None = None
     """The id of the connection this session made, to notice when it ended by itself."""

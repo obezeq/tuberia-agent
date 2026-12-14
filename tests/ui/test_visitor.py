@@ -51,8 +51,13 @@ def unlock(at: AppTest, code: str) -> AppTest:
 def connect(at: AppTest, typed: str) -> AppTest:
     if CONNECT in labels(at):
         at = press(at, CONNECT)
-    at.text_input(key="tuberia-key").input(typed)
+    key_field(at).input(typed)
     return press(at, "Connect")
+
+
+def key_field(at: AppTest) -> Any:
+    [field] = [field for field in at.text_input if field.label == "TuberIA key"]
+    return field
 
 
 def everything(at: AppTest) -> str:
@@ -141,6 +146,7 @@ def test_a_connected_visitor_sees_and_asks_their_own_library(world: pytest.Monke
     assert "Your TuberIA" in text
     assert "3 videos and 2 channels" in text
     assert "Ana: Bread at home" in text
+    assert "Connected to your TuberIA, with 2 channels." in text
     assert "This run is not recorded." in text
     assert {ACCOUNT_EXAMPLES[0].text, "Disconnect", "Write the brief"} <= set(labels(at))
     assert EXAMPLES[0].text not in labels(at)
@@ -169,10 +175,13 @@ def test_nothing_of_a_connected_run_is_written_to_disk(world: pytest.MonkeyPatch
 def test_a_refused_key_is_explained_and_the_field_is_empty(
     world: pytest.MonkeyPatch, typed: str, told: str
 ) -> None:
-    at = connect(start(), typed)
+    at = press(start(), CONNECT)
+    first = key_field(at).key
+    at = connect(at, typed)
     assert told in page(at)
     assert "secret detail" not in page(at)
-    assert at.text_input(key="tuberia-key").value == ""
+    assert key_field(at).value == ""
+    assert key_field(at).key != first, "a browser keeps the text of a field that keeps its name"
     assert typed not in everything(at)
     assert "Disconnect" in labels(connect(at, ANA)), "the visitor can try again at once"
 
@@ -220,7 +229,7 @@ def test_the_key_is_nowhere_after_connecting(
 
     caplog.set_level(logging.DEBUG)
     at = connect(start(), ANA)
-    assert "tuberia-key" not in at.session_state
+    assert not [name for name in at.session_state._state.filtered_state if "tuberia-key" in name]
     seen = everything(at)
     at = ask(at, "How is bread made?")
     seen += everything(at) + at.download_button[0].proto.url
