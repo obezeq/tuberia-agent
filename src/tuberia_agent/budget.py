@@ -43,6 +43,14 @@ class RunBudget:
         with self._lock:
             return self._reached(account)
 
+    def left(self, account: str | None) -> int:
+        """How many more runs can start today."""
+        with self._lock:
+            if self._reached(account):
+                return 0
+            left = self._per_day - self._total
+            return left if account is None else min(left, self._per_account - self._accounts[account])
+
     def _reached(self, account: str | None) -> Limit | None:
         if (today := self._today()) != self._day:
             self._day, self._total = today, 0

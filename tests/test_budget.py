@@ -61,3 +61,16 @@ def test_sessions_that_start_at_once_do_not_pass_a_limit() -> None:
 
 def test_zero_closes_the_app() -> None:
     assert RunBudget(per_account=10, per_day=0, today=Calendar()).take(None) is Limit.APP
+
+
+def test_it_tells_how_many_runs_are_left() -> None:
+    today = Calendar()
+    budget = RunBudget(per_account=2, per_day=4, today=today)
+    assert (budget.left("ana"), budget.left(None)) == (2, 4)
+    budget.take("ana")
+    assert (budget.left("ana"), budget.left("luis"), budget.left(None)) == (1, 2, 3)
+    for _ in range(3):
+        budget.take(None)
+    assert (budget.left("ana"), budget.left(None)) == (0, 0)
+    today.day += dt.timedelta(days=1)
+    assert budget.left("ana") == 2

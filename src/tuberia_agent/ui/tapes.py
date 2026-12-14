@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from html import escape as esc
 from itertools import pairwise
 
+from tuberia_agent.connection import NEWEST
 from tuberia_agent.domain.brief import Brief
 from tuberia_agent.domain.evidence import Evidence, Video
 from tuberia_agent.ui.labels import count, date_label, safe_url, time_label
@@ -15,6 +16,7 @@ from tuberia_agent.ui.progress import Step
 
 MOST_BARS = 12
 """A live account can hold hundreds of videos. The bars are there to see the search, not to list them all."""
+YOUR_LIBRARY = "Your TuberIA"
 _CHAPTER_GAP = 0.35
 _PHONE_BAR_PX = 326
 _HALF_BAR_PX = 385
@@ -146,47 +148,82 @@ def _tapes_html(overview: LibraryOverview, touched: Mapping[str, Tape], *, links
     )
 
 
+def library_title(overview: LibraryOverview | None) -> str:
+    if overview is None:
+        return "The library"
+    return YOUR_LIBRARY if overview.info.mode == "live" else "The demo library"
+
+
 def library_label(overview: LibraryOverview) -> str:
-    info = overview.info
-    day = date_label(info.as_of)
-    channels = count(len(info.channels), "channel")
-    holds = f"{count(len(overview.videos), 'video')} from {channels}" if overview.videos else channels
-    if info.mode == "live":
-        return f"Live account, read on {day}: {holds} in the last 90 days"
-    return f"Snapshot of {day}: {holds}"
+    info, videos = overview.info, len(overview.videos)
+    day, channels = date_label(info.as_of), count(len(info.channels), "channel")
+    if info.mode != "live":
+        return f"Snapshot of {day}: {count(videos, 'video')} from {channels}"
+    if videos >= NEWEST:
+        return f"Read on {day}: the {videos} newest videos, and {channels}"
+    return f"Read on {day}: {count(videos, 'video')} and {channels}"
+
+
+def library_top_html(overview: LibraryOverview | None) -> str:
+    label = esc(library_label(overview)) if overview else ""
+    return (
+        f'<div class="tr-library-top tr-dark"><h2 id="tr-library-h">{library_title(overview)}</h2>'
+        f'<p class="tr-small tr-quiet">{label}</p></div>'
+    )
 
 
 def library_html(
-    overview: LibraryOverview, touched: Mapping[str, Tape] | None = None, *, links: bool = True
+    overview: LibraryOverview,
+    touched: Mapping[str, Tape] | None = None,
+    *,
+    links: bool = True,
+    top: bool = True,
 ) -> str:
     """The dark panel with a bar for each video.
 
-    Leave `links` out while a run is drawn again at every step: the focus of a keyboard would be lost.
+    Leave `links` out while a run is drawn again at every step: the focus of a keyboard would be lost. Leave
+    `top` out when the page draws `library_top_html` itself, to put a control beside the title.
     """
     touched = touched or {}
+    shown = shown_videos(overview.videos, touched)
     if touched:
         below = (
             '<ul class="tr-key"><li><i class="tr-key-pin"></i>Passage found</li>'
             '<li><i class="tr-key-read"></i>Summary read</li></ul>'
         )
-    else:
+    elif shown:
         cut = ", cut where its chapters change" if overview.chapters else ""
         below = f'<p class="tr-small tr-quiet tr-key">Each bar is one video{cut}.</p>'
-    bars = len(shown_videos(overview.videos, touched))
-    if len(overview.videos) > bars:
-        below += f'<p class="tr-small tr-quiet">{bars} of {len(overview.videos)} videos are drawn.</p>'
+    else:
+        below = '<p class="tr-quiet">There are no summaries here yet.</p>'
+    if len(overview.videos) > len(shown):
+        below += f'<p class="tr-small tr-quiet">{_not_drawn(overview, len(shown))}</p>'
     return (
         '<section class="tr-library" aria-labelledby="tr-library-h"><div class="tr-dark">'
-        '<div class="tr-library-top"><h2 id="tr-library-h">The library</h2>'
-        f'<p class="tr-small tr-quiet">{esc(library_label(overview))}</p></div>'
+        f"{library_top_html(overview) if top else ''}"
         f'<ul class="tr-tapes">{_tapes_html(overview, touched, links=links)}</ul>{below}</div></section>'
     )
 
 
-def opening_library_html() -> str:
+def _not_drawn(overview: LibraryOverview, bars: int) -> str:
+    if overview.info.mode == "live":
+        return f"{bars} videos are drawn. The agent searches your whole library."
+    return f"{bars} of {len(overview.videos)} videos are drawn."
+
+
+def opening_library_html(told: str = "Opening the library") -> str:
     return (
         '<section class="tr-library" aria-label="The library"><div class="tr-dark">'
-        '<p class="tr-quiet">Opening the library</p></div></section>'
+        f'<p class="tr-quiet">{esc(told)}</p></div></section>'
+    )
+
+
+def your_library_html() -> str:
+    """The place of a library that is not connected yet."""
+    return (
+        f'<section class="tr-library" aria-labelledby="tr-library-h"><div class="tr-dark">'
+        f'<div class="tr-library-top"><h2 id="tr-library-h">{YOUR_LIBRARY}</h2></div>'
+        '<p class="tr-quiet">Your newest videos appear here when you connect.</p></div></section>'
     )
 
 

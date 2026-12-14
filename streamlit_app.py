@@ -6,16 +6,21 @@ from dataclasses import replace
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 import streamlit as st
 
 from tuberia_agent.agent.limits import AgentLimits
+from tuberia_agent.budget import RunBudget
 from tuberia_agent.config import Settings
+from tuberia_agent.connection import Account, Connector
 from tuberia_agent.ports import Researcher
+from tuberia_agent.ui.demo_door import DemoDoor, demo_door
 from tuberia_agent.ui.overview import LibraryOverview
-from tuberia_agent.ui.page import App, Recording, render_page
+from tuberia_agent.ui.page import render_page
 from tuberia_agent.ui.scripted import ScriptedResearcher
 from tuberia_agent.ui.snapshot import chapter_starts, snapshot_overview
+from tuberia_agent.ui.state import App, Recording
 
 log = logging.getLogger(__name__)
 
@@ -36,41 +41,70 @@ def bundled_data() -> Path:
 
 
 def scripted_app() -> App:
-    code = Settings(_env_file=None).app_access_code
-    access_code = code.get_secret_value() if code else None
-    return App(scripted_researcher, scripted_library, access_code, scripted=True)
+    return App(scripted_researcher, scripted_library, scripted=True)
 
 
 @st.cache_resource(show_spinner=False)
 def settings() -> Settings:
-    """Read once, so what the page says about a run is what the cached agent really does."""
-    return Settings()
+    """Read once, so what the page says about a run is what the cached agent really does.
+
+    The TuberIA key of the settings is for the command line. It is dropped here, so the account of the owner
+    is never lent to a visitor.
+    """
+    return Settings().model_copy(update={"tuberia_api_key": None})
 
 
 def recording(settings: Settings) -> Recording | None:
-    """The same rule as the tracer: only a run on the snapshot is ever published."""
+    """Only the demo is traced. A run on an account never is."""
     if not settings.tracing_enabled:
         return None
-    return "public" if settings.share_traces and not settings.live else "private"
+    return "public" if settings.share_traces else "private"
+
+
+@st.cache_resource(show_spinner=False)
+def parts() -> Any:
+    """The model and the judge. Every agent of the process uses these."""
+    return bootstrap().build_parts(settings())
 
 
 @st.cache_resource(show_spinner="Opening the library")
 def researcher() -> Researcher:
-    """One for every session: loading the search model twice would not fit in memory."""
-    built: Researcher = bootstrap().build_researcher(settings())
+    """The agent of the demo. One for all sessions: the search model would not fit in memory twice."""
+    built: Researcher = bootstrap().build_researcher(settings(), parts())
     return built
 
 
 @st.cache_resource(show_spinner=False, ttl=3600)
 def library() -> LibraryOverview:
     overview: LibraryOverview = bootstrap().describe_snapshot(settings())
-    if settings().live:
-        return overview
     try:
         return replace(overview, chapters=chapter_starts(settings().data_dir))
     except OSError as error:
         log.warning("The bars are drawn without chapters (%s).", type(error).__name__)
         return overview
+
+
+@st.cache_resource(show_spinner=False)
+def door() -> DemoDoor | None:
+    return demo_door(settings())
+
+
+@st.cache_resource(show_spinner=False)
+def budget() -> RunBudget:
+    current = settings()
+    return RunBudget(per_account=current.runs_per_account_per_day, per_day=current.runs_per_day)
+
+
+@st.cache_resource(show_spinner=False)
+def connector() -> Connector:
+    built: Connector = bootstrap().build_connector(settings(), parts())
+    return built
+
+
+@st.cache_resource(show_spinner=False, scope="session", on_release=Account.release)
+def account() -> Account:
+    """One for each browser session. It takes no argument, so nothing about the visitor is a cache key."""
+    return Account(connector())
 
 
 def bootstrap() -> ModuleType:
@@ -80,12 +114,14 @@ def bootstrap() -> ModuleType:
 
 def real_app() -> App:
     current = settings()
-    code = current.app_access_code
+    ready = current.openrouter_api_key is not None
     return App(
         researcher,
         library,
-        access_code=code.get_secret_value() if code else None,
-        model_ready=current.openrouter_api_key is not None,
+        demo_door=door(),
+        account=account if ready else None,
+        budget=budget(),
+        model_ready=ready,
         agent_model=current.agent_model,
         recording=recording(current),
         run_seconds=round(AgentLimits().run_seconds),
