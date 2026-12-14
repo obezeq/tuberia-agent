@@ -200,9 +200,9 @@ class McpLibrary:
 
     def _connected(self) -> tuple[BlockingPortal, Client[Any]]:
         """The open session, or a new one when there is none or the connection was lost."""
-        if self._portal is None:
-            raise ValueError("Open the library first: `with McpLibrary(...) as library:`")
         with self._lock:
+            if self._portal is None:
+                raise ValueError("Open the library first: `with McpLibrary(...) as library:`")
             if self._client is None or not self._client.is_connected():
                 self._close_session()
                 # TuberIA speaks the 2025-11-25 revision. `legacy` asks for it without probing first.
