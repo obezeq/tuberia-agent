@@ -43,6 +43,7 @@ def find_moments(
     *,
     max_videos: int = 8,
     max_passages: int = 5,
+    max_near: int = 2,
 ) -> SearchResult:
     """Where something is said, for a person who reads the list as it is.
 
@@ -54,7 +55,9 @@ def find_moments(
     named = {hit.video.video_id for hit in by_words}
     if named:
         return SearchResult(tuple(hit for hit in merged if hit.video.video_id in named)[:max_videos], warning)
-    return SearchResult(merged[:max_videos], warning or (NOT_NAMED if merged else None))
+    if warning:
+        return SearchResult(merged[:max_videos], warning)
+    return SearchResult(merged[:max_near], NOT_NAMED if merged else None)
 
 
 def _search(

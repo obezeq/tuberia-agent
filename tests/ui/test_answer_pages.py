@@ -18,6 +18,7 @@ from tuberia_agent.domain.answer import (
     SummaryView,
 )
 from tuberia_agent.domain.evidence import Channel, Passage, PassageKind, SearchHit, Video, VideoSummary
+from tuberia_agent.research.retrieval import NOT_NAMED
 from tuberia_agent.ui.answers import Shown, answer_html, not_available_html
 
 K = PassageKind
@@ -152,6 +153,15 @@ def test_moments_are_grouped_by_video_and_drawn_on_its_bar() -> None:
     assert "3:20" in html
     assert "One of the two searches failed." in html
     assert "Nobody has checked them" in html
+
+
+def test_near_videos_are_not_called_moments_about_the_topic() -> None:
+    near = SearchHit(video=video("Near"), passages=())
+
+    html = shown(MomentList(query="Elon Musk", hits=(near,), warning=NOT_NAMED))
+
+    assert "No summary names “Elon Musk”" in html
+    assert "about “Elon Musk”" not in html
 
 
 def test_no_moments() -> None:
