@@ -1,6 +1,6 @@
 {
- "label": "routing-connected-held-out",
- "started_at": "2026-12-14T12:04:07.908829Z",
+ "label": "last-connected-held-out",
+ "started_at": "2026-12-14T12:52:09.094929Z",
  "cases_sha256": "5da720cb2b948c846d91d319301aa53519bb1e089803b3d86ae53c0e165c9cfe",
  "setup": {
   "agent model": "openai/gpt-6-luna",
@@ -29,12 +29,12 @@
    },
    "outcome": "answered",
    "usage": {
-    "model_calls": 1,
-    "tool_calls": 1,
-    "input_tokens": 2089,
-    "output_tokens": 25,
-    "cost_usd": 5.005935e-05,
-    "seconds": 2.8
+    "model_calls": 2,
+    "tool_calls": 2,
+    "input_tokens": 4400,
+    "output_tokens": 50,
+    "cost_usd": 0.00011085525,
+    "seconds": 5.9
    },
    "trace_url": null,
    "draft": null,
@@ -460,6 +460,7 @@
     ]
    },
    "tools": [
+    "list_recent",
     "show_latest"
    ],
    "error": null,
@@ -486,9 +487,9 @@
     "model_calls": 1,
     "tool_calls": 1,
     "input_tokens": 2105,
-    "output_tokens": 36,
-    "cost_usd": 5.748435e-05,
-    "seconds": 1.4
+    "output_tokens": 47,
+    "cost_usd": 6.292935e-05,
+    "seconds": 1.5
    },
    "trace_url": null,
    "draft": null,
@@ -976,10 +977,10 @@
    "usage": {
     "model_calls": 2,
     "tool_calls": 2,
-    "input_tokens": 5017,
-    "output_tokens": 65,
-    "cost_usd": 0.00019406475,
-    "seconds": 2.3
+    "input_tokens": 5016,
+    "output_tokens": 64,
+    "cost_usd": 0.000193446,
+    "seconds": 2.6
    },
    "trace_url": null,
    "draft": null,
@@ -1026,15 +1027,15 @@
     "model_calls": 1,
     "tool_calls": 1,
     "input_tokens": 2111,
-    "output_tokens": 43,
-    "cost_usd": 6.169185e-05,
-    "seconds": 1.2
+    "output_tokens": 54,
+    "cost_usd": 6.713685e-05,
+    "seconds": 1.3
    },
    "trace_url": null,
    "draft": null,
    "answer": {
     "kind": "proposal",
-    "run_id": "541bc2d3a55347c0932211326d4ed393",
+    "run_id": "9332678bf23948d7bc3ed22c40870d58",
     "action": "follow",
     "targets": [
      "@quietbreadexample",
@@ -1071,7 +1072,7 @@
     "input_tokens": 2089,
     "output_tokens": 35,
     "cost_usd": 5.500935e-05,
-    "seconds": 1.1
+    "seconds": 1.2
    },
    "trace_url": null,
    "draft": null,
@@ -1110,15 +1111,15 @@
     "model_calls": 1,
     "tool_calls": 1,
     "input_tokens": 2106,
-    "output_tokens": 51,
-    "cost_usd": 6.50331e-05,
-    "seconds": 1.4
+    "output_tokens": 96,
+    "cost_usd": 8.73081e-05,
+    "seconds": 2.4
    },
    "trace_url": null,
    "draft": null,
    "answer": {
     "kind": "proposal",
-    "run_id": "acd2a0fe66eb4696be47ea30dc00efc9",
+    "run_id": "67f47bbb1f0944a9b5a03b702538521f",
     "action": "summarize",
     "targets": [
      "https://www.youtube.com/watch?v=Qr5tUv7wXy1"
@@ -1150,38 +1151,45 @@
    "outcome": "saved",
    "usage": {
     "model_calls": 8,
-    "tool_calls": 8,
-    "input_tokens": 35675,
-    "output_tokens": 877,
-    "cost_usd": 0.0012742092000000002,
-    "seconds": 15.7
+    "tool_calls": 7,
+    "input_tokens": 33676,
+    "output_tokens": 763,
+    "cost_usd": 0.00114983055,
+    "seconds": 13.2
    },
    "trace_url": null,
    "draft": {
     "title": "Resumen de Veritasium",
     "sections": [
      {
-      "heading": "Un ejemplo de divulgación científica disponible",
+      "heading": "Enfoque y ejemplo",
       "claims": [
        {
-        "text": "En el video “The Big Misconception About Electricity”, Veritasium cuestiona la idea de que los electrones transportan la energía eléctrica desde la fuente hasta el aparato: explica que la energía viaja en los campos electromagnéticos alrededor de los conductores.",
+        "text": "El narrador plantea cuánto tarda en encenderse una bombilla situada a un metro de una batería y conectada a ella mediante cables de 300.000 kilómetros cada uno.",
         "evidence_ids": [
-         "E11",
-         "E12"
+         "E15"
         ]
        },
        {
-        "text": "El video usa el vector de Poynting para describir la dirección del flujo de energía desde la batería, por los campos circundantes, hasta la bombilla.",
+        "text": "El video sostiene que la energía eléctrica es transportada por los campos electromagnéticos alrededor de los conductores, no por los electrones que se desplazan lentamente por ellos.",
         "evidence_ids": [
-         "E14",
+         "E10",
+         "E21",
          "E2"
         ]
        },
        {
-        "text": "El video pregunta cuánto tardaría en encenderse una bombilla situada a un metro de la batería y conectada por cables de 300.000 kilómetros; explica que los campos eléctricos y magnéticos pueden alcanzarla a través del espacio cercano en unos pocos nanosegundos.",
+        "text": "Usa el vector de Poynting para describir el flujo de energía desde la batería, a través de los campos alrededor de los cables, hasta la bombilla.",
         "evidence_ids": [
-         "E17",
-         "E19"
+         "E12",
+         "E2"
+        ]
+       },
+       {
+        "text": "También relaciona esta explicación con la historia del primer cable transatlántico y los problemas de transmisión que tuvo.",
+        "evidence_ids": [
+         "E23",
+         "E24"
         ]
        }
       ]
@@ -1189,13 +1197,12 @@
     ],
     "quotes": [],
     "not_covered": [
-     "Una descripción general de los temas y el estilo de todo el canal: la evidencia disponible en esta búsqueda se centra en un video sobre electricidad."
+     "El conjunto de resúmenes consultado no permite describir la variedad general de temas del canal Veritasium."
     ]
    },
    "answer": null,
    "tools": [
     "read_file",
-    "search_library",
     "search_library",
     "search_library",
     "get_summary",
@@ -1224,36 +1231,31 @@
    },
    "outcome": "saved",
    "usage": {
-    "model_calls": 8,
-    "tool_calls": 8,
-    "input_tokens": 49074,
-    "output_tokens": 593,
-    "cost_usd": 0.00146972925,
-    "seconds": 14.8
+    "model_calls": 9,
+    "tool_calls": 9,
+    "input_tokens": 57047,
+    "output_tokens": 749,
+    "cost_usd": 0.0016499439,
+    "seconds": 14.1
    },
    "trace_url": null,
    "draft": {
-    "title": "What baking videos say about overnight refrigeration",
+    "title": "What baking videos say about refrigerating dough overnight",
     "sections": [
      {
-      "heading": "Cold-proofing and handling",
+      "heading": "Cold proofing",
       "claims": [
        {
-        "text": "Natasha’s sourdough recipe places the shaped dough, covered in a banneton, in the refrigerator for at least eight hours and up to 48 hours; she says cold fermentation develops sourdough flavor.",
+        "text": "Natasha’s sourdough method refrigerates the shaped loaf, covered in a banneton, for at least eight hours and up to 48 hours; she says cold fermentation develops sourdough flavor.",
         "evidence_ids": [
-         "E1"
+         "E2",
+         "E37"
         ]
        },
        {
-        "text": "If the loaf is refrigerated for more than 24 hours, Natasha recommends putting it in a jumbo zip bag to limit drying.",
+        "text": "She recommends putting the loaf in a jumbo zip bag if it will stay refrigerated for more than 24 hours, to limit drying.",
         "evidence_ids": [
-         "E39"
-        ]
-       },
-       {
-        "text": "The short guide says dough that rests in the fridge is easier to shape.",
-        "evidence_ids": [
-         "E7"
+         "E17"
         ]
        }
       ]
@@ -1269,6 +1271,7 @@
     "search_library",
     "get_summary",
     "get_summary",
+    "check_brief",
     "check_brief",
     "check_brief",
     "save_brief"
@@ -1299,7 +1302,7 @@
     "input_tokens": 2089,
     "output_tokens": 25,
     "cost_usd": 3.33234e-05,
-    "seconds": 1.0
+    "seconds": 1.2
    },
    "trace_url": null,
    "draft": null,
@@ -1753,7 +1756,7 @@
     "input_tokens": 2105,
     "output_tokens": 41,
     "cost_usd": 4.14018e-05,
-    "seconds": 1.1
+    "seconds": 1.3
    },
    "trace_url": null,
    "draft": null,
@@ -2244,7 +2247,7 @@
     "input_tokens": 2094,
     "output_tokens": 16,
     "cost_usd": 2.89179e-05,
-    "seconds": 1.0
+    "seconds": 1.1
    },
    "trace_url": null,
    "draft": null,
@@ -2292,13 +2295,13 @@
     "input_tokens": 2111,
     "output_tokens": 54,
     "cost_usd": 4.78962e-05,
-    "seconds": 2.1
+    "seconds": 1.3
    },
    "trace_url": null,
    "draft": null,
    "answer": {
     "kind": "proposal",
-    "run_id": "3d3d924b4a9d43afbacd5f02e618bcdb",
+    "run_id": "b2c8564eafb64f6f9c60ca291991eba9",
     "action": "follow",
     "targets": [
      "@quietbreadexample",
@@ -2333,9 +2336,9 @@
     "model_calls": 1,
     "tool_calls": 1,
     "input_tokens": 2089,
-    "output_tokens": 32,
-    "cost_usd": 3.67884e-05,
-    "seconds": 1.4
+    "output_tokens": 35,
+    "cost_usd": 3.82734e-05,
+    "seconds": 1.1
    },
    "trace_url": null,
    "draft": null,
@@ -2343,7 +2346,7 @@
     "kind": "not_available",
     "topic": "change_in_tuberia",
     "names": [
-     "mute",
+     "mute the Vox channel",
      "cancel my plan"
     ]
    },
@@ -2374,15 +2377,15 @@
     "model_calls": 1,
     "tool_calls": 1,
     "input_tokens": 2106,
-    "output_tokens": 114,
-    "cost_usd": 7.75467e-05,
-    "seconds": 3.0
+    "output_tokens": 111,
+    "cost_usd": 7.60617e-05,
+    "seconds": 2.5
    },
    "trace_url": null,
    "draft": null,
    "answer": {
     "kind": "proposal",
-    "run_id": "83c71739ffec47e3891db38edb2893ed",
+    "run_id": "54b66cf7b7b24315b7d6d5591bba5e2c",
     "action": "summarize",
     "targets": [
      "https://www.youtube.com/watch?v=Qr5tUv7wXy1"
@@ -2413,41 +2416,39 @@
    },
    "outcome": "saved",
    "usage": {
-    "model_calls": 8,
-    "tool_calls": 7,
-    "input_tokens": 33672,
-    "output_tokens": 716,
-    "cost_usd": 0.0010157499,
-    "seconds": 20.2
+    "model_calls": 6,
+    "tool_calls": 5,
+    "input_tokens": 22510,
+    "output_tokens": 429,
+    "cost_usd": 0.0006654186000000001,
+    "seconds": 8.4
    },
    "trace_url": null,
    "draft": {
     "title": "Resumen de Veritasium",
     "sections": [
      {
-      "heading": "Enfoque mostrado en la biblioteca",
+      "heading": "Un video sobre electricidad",
       "claims": [
        {
-        "text": "En el video disponible, Veritasium cuestiona la explicación habitual de que los electrones transportan la energía eléctrica desde la fuente hasta el aparato.",
+        "text": "En “The Big Misconception About Electricity”, Veritasium explica que la energía eléctrica se transmite mediante los campos electromagnéticos alrededor de los cables, no porque los electrones la transporten desde la fuente hasta el aparato.",
         "evidence_ids": [
-         "E10",
-         "E18",
-         "E20"
+         "E6",
+         "E7"
         ]
        },
        {
-        "text": "El video explica que los campos electromagnéticos alrededor de los cables transportan la energía y que el vector de Poynting permite seguir su flujo hasta la bombilla.",
+        "text": "El video usa el vector de Poynting para describir el flujo de energía desde la batería, a través de los campos alrededor de los cables, hasta la bombilla.",
         "evidence_ids": [
-         "E4",
-         "E12"
+         "E9",
+         "E2"
         ]
        },
        {
-        "text": "El video señala que, en corriente alterna, el flujo de energía sigue dirigiéndose de la fuente a la bombilla; también relata el deterioro de señales en el primer cable transatlántico y lo vincula a su cubierta de hierro.",
+        "text": "En un experimento mental con cables de 300.000 kilómetros y una bombilla situada a un metro de la batería, el video estima que la bombilla se enciende en aproximadamente 1/c segundos.",
         "evidence_ids": [
-         "E13",
-         "E24",
-         "E25"
+         "E12",
+         "E13"
         ]
        }
       ]
@@ -2455,16 +2456,14 @@
     ],
     "quotes": [],
     "not_covered": [
-     "La biblioteca solo aporta aquí un resumen de un video, así que no permite resumir la variedad temática del canal en conjunto."
+     "Una visión general del canal Veritasium basada en varios videos."
     ]
    },
    "answer": null,
    "tools": [
     "read_file",
     "search_library",
-    "search_library",
     "get_summary",
-    "check_brief",
     "check_brief",
     "save_brief"
    ],
@@ -2490,39 +2489,33 @@
    "outcome": "saved",
    "usage": {
     "model_calls": 7,
-    "tool_calls": 7,
-    "input_tokens": 44537,
-    "output_tokens": 461,
-    "cost_usd": 0.0013691106,
-    "seconds": 10.4
+    "tool_calls": 8,
+    "input_tokens": 41746,
+    "output_tokens": 668,
+    "cost_usd": 0.0013247437499999998,
+    "seconds": 13.1
    },
    "trace_url": null,
    "draft": {
     "title": "What baking videos say about refrigerating dough overnight",
     "sections": [
      {
-      "heading": "Overnight refrigeration",
+      "heading": "Overnight cold proofing",
       "claims": [
        {
-        "text": "Natasha’s sourdough method refrigerates the shaped loaf, covered in a floured banneton, for at least eight hours and up to 48 hours.",
+        "text": "Natasha’s sourdough recipe calls for placing the shaped loaf, covered in a floured banneton, in the refrigerator for at least eight hours and up to 48 hours; she says cold fermentation develops sourdough flavor.",
         "evidence_ids": [
-         "E2"
+         "E1"
         ]
        },
        {
-        "text": "She says cold fermentation develops sourdough flavor.",
+        "text": "For refrigeration longer than 24 hours, Natasha recommends putting the loaf in a jumbo zip bag to limit drying.",
         "evidence_ids": [
-         "E2"
+         "E40"
         ]
        },
        {
-        "text": "For refrigeration longer than 24 hours, she recommends a jumbo zip bag to limit drying.",
-        "evidence_ids": [
-         "E17"
-        ]
-       },
-       {
-        "text": "A separate video says dough rested in the fridge is easier to shape.",
+        "text": "The short guide says dough that rests in the fridge is easier to shape.",
         "evidence_ids": [
          "E7"
         ]
@@ -2531,9 +2524,7 @@
      }
     ],
     "quotes": [],
-    "not_covered": [
-     "The separate fridge-dough video summary does not specify an overnight duration or explain other effects of chilling."
-    ]
+    "not_covered": []
    },
    "answer": null,
    "tools": [
@@ -2541,7 +2532,8 @@
     "search_library",
     "search_library",
     "get_summary",
-    "search_library",
+    "get_summary",
+    "check_brief",
     "check_brief",
     "save_brief"
    ],
