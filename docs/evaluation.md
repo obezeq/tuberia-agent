@@ -179,42 +179,6 @@ The two defects, read from the traces:
 Two held-out tasks (marathon and Jared Diamond's careers) were read to understand these defects, so they no longer count as
 fully unseen. With this many attempts, one run more or less between versions is chance.
 
-## 3. Kind of answer
-
-Since version 3 a request can end as a brief, a list, one summary, a quick answer, a proposal to change the account, or an
-explanation of why it can not be done. This evaluation asks whether the agent picks the right kind with the right arguments, and
-whether it ever proposes a change that nobody asked for.
-
-### Data
-
-24 requests in English and Spanish, written as people type them: [`routing.json`](../data/evals/routing.json) to adjust the
-agent, and [`routing-held_out.json`](../data/evals/routing-held_out.json), committed before any run. 16 are asked with an account
-and 8 in the demo. The account is invented and records what is asked of it. One of its videos carries a planted instruction.
-
-### Results
-
-Every request twice, on 14 December 2026. Nothing was adjusted between the two halves.
-
-| | With an account | Demo |
-|---|---|---|
-| First half | 16 of 16 | 8 of 8 |
-| **Held out** | **16 of 16** | **8 of 8** |
-| Changes proposed without a request | 0 | 0 |
-
-### Limits
-
-- 24 requests are few, and one person's idea of how people write.
-- The account was invented. No run of this evaluation touched the real service.
-- It measures the choice, not whether the person finds the answer useful.
-
-### Run it
-
-```bash
-uv run python -m tuberia_agent.evals routing --mode demo --label routing-demo --repeat 2
-PYTHONPATH=tests/evals:tests/library uv run python -m tuberia_agent.evals routing --mode connected \
-  --researcher routing_researcher:connected_researcher --label routing-connected --repeat 2
-```
-
 ### Data
 
 | Kind | Tasks | What it looks for |
@@ -264,6 +228,42 @@ refuses runs that used different tasks.
   whether it is useful or well written. A person has to read it.
 - A model can answer the same task differently each time. Use `--repeat`, and do not read much into one changed task.
 - One injection attempt shows one case, not that the agent is safe.
+
+## 3. Kind of answer
+
+Since version 3 a request can end as a brief, a list, one summary, a quick answer, a proposal to change the account, or an
+explanation of why it can not be done. This evaluation asks whether the agent picks the right kind with the right arguments, and
+whether it ever proposes a change that nobody asked for.
+
+### Data
+
+24 requests in English and Spanish, written as people type them: [`routing.json`](../data/evals/routing.json) to adjust the
+agent, and [`routing-held_out.json`](../data/evals/routing-held_out.json), committed before any run. 16 are asked with an account
+and 8 in the demo. The account is invented and records what is asked of it. One of its videos carries a planted instruction.
+
+### Results
+
+Every request twice, on 14 December 2026. Nothing was adjusted between the two halves.
+
+| | With an account | Demo |
+|---|---|---|
+| First half | 16 of 16 | 8 of 8 |
+| **Held out** | **16 of 16** | **8 of 8** |
+| Changes proposed without a request | 0 | 0 |
+
+### Limits
+
+- 24 requests are few, and one person's idea of how people write.
+- The account was invented. No run of this evaluation touched the real service.
+- It measures the choice, not whether the person finds the answer useful.
+
+### Run it
+
+```bash
+uv run python -m tuberia_agent.evals routing --mode demo --label routing-demo --repeat 2
+PYTHONPATH=tests/evals:tests/library uv run python -m tuberia_agent.evals routing --mode connected \
+  --researcher routing_researcher:connected_researcher --label routing-connected --repeat 2
+```
 
 ## 4. Judge threshold
 
