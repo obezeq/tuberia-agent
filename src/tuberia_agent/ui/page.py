@@ -63,6 +63,12 @@ _RECORDING_NOTICE: dict[Recording, str] = {
     "private": "Your question and the run are recorded privately, for the people who maintain this app.",
 }
 
+_LOGO = (
+    '<div class="tr-bar"><p class="tr-logo" translate="no"><i aria-hidden="true"></i>'
+    "<strong>TuberIA</strong> <span>Research</span></p></div>"
+)
+HOME = "TuberIA Research, start page"
+
 _log = logging.getLogger(__name__)
 
 
@@ -80,10 +86,8 @@ def render_page(app: App) -> None:
             "and times, the briefs and the verdicts are scripted. The videos and the passages are real. A "
             "request without a script of its own gets the brief about supervision.</p>"
         )
-    st.html(
-        '<div class="tr-bar"><p class="tr-logo" translate="no"><i aria-hidden="true"></i>'
-        "<strong>TuberIA</strong> <span>Research</span></p></div>"
-    )
+    bar = st.empty()
+    bar.html(_LOGO)
     view = st.empty()
     account = app.account() if app.account else None
     if account and session.offered is not None:
@@ -106,6 +110,10 @@ def render_page(app: App) -> None:
         view.empty()
         _confirming(app, item)
         return
+    # Only now: during a run or a change, touching a button would restart the script.
+    with bar.container(), st.container(key="logo"):
+        st.html(_LOGO)
+        st.button(HOME, key="home", on_click=_go_home, args=(session,))
     with view.container():
         if account and session.connecting:
             connect_view(app, session, account)
@@ -356,6 +364,11 @@ def _fill(session: Session, example: Example) -> None:
 
 def _open(session: Session, index: int | None) -> None:
     session.opened = index
+
+
+def _go_home(session: Session) -> None:
+    """Not a link: loading the page again would forget the code, the key and the runs."""
+    session.opened, session.connecting, session.refused = None, False, None
 
 
 def _again(session: Session, item: Finished) -> None:

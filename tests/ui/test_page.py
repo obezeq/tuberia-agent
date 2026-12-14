@@ -21,6 +21,7 @@ from tuberia_agent.ui import page as page_module
 from tuberia_agent.ui import state
 from tuberia_agent.ui.examples import EXAMPLES
 from tuberia_agent.ui.overview import LibraryOverview
+from tuberia_agent.ui.page import HOME
 from tuberia_agent.ui.scripted import ScriptedResearcher
 from tuberia_agent.ui.snapshot import snapshot_overview
 from tuberia_agent.ui.tapes import opening_library_html
@@ -431,3 +432,10 @@ def test_the_only_script_is_the_fixed_file(spy: Spy) -> None:
     scripts = [item.value for item in at.html if "<script" in item.value]
     fixed = (ROOT / "src/tuberia_agent/ui/page.js").read_text(encoding="utf-8")
     assert scripts == [f"<script>{fixed}</script>"]
+
+
+def test_the_logo_goes_back_to_the_start_and_keeps_the_runs(spy: Spy) -> None:
+    at = press(ask(start(), OVERSIGHT), HOME)
+
+    assert "What do you need from these videos?" in page(at)
+    assert "Letting AI work without supervision: Karpathy and Kurzgesagt" in labels(at)
