@@ -117,19 +117,23 @@ def connect_view(app: App, session: Session, account: Account) -> None:
 def _how_html(host: str) -> str:
     steps = (
         "In TuberIA, open Settings, then Developer. Your plan needs MCP access.",
-        "Create a key with only these two permissions: <code>channels:read</code> and "
-        "<code>summaries:read</code>.",
+        "Create a key with these two permissions: <code>channels:read</code> and "
+        "<code>summaries:read</code>. They are enough to research, and with them nothing can change.",
+        "Add <code>channels:write</code> only if you want to follow channels from here, and "
+        "<code>summaries:create</code> only to summarize new videos. You confirm each change before it "
+        "happens.",
         "Paste the key below.",
     )
     facts = (
         f"Your key goes to the server of this app, which sends it only to {esc(host)}. It is kept in memory. "
         "Reloading the page or disconnecting forgets it.",
         "Your questions, and the passages the agent reads, go to AI models through OpenRouter.",
+        "If you ask for a quick answer, TuberIA writes it. It counts as one of your questions of the day.",
         "Runs on your library are not recorded, and their briefs are not stored. Download the ones you want.",
     )
     return (
-        '<p class="tr-why">The agent will research the channels you follow and their summaries. It can only '
-        f'read them.</p><ol class="tr-how">{_items(steps)}</ol>'
+        '<p class="tr-why">The agent will research the channels you follow and their summaries.</p>'
+        f'<ol class="tr-how">{_items(steps)}</ol>'
         f'<h2 class="tr-sub">Before you connect</h2><ul class="tr-facts">{_items(facts)}</ul>'
     )
 

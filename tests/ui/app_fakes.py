@@ -113,4 +113,4 @@ def press(at: AppTest, label: str) -> AppTest:
 
 def ask(at: AppTest, question: str) -> AppTest:
     at.text_area(key="question").input(question)
-    return press(at, "Write the brief")
+    return press(at, "Send the request")

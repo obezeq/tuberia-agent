@@ -18,7 +18,7 @@ from tuberia_agent.ports import Researcher
 from tuberia_agent.ui.demo_door import demo_door
 from tuberia_agent.ui.overview import LibraryOverview
 from tuberia_agent.ui.page import render_page
-from tuberia_agent.ui.scripted import ScriptedResearcher
+from tuberia_agent.ui.scripted import ScriptedDesk, ScriptedResearcher
 from tuberia_agent.ui.snapshot import chapter_starts, snapshot_overview
 from tuberia_agent.ui.state import App, Recording
 
@@ -41,7 +41,7 @@ def bundled_data() -> Path:
 
 
 def scripted_app() -> App:
-    return App(scripted_researcher, scripted_library, scripted=True)
+    return App(scripted_researcher, scripted_library, scripted=True, scripted_desk=ScriptedDesk())
 
 
 @st.cache_resource(show_spinner=False)
