@@ -452,11 +452,11 @@ def test_a_model_error_still_ends_with_one_result() -> None:
 
 
 def test_a_passing_network_error_is_retried() -> None:
-    bench = Bench(httpx.ReadTimeout("slow"), call("search_library", query="naps"), DONE)
+    bench = Bench(httpx.ReadTimeout("slow"), call("search_library", query="naps"), DONE, DONE)
 
     _, result = bench.run()
 
-    assert result.usage.model_calls == 2
+    assert result.usage.model_calls == 3
     assert "error" not in result.message
 
 
@@ -539,3 +539,24 @@ def test_a_person_reviews_the_brief_and_the_trace_hears_about_it() -> None:
     assert bench.tracer.reviews == [(result.trace_id, True, "Good.")]
     with pytest.raises(LookupError):
         bench.researcher.review("missing", approved=True)
+
+
+def test_a_model_that_only_talks_is_asked_once_to_finish() -> None:
+    nothing = call("check_brief", draft={"title": "Naps", "not_covered": ["Marathon training"]})
+    search = call("search_library", query="marathon")
+    talks = AIMessage("I could not find anything about that.")
+    bench = Bench(search, search, talks, nothing, save_last_checked, DONE)
+
+    _, result = bench.run()
+
+    assert result.outcome is Outcome.SAVED_NOT_COVERED
+    assert "Finish with a tool" in str(bench.model.calls[3][-1].content)
+
+
+def test_a_model_that_keeps_talking_ends_the_run() -> None:
+    bench = Bench(AIMessage("Hello."), AIMessage("Hello again."))
+
+    _, result = bench.run()
+
+    assert result.outcome is Outcome.INCOMPLETE
+    assert len(bench.model.calls) == 2

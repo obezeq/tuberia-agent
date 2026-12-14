@@ -121,7 +121,9 @@ class AgentResearcher:
             try:
                 callbacks = [*trace.callbacks, usage]
                 opening = opening_message(question, info, language)
-                yield from self._steps(opening, tools, ending, callbacks, started)
+                yield from self._steps(
+                    opening, tools, ending, callbacks, started, lambda: _has_result(research, ending)
+                )
             except _TimeUp:
                 stopped = f"The time limit of {self._limits.run_seconds:.0f} seconds was reached."
             except Exception as error:
@@ -167,8 +169,9 @@ class AgentResearcher:
         ending: Ending,
         callbacks: list[BaseCallbackHandler],
         started: float,
+        has_result: Callable[[], bool],
     ) -> Iterator[StepStarted | StepFinished]:
-        agent = build_agent(self._model, tools, self._limits)
+        agent = build_agent(self._model, tools, self._limits, has_result)
         stream = agent.stream(
             {"messages": [("user", opening)]},
             {"callbacks": callbacks, "run_name": "research-agent"},
@@ -198,6 +201,13 @@ class AgentResearcher:
 
 class _TimeUp(Exception):
     pass
+
+
+def _has_result(research: ResearchTools, ending: Ending) -> bool:
+    """Something for the person: a brief, an answer, or the claims that failed their last check."""
+    report = research.report
+    out_of_checks = report is not None and not report.passed and report.checks_left == 0
+    return research.brief is not None or ending.answer is not None or out_of_checks
 
 
 def _no_library(error: Exception) -> str:
