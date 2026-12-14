@@ -560,3 +560,34 @@ def test_a_model_that_keeps_talking_ends_the_run() -> None:
 
     assert result.outcome is Outcome.INCOMPLETE
     assert len(bench.model.calls) == 2
+
+
+def test_before_the_last_check_stubborn_claims_are_dropped_and_the_rest_is_saved() -> None:
+    good = ("A nap of 20 minutes helps.", ["E1"])
+    bench = Bench(
+        call("search_library", query="naps"),
+        draft(good, ("Naps cure everything.", ["E1"])),
+        draft(good, ("Naps cure most things.", ["E1"])),
+        draft(good),
+        save_last_checked,
+        DONE,
+        judge=FakeJudge(reject="cure"),
+    )
+
+    _, result = bench.run()
+
+    first, second = (answer.text for answer in bench.answers()[1:3])
+    assert "Repair only these" in first
+    assert "delete them, keep every other claim word for word" in second
+    assert result.outcome is Outcome.SAVED
+    assert result.brief is not None
+    assert [claim.text for claim in result.brief.draft.claims] == [good[0]]
+
+
+def test_a_brief_is_not_emptied_to_pass_its_last_check() -> None:
+    bad = draft(("Naps cure everything.", ["E1"]))
+    bench = Bench(call("search_library", query="naps"), bad, bad, DONE, DONE, judge=FakeJudge(reject="cure"))
+
+    bench.run()
+
+    assert "delete them" not in bench.answers()[2].text

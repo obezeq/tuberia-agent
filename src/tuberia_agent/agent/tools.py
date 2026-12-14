@@ -156,11 +156,7 @@ class ResearchTools:
         cited = dict.fromkeys(i for problem in report.problems for i in problem.evidence_ids)
         if evidence := [item for i in cited if (item := self._ledger.get(i)) is not None]:
             problems += f"\nWhat they cite. {render_untrusted(map(render_evidence, evidence))}"
-        advice = (
-            "Repair only these and check again."
-            if report.checks_left
-            else "No checks left. Stop without saving."
-        )
+        advice = _what_next(report, claims=len(draft.claims))
         head += f"\nchecks_left: {report.checks_left}\nProblems:"
         return (
             f"{head}\n{problems}\n{advice}",
@@ -190,6 +186,19 @@ class ResearchTools:
         with library_errors(self._info):
             yield
         self._ending.library_was_read = True
+
+
+def _what_next(report: CheckReport, claims: int) -> str:
+    """One stubborn claim must not cost the whole brief: before the last check, the rest is worth more."""
+    if not report.checks_left:
+        return "No checks left. Stop without saving."
+    failed = {problem.claim for problem in report.problems if problem.evidence_ids}
+    if report.checks_left == 1 and report.verdicts and len(failed) < claims:
+        return (
+            "One check is left. Do not rewrite these claims again: delete them, keep every other claim word for "
+            "word, and check the draft."
+        )
+    return "Repair only these and check again."
 
 
 def _video_line(video: Video) -> str:
