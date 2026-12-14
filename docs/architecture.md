@@ -261,7 +261,7 @@ All in [`agent/limits.py`](../src/tuberia_agent/agent/limits.py), except the row
 | One request to the agent model | 60 seconds, and 2 retries for network or server errors |
 | One request to the judge | 20 seconds, no retry |
 | One change or quick answer sent to TuberIA | 20 seconds to follow, 40 to summarize, 45 for a quick answer. No retry |
-| Runs per browser session, in the web app | 3 |
+| Runs per browser session, in the web app | 6 |
 | Runs per connected key and day, in the web app | 10 (`RUNS_PER_ACCOUNT_PER_DAY`) |
 | Runs of the whole web app per day | 100 (`RUNS_PER_DAY`) |
 
