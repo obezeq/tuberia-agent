@@ -2,6 +2,7 @@
 
 from enum import StrEnum
 
+from tuberia_agent.domain.answer import Answer
 from tuberia_agent.domain.brief import Brief, CheckReport
 from tuberia_agent.domain.evidence import Evidence, Frozen
 
@@ -13,6 +14,11 @@ class Outcome(StrEnum):
     SAVED_NOT_COVERED = "saved_not_covered"
     CHECK_FAILED = "check_failed"
     INCOMPLETE = "incomplete"
+    ANSWERED = "answered"
+    """A list, a summary or a quick answer, shown as the library gave it."""
+    NEEDS_CONFIRMATION = "needs_confirmation"
+    """The agent proposed a change. Nothing has happened yet."""
+    NOT_AVAILABLE = "not_available"
 
 
 class Usage(Frozen):
@@ -46,6 +52,7 @@ class RunResult(Frozen):
     outcome: Outcome
     brief: Brief | None = None
     report: CheckReport | None = None
+    answer: Answer | None = None
     message: str = ""
     usage: Usage = Usage()
     trace_id: str | None = None
