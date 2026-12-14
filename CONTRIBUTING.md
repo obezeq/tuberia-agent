@@ -50,31 +50,51 @@ CI reports coverage but sets no minimum. Use it to find code nobody tested, not 
 
 ## Adding a tool
 
-A tool is something the model can decide to call, so each one adds risk and makes the model's choice harder. First check that no existing tool can do the job.
+A tool is something the model can decide to call, so each one adds risk and makes the model's choice harder. There are 14 already. First check that no existing tool can do the job.
+
+| Kind | It may | Where | Example |
+| --- | --- | --- | --- |
+| **Research** | Read the library, and check and save the agent's own draft | `agent/tools.py` | `search_library` |
+| **Lookup** | Show library data to the person and end the run | `agent/answer_tools.py` | `show_channels` |
+| **Proposal** | Describe a change and end the run. Never make it | `agent/proposal_tools.py` | `propose_follow` |
+
+For every kind:
 
 1. **Open an issue.** Give the question the agent cannot answer today and the tool that would fix it.
 2. **Decide where it belongs.** The agent reads the library only through the TuberIA MCP contract. A tool that reads the library extends that contract and must behave the same with the bundled snapshot and with the live server. A tool that works on the agent's own draft stays in this package.
 3. **Define typed input and output.** Validate on entry, limit the size of results, and return errors that tell the model what to do next.
 4. **Put the logic in plain Python.** The tool itself is a thin wrapper that the composition root connects.
-5. **Write the description for the model.** Say what the tool returns, when to use it and when not to.
+5. **Write the description for the model.** Say what the tool returns, when to use it and which tool is its neighbour. There is no other routing, so a vague description sends requests to the wrong tool.
 6. **Test it.** Cover a normal call, a refused input, an empty result, and library text that contains instructions. The agent must treat that text as data.
-7. **Run the evals** before and after, and put both results in the pull request.
+7. **Give it a limit** in `agent/limits.py`.
+8. **Run the evals** before and after, and put both results in the pull request. Add requests for the new tool to `data/evals/routing.json` and `routing-held_out.json` before the first run.
 
-Tools read by default. A tool that writes needs a reason and a check enforced in code. No tool may let the agent approve a brief: only a person does that.
+**A lookup** gives its answer to `Ending` and returns one line to the model. Put the data in a type of `domain/answer.py` and draw it in `ui/answers.py`. The model never writes it again.
+
+**A proposal** also needs all of this:
+
+- Its targets come from `actions/addresses.py`, from the person's own message. A target that is not there refuses the whole proposal.
+- It is refused after library text was read.
+- The change itself is a method of `AccountActions`, called only by `actions/confirmations.py`. It uses `call_once`, never the read path that retries, and it has a way to read back what happened.
+- The page says what will happen, what it costs and whether it can be undone.
+- Tests with `FakeTuberia` (`tests/library/account_fakes.py`): a lost answer, a missing permission, a limit in the middle, a double click and a disconnected account.
+
+Do not add a skill for a tool. A skill holds a method of several steps: see [decision 0012](docs/decisions/0012-one-agent-and-one-skill.md). No tool may approve a brief or make a change: only a person does that.
 
 ## Evals
 
-Tests check the code. Evals check the agent and its parts. There are three, and [Evaluation](docs/evaluation.md) explains their data, checks and limits.
+Tests check the code. Evals check the agent and its parts. There are four, and [Evaluation](docs/evaluation.md) explains their data, checks and limits.
 
 | Command | What it measures | Cost |
 | --- | --- | --- |
 | `uv run python -m tuberia_agent.evals retrieval --split tuning` | Whether search finds the right video and moment | Free, no key |
 | `uv run python -m tuberia_agent.evals agent --label my-change` | Whether the agent does what 15 tasks ask | Calls paid models |
+| `uv run python -m tuberia_agent.evals routing --mode demo --label my-routing` | Whether each request gets the right kind of answer | Calls paid models |
 | `uv run python -m tuberia_agent.evals judge` | Whether the judge agrees with 31 labelled claims | Calls a paid model |
 
 The paid ones need `OPENROUTER_API_KEY`, and their results vary between runs. They never run in CI. Results go to `var/evals/`, which Git ignores, and an existing file is never replaced.
 
-Run the one that fits your change: `retrieval` for search or data, `agent` for the prompt, the skill, a tool or the model, and `judge` for the judge or its question. When you edit the prompt or the skill, also change `PROMPT_VERSION` in `src/tuberia_agent/agent/prompt.py`. Use `--repeat 3` before you trust a difference, and compare two runs with:
+Run the one that fits your change: `retrieval` for search or data, `agent` and `routing` for the prompt, the skill, a tool or the model, and `judge` for the judge or its question. [Evaluation](docs/evaluation.md) has the command for routing with an invented account. When you edit the prompt, the skill or a tool description, also change `PROMPT_VERSION` in `src/tuberia_agent/agent/prompt.py`. Use `--repeat 3` before you trust a difference, and compare two runs with:
 
 ```bash
 uv run python -m tuberia_agent.evals compare var/evals/before.json var/evals/after.json

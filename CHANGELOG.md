@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Requests that need no brief get a direct answer: the channels, the newest summaries, one summary, or the moments where something is said. The data comes from the library, not from the model.
+- With a connected account, a person can ask for a quick answer from TuberIA. It is marked as not checked, and a brief can not cite it.
+- With a connected account, a person can follow up to 10 channels or ask for the summary of a video. The agent only proposes it, and nothing changes until the person confirms. Each change is sent once, and the result is read back when the answer is not clear. Tested only against a local server.
+- A request that nothing here can do, such as unfollowing a channel, gets an explanation.
+- A test with the command line: `tuberia-agent library` shows which library is in use and tries a search.
+- Evaluation of the kind of answer, on 24 requests.
 - In the web app, a visitor can connect their own TuberIA account with a read-only key. Their runs are not traced and their briefs stay in memory. Tested only against a local server.
 - Limits on the runs of a day, for each connected key and for the whole web app.
 - `APP_ACCESS_CODE` accepts several codes separated by commas, and wrong codes slow down further attempts.
@@ -32,6 +38,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The bundled summaries are now the demo of the web app. **Without `APP_ACCESS_CODE` the demo is closed**: before, it was open to everyone. For local work, set `DEMO_WITHOUT_CODE=true`.
 - `TUBERIA_MCP_URL` is `https://tuberia.app/mcp` by default and must be https, except on the same machine. `TUBERIA_API_KEY` alone makes the command line read a live account, and the web app ignores it.
 - `TUBERIA_UI_DEMO` is now `TUBERIA_UI_SCRIPTED`.
-- The agent is told which language the summaries are in. The prompt version is `2026-12-14.1`, and the published evaluation results are from the version before.
+- The agent is told which language the summaries are in.
+- The system prompt chooses the kind of answer first. The prompt version is `2026-12-14.2`.
+- A model that stops without a result is asked once to finish.
+- Before the last check, the agent is told to delete the claims that still fail, instead of losing the whole brief.
+- If a page breaks, the log has the type of the error and the place, without its text.
 
 [Unreleased]: https://github.com/obezeq/tuberia-agent/commits/main
