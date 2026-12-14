@@ -34,7 +34,7 @@ def both(*messages: AIMessage) -> AIMessage:
         (call("show_channels"), ChannelList, "2 channels"),
         (call("show_latest", days=7), LatestList, "2 videos"),
         (call("show_summary", video="naps"), SummaryView, "About naps"),
-        (call("show_moments", query="what helps a nap"), MomentList, "2 videos"),
+        (call("show_moments", query="what helps a nap"), MomentList, "1 video"),
     ],
 )
 def test_a_lookup_ends_the_run_without_another_model_call(step: AIMessage, kind: type, line: str) -> None:

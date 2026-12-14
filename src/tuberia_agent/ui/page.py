@@ -76,8 +76,8 @@ def render_page(app: App) -> None:
     session: Session = st.session_state.setdefault("session", Session())
     if app.scripted:
         st.html(
-            '<p class="tr-scripted"><strong>Scripted replay without a model.</strong> The steps, the briefs '
-            "and the verdicts are scripted. The videos and the passages are real.</p>"
+            '<p class="tr-scripted"><strong>Scripted replay without a model.</strong> The steps, their calls '
+            "and times, the briefs and the verdicts are scripted. The videos and the passages are real.</p>"
         )
     st.html(
         '<div class="tr-bar"><p class="tr-logo" translate="no"><i aria-hidden="true"></i>'
@@ -424,7 +424,7 @@ def _read(app: App, session: Session, item: Finished, brief: Brief) -> None:
             brief,
             language=language,
             band=_band(app, item, brief),
-            steps=steps_html(item.steps),
+            steps=steps_html(item.steps, finished=True),
             trace_url=result.trace_url,
             usage=result.usage,
         )
@@ -569,7 +569,7 @@ def _how_it_went(item: Finished) -> tuple[str, str]:
     if not item.steps:
         return "", ""
     result = item.result
-    steps = f"{run_html(result.usage, result.trace_url)}{steps_html(item.steps)}"
+    steps = f"{run_html(result.usage, result.trace_url)}{steps_html(item.steps, finished=True)}"
     return f"What the agent did, in {count(len(item.steps), 'step')}", steps
 
 

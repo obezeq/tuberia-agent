@@ -5,6 +5,7 @@ from typing import Any
 
 from pydantic import Field
 
+from tuberia_agent.agent.recorder import StepRecorder
 from tuberia_agent.domain.evidence import Evidence, Frozen
 from tuberia_agent.domain.run import StepFinished, StepStarted
 
@@ -20,33 +21,44 @@ class StepNote(Frozen):
 class StepFeed:
     """One per run. Finished events carry only a call id, so it remembers which tool each call was."""
 
-    def __init__(self) -> None:
+    def __init__(self, recorder: StepRecorder) -> None:
         self._tools: dict[str, str] = {}
+        self._recorder = recorder
 
     def read(self, event: Mapping[str, Any]) -> StepStarted | StepFinished | None:
         step_id = event["tool_call_id"]
         match event["event"]:
             case "tool-started":
                 tool = self._tools[step_id] = event["tool_name"]
+                given = event.get("input") or {}
                 return StepStarted(
-                    step_id=step_id, tool=tool, detail=_describe(tool, event.get("input") or {})
+                    step_id=step_id, tool=tool, detail=_describe(tool, given), arguments=dict(given)
                 )
             case "tool-finished":
                 output = event["output"]
                 ok = output.status != "error"
                 note = output.artifact if isinstance(output.artifact, StepNote) else StepNote(line="")
-                return StepFinished(
-                    step_id=step_id,
-                    tool=self._tools[step_id],
-                    detail=note.line or ("Done" if ok else output.text),
-                    ok=ok,
-                    evidence=note.evidence,
+                return self._finished(
+                    step_id, note.line or ("Done" if ok else output.text), ok=ok, evidence=note.evidence
                 )
             case "tool-error":
-                return StepFinished(
-                    step_id=step_id, tool=self._tools[step_id], detail="The step failed.", ok=False
-                )
+                return self._finished(step_id, "The step failed.", ok=False)
         return None
+
+    def _finished(
+        self, step_id: str, detail: str, *, ok: bool, evidence: tuple[Evidence, ...] = ()
+    ) -> StepFinished:
+        record = self._recorder.of(step_id)
+        return StepFinished(
+            step_id=step_id,
+            tool=self._tools[step_id],
+            detail=detail,
+            ok=ok,
+            evidence=evidence,
+            calls=tuple(record.calls) if record else (),
+            judged=record.judged if record else None,
+            seconds=record.seconds if record else None,
+        )
 
 
 def _describe(tool: str, args: Mapping[str, Any]) -> str:

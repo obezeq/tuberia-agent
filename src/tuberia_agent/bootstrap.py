@@ -11,6 +11,7 @@ from tuberia_agent.actions.confirmations import Confirmations
 from tuberia_agent.agent.limits import AgentLimits
 from tuberia_agent.agent.model import build_model
 from tuberia_agent.agent.prompt import PROMPT_VERSION
+from tuberia_agent.agent.recorder import NotedJudge, note_call
 from tuberia_agent.agent.runner import AgentResearcher
 from tuberia_agent.agent.tracing import Tracer
 from tuberia_agent.budget import utc_today
@@ -102,7 +103,7 @@ def _researcher(
     return AgentResearcher(
         model=parts.model,
         library=library,
-        checker_factory=lambda: BriefChecker(judge, parts.judge_threshold),
+        checker_factory=lambda: BriefChecker(NotedJudge(judge), parts.judge_threshold),
         saver=BriefSaver(store),
         store=store,
         tracer=tracer,
@@ -127,7 +128,13 @@ def build_library(settings: Settings) -> McpLibrary:
         embedder.load()
     server = build_snapshot_server(settings.data_dir, embedder)
     as_of = load_manifest(settings.data_dir).snapshot_date
-    return McpLibrary(server, mode="snapshot", as_of=as_of, search_by_meaning=settings.semantic_search)
+    return McpLibrary(
+        server,
+        mode="snapshot",
+        as_of=as_of,
+        search_by_meaning=settings.semantic_search,
+        observer=note_call,
+    )
 
 
 def _account_library(
@@ -137,7 +144,14 @@ def _account_library(
     target = live_target(
         settings.tuberia_mcp_url, key.get_secret_value(), preview.get_secret_value() if preview else None
     )
-    return McpLibrary(target, mode="live", as_of=utc_today, search_by_meaning=by_meaning, private=private)
+    return McpLibrary(
+        target,
+        mode="live",
+        as_of=utc_today,
+        search_by_meaning=by_meaning,
+        private=private,
+        observer=note_call,
+    )
 
 
 def describe_snapshot(settings: Settings) -> LibraryOverview:

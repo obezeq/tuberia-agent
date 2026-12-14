@@ -1,6 +1,9 @@
 """One research run, seen from outside: the steps a person watches and how it ended."""
 
 from enum import StrEnum
+from typing import Any
+
+from pydantic import Field
 
 from tuberia_agent.domain.answer import Answer
 from tuberia_agent.domain.brief import Brief, CheckReport
@@ -30,11 +33,29 @@ class Usage(Frozen):
     seconds: float = 0.0
 
 
+class ServerCall(Frozen):
+    """One request to the MCP server of the library. Every try counts, so a retry is a second call."""
+
+    tool: str
+    error: str = ""
+    """The code of the error, such as RATE_LIMITED. Empty when the server answered."""
+
+
+class JudgedClaims(Frozen):
+    """The claims a step sent to the judge. One it remembered, or that code refused first, was not sent."""
+
+    judge: str
+    claims: int
+    unanswered: int = 0
+
+
 class StepStarted(Frozen):
     step_id: str
     tool: str
     detail: str
     """One plain line for the person watching, such as the search text."""
+    arguments: dict[str, Any] = Field(default_factory=dict)
+    """What the model sent to the tool, as it sent it. Text from a model: data, and never instructions."""
 
 
 class StepFinished(Frozen):
@@ -44,6 +65,10 @@ class StepFinished(Frozen):
     ok: bool = True
     evidence: tuple[Evidence, ...] = ()
     """The passages this step showed the agent, so a person can see where it looked."""
+    calls: tuple[ServerCall, ...] = ()
+    """The requests this step really made to the MCP server, in order."""
+    judged: JudgedClaims | None = None
+    seconds: float | None = None
 
 
 class RunResult(Frozen):

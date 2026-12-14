@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Under each step, the page shows the tool of the agent, the MCP tools it really called (also when a call failed or was repeated), the claims that went to the judge, and the time. After the run, each line opens to show what the model sent.
 - Requests that need no brief get a direct answer: the channels, the newest summaries, one summary, or the moments where something is said. The data comes from the library, not from the model.
 - With a connected account, a person can ask for a quick answer from TuberIA. It is marked as not checked, and a brief can not cite it.
 - With a connected account, a person can follow up to 10 channels or ask for the summary of a video. The agent only proposes it, and nothing changes until the person confirms. Each change is sent once, and the result is read back when the answer is not clear. Tested only against a local server, so it is off until `ACCOUNT_CHANGES=true`.

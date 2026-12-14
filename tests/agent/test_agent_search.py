@@ -3,7 +3,7 @@ from agent_fakes import FakeLibrary, passage, video
 
 from tuberia_agent.domain.evidence import SearchHit
 from tuberia_agent.ports import LibraryError
-from tuberia_agent.research.retrieval import search_library, word_query
+from tuberia_agent.research.retrieval import NOT_NAMED, find_moments, search_library, word_query
 
 
 def hit(name: str, *texts: str) -> SearchHit:
@@ -76,3 +76,26 @@ def test_passages_found_by_meaning_come_first_and_word_matches_fill_the_rest() -
     [merged] = search_library(library, "naps", max_passages=4).hits
 
     assert [p.text for p in merged.passages] == ["m1", "m2", "w1", "w2"]
+
+
+def test_a_list_of_moments_leaves_out_videos_that_are_only_near_in_meaning() -> None:
+    library = FakeLibrary(moments=[hit("stocks", "1"), hit("physics", "2")], words=[hit("physics", "3")])
+
+    result = find_moments(library, "dark energy", ["dark energy"])
+
+    assert [h.video.video_id for h in result.hits] == ["physics"]
+    assert [p.text for p in result.hits[0].passages] == ["2", "3"]
+    assert result.warning is None
+
+
+def test_when_no_summary_uses_the_words_the_list_says_so() -> None:
+    library = FakeLibrary(moments=[hit("stocks", "1")], words=[])
+
+    result = find_moments(library, "lithium", ["lithium"])
+
+    assert [h.video.video_id for h in result.hits] == ["stocks"]
+    assert result.warning == NOT_NAMED
+
+
+def test_an_empty_list_needs_no_warning() -> None:
+    assert find_moments(FakeLibrary(), "lithium").warning is None

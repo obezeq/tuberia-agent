@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from itertools import cycle
 from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
 from tuberia_agent.domain.action import MAX_TARGETS, ActionKind, ActionResult, ActionStatus, Proposal
@@ -25,12 +26,22 @@ from tuberia_agent.domain.brief import (
 )
 from tuberia_agent.domain.evidence import Evidence, Passage
 from tuberia_agent.domain.language import Language
-from tuberia_agent.domain.run import Outcome, RunEvent, RunResult, StepFinished, StepStarted, Usage
+from tuberia_agent.domain.run import (
+    JudgedClaims,
+    Outcome,
+    RunEvent,
+    RunResult,
+    ServerCall,
+    StepFinished,
+    StepStarted,
+    Usage,
+)
 from tuberia_agent.ui.labels import count
 from tuberia_agent.ui.scripted_texts import DIABETES, JEV, OVERSIGHT, Hits
 from tuberia_agent.ui.snapshot import passages_of, snapshot_overview
 
 JUDGE = "no judge (scripted)"
+_SEARCHES = ("search_moments", "search_summaries")
 _FIRST_FREE_NUMBER = 100
 """Passages that no script cites are numbered from here, so they never share a number with one that is."""
 
@@ -59,11 +70,16 @@ class ScriptedResearcher:
         draft, evidence = script.draft, script.evidence
         failing = "unchecked" in words
         report = _report(draft, failing=failing)
-        yield from self._step("1", "read_file", "Reading the research method", "Done")
+        method = {"file_path": "/skills/research-brief/SKILL.md"}
+        yield from self._step("1", "read_file", "Reading the research method", "Done", method, seconds=0.02)
         for number, (asked, hits) in enumerate(script.searches, 1):
             found = self._found(hits)
             line = f"{count(len(hits), 'video')}, {count(len(found), 'passage')}"
-            yield from self._step(f"search-{number}", "search_library", asked, line, evidence=found)
+            query, _, words_too = asked.partition(" | words: ")
+            sent = {"query": query} | ({"keywords": words_too.split(", ")} if words_too else {})
+            yield from self._step(
+                f"search-{number}", "search_library", asked, line, sent, _SEARCHES, 1.2, evidence=found
+            )
         if "crash" in words:
             raise RuntimeError("scripted failure")
         for video in dict.fromkeys(item.passage.video for item in evidence):
@@ -71,7 +87,14 @@ class ScriptedResearcher:
             read = cited + self._numbered(self._passages[video.youtube_id])
             line = f"{video.title}: {count(len(read), 'passage')}"
             yield from self._step(
-                video.youtube_id, "get_summary", "Opening a full summary", line, evidence=read
+                video.youtube_id,
+                "get_summary",
+                "Opening a full summary",
+                line,
+                {"video": video.youtube_id},
+                ("get_summary",),
+                0.4,
+                evidence=read,
             )
         run_id = uuid4().hex
         usage = Usage(model_calls=9, tool_calls=7, input_tokens=41_200, output_tokens=2_100, seconds=48.4)
@@ -85,7 +108,16 @@ class ScriptedResearcher:
             )
             return
         checked = f"{count(len(report.problems), 'problem')} found, 0 checks left" if failing else "Passed"
-        yield from self._step("check", "check_brief", "Checking every claim against its evidence", checked)
+        judged = JudgedClaims(judge="a scripted judge", claims=len(draft.claims)) if draft.claims else None
+        yield from self._step(
+            "check",
+            "check_brief",
+            "Checking every claim against its evidence",
+            checked,
+            {"draft": draft.model_dump(mode="json")},
+            seconds=1.9 if judged else 0.02,
+            judged=judged,
+        )
         if failing:
             message = "Some claims did not pass the check, so nothing was saved."
             yield RunResult(
@@ -97,7 +129,10 @@ class ScriptedResearcher:
                 usage=usage,
             )
             return
-        yield from self._step("save", "save_brief", "Saving the checked draft", "Draft saved")
+        checked_id = {"draft_id": draft.draft_id}
+        yield from self._step(
+            "save", "save_brief", "Saving the checked draft", "Draft saved", checked_id, seconds=0.02
+        )
         brief = Brief(
             brief_id=uuid4().hex,
             run_id=run_id,
@@ -114,7 +149,8 @@ class ScriptedResearcher:
         )
 
     def _answer(self, question: str, tool: str, answer: Answer, outcome: Outcome) -> Iterator[RunEvent]:
-        yield from self._step("1", tool, "", "Done")
+        sent = {"channels": list(answer.targets)} if isinstance(answer, Proposal) else {}
+        yield from self._step("1", tool, "", "Done", sent, seconds=0.02)
         usage = Usage(model_calls=1, tool_calls=1, input_tokens=3_100, output_tokens=40, seconds=2.1)
         yield RunResult(run_id=uuid4().hex, question=question, outcome=outcome, answer=answer, usage=usage)
 
@@ -127,11 +163,30 @@ class ScriptedResearcher:
         return self._briefs[brief_id]
 
     def _step(
-        self, step_id: str, tool: str, detail: str, found: str, *, evidence: tuple[Evidence, ...] = ()
+        self,
+        step_id: str,
+        tool: str,
+        detail: str,
+        found: str,
+        arguments: dict[str, Any],
+        calls: tuple[str, ...] = (),
+        seconds: float = 0,
+        *,
+        judged: JudgedClaims | None = None,
+        evidence: tuple[Evidence, ...] = (),
     ) -> Iterator[StepStarted | StepFinished]:
-        yield StepStarted(step_id=step_id, tool=tool, detail=detail)
+        """`calls`, `judged` and `seconds` are as invented as the rest: what such a step usually does."""
+        yield StepStarted(step_id=step_id, tool=tool, detail=detail, arguments=arguments)
         time.sleep(self._pause)
-        yield StepFinished(step_id=step_id, tool=tool, detail=found, evidence=evidence)
+        yield StepFinished(
+            step_id=step_id,
+            tool=tool,
+            detail=found,
+            evidence=evidence,
+            calls=tuple(ServerCall(tool=name) for name in calls),
+            judged=judged,
+            seconds=seconds,
+        )
 
     def _found(self, hits: Hits) -> tuple[Evidence, ...]:
         """One passage of the snapshot for each second a search found."""

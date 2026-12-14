@@ -4,6 +4,8 @@ Every research run can leave one trace in [Langfuse](https://langfuse.com): what
 
 Tracing is optional. Without Langfuse keys nothing is recorded and nothing else changes. If Langfuse is down or slow, the run continues: spans and scores are sent in the background, and looking up the trace address waits 3 seconds at most. Data that can not be delivered is dropped.
 
+Without Langfuse, the page still shows the tools, MCP calls and times of each step, from its own record of the run. See [Architecture](architecture.md#what-the-page-shows-of-a-step). That record stays in the browser session, and the two do not depend on each other.
+
 ## Turn it on
 
 Set these in `.env`:
@@ -87,4 +89,4 @@ Anyone with the link can then read the whole trace without an account, including
 
 ## Tested, and not tested yet
 
-The tests in `tests/observability/` use the real Langfuse client with its network replaced. They cover the trace content, the scores, key removal, sharing, missing keys and Langfuse being down. Sending a trace to a real Langfuse project has not been checked by these tests.
+The tests in `tests/observability/` use the real Langfuse client with its network replaced. They cover the trace content, the scores, key removal, sharing, missing keys and Langfuse being down. Traces also arrive in a real Langfuse project: three are public and open without an account, [a comparison](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/4fd542d6dd39e9605354e28b9fe97539), [a report in Spanish](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/8a561effa510a8fcdd44f7acb31688cd) and [a search for moments](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/3f841ea652d3e0f51a0ca3323a98db59).

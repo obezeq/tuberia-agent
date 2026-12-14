@@ -28,7 +28,7 @@ from tuberia_agent.domain.evidence import LibraryInfo
 from tuberia_agent.domain.language import Language
 from tuberia_agent.ports import Library, LibraryError, QuickAnswers
 from tuberia_agent.research.ledger import flatten
-from tuberia_agent.research.retrieval import search_library
+from tuberia_agent.research.retrieval import find_moments
 
 SHOWN = "Shown to the person. The request is finished."
 LONGEST_QUICK_QUESTION = 500
@@ -127,7 +127,7 @@ class AnswerTools:
 
         Only when the request asks for the place. A question about what is said gets a brief."""
         with library_errors(self._info):
-            result = search_library(self._library, query, keywords, channel)
+            result = find_moments(self._library, query, keywords, channel)
         self._ending.give(MomentList(query=query, hits=result.hits, warning=result.warning))
         return SHOWN, StepNote(line=count(len(result.hits), "video"))
 

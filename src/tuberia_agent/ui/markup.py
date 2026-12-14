@@ -8,17 +8,24 @@ from collections.abc import Iterable, Sequence
 from html import escape as esc
 
 from tuberia_agent.domain.evidence import Evidence, Passage, PassageKind
+from tuberia_agent.keys import redact
 from tuberia_agent.ui.labels import exact_words, moment_label, passage_text, safe_url
 
 _INVISIBLE = re.compile(
-    r"[\u200b\u200e\u200f\u061c\u2060\ufeff\u202a-\u202e\u2066-\u2069\x00-\x08\x0e-\x1f\x7f]"
+    r"[\u200b\u200e\u200f\u061c\u2060\ufeff\u202a-\u202e\u2066-\u2069\x00-\x08\x0e-\x1f\x7f\ud800-\udfff]"
 )
-"""Characters that hide, or that turn the text after them around. Not the joiners of an emoji."""
+"""Characters that hide, or that turn the text after them around, and halves of a character, which no page
+can be written with. Not the joiners of an emoji."""
 
 
 def visible(html: str) -> str:
     """Without the characters that could make one name or address look like another."""
     return _INVISIBLE.sub("", html)
+
+
+def without_keys(text: str) -> str:
+    """For text of a model. Invisible characters go first, or a key with one inside would not be seen."""
+    return redact(visible(text))
 
 
 def link_html(url: str, label: str, *, css: str = "", name: str = "") -> str:
