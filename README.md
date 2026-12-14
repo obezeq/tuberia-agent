@@ -14,7 +14,9 @@
 
 An agent that researches a library of video summaries, checks each claim it writes against the passages it cites, and leaves a brief that a person approves or rejects. It also looks things up, and it can propose a change to your TuberIA account, which happens only if you confirm it.
 
-See it work: public traces of [a comparison](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/4fd542d6dd39e9605354e28b9fe97539), [a report in Spanish](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/8a561effa510a8fcdd44f7acb31688cd) and [a search for moments](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/3f841ea652d3e0f51a0ca3323a98db59). The course document is the [project report](docs/project-report.md).
+See it work: public traces of [a comparison](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/bb14a489f5737d8e047527ca37c5ae90), [a report in Spanish](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/76d53173edfbca7e52a9904e39e2e389) and [a search for moments](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/94671851bacdb967b7e3b833843d68dd). The course document is the [project report](docs/project-report.md).
+
+![A finished brief: two video timelines with the cited moments in red, and a claim beside its evidence](docs/assets/app-brief.png)
 
 ## What you can ask
 
@@ -115,7 +117,7 @@ TUBERIA_UI_SCRIPTED=1 uv run streamlit run streamlit_app.py
 | --- | --- |
 | `uv run tuberia-agent ask "request"` | Shows each step and prints the brief as Markdown, or the list, summary or moments. `--language es` chooses the language, `--share` gives the trace a public link |
 | `uv run tuberia-agent review BRIEF_ID --approve --note "why"` | Records your decision. Use `--reject` to turn it down. It can not be changed later |
-| `uv run tuberia-agent library --search "words"` | Shows which library is in use and tries a search. Calls no paid model |
+| `uv run tuberia-agent library --search "words"` | Shows which library is in use and tries a search. Calls no paid model. The first time, the search model (about 220 MB) is still downloading, so run it again after a minute |
 | `uv run tuberia-agent rebuild` | Rebuilds the search data in `data/` from the source files. Needs no key |
 
 `ask` prints the brief on standard output and everything else on standard error, so `ask "question" > brief.md` keeps only the brief. Saved briefs are in `var/briefs/`. The command line can not follow channels, ask for new summaries or get quick answers, also with a live account: those need the web app.
@@ -193,6 +195,7 @@ the agent is right. Method, intermediate versions and limits are in [docs/evalua
 ## Limits
 
 - **Connected accounts have been tested only against a local server** with the same contract and invented accounts. That includes following, summarizing and quick answers. Nobody has tried them with the real service yet, so following and summarizing are **off by default**. `ACCOUNT_CHANGES=true` turns them on.
+- **Each request starts from zero.** The agent does not remember the one before, and it does not chat.
 - **A proposal takes 10 channels or 1 video**, by @handle, link or channel id. A name is not enough, because two channels can share it.
 - **"Do not follow @this" depends on the model and on you.** The address is in your message, so code accepts it. Read the addresses before you confirm.
 - **One kind of answer per request.** If you ask for two things, the page names what was left and puts it in the box for you to send.

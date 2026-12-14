@@ -10,12 +10,12 @@ fails. **Without being asked at each step, it then saves the checked draft as a 
 person opens the evidence and approves or rejects the draft. The agent has no tool to approve it.
 
 **Links:** [repository](https://github.com/obezeq/tuberia-agent), and public traces of
-[a comparison](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/4fd542d6dd39e9605354e28b9fe97539), [a report in Spanish](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/8a561effa510a8fcdd44f7acb31688cd) and [a search for moments](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/3f841ea652d3e0f51a0ca3323a98db59).
+[a comparison](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/bb14a489f5737d8e047527ca37c5ae90), [a report in Spanish](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/76d53173edfbca7e52a9904e39e2e389) and [a search for moments](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/94671851bacdb967b7e3b833843d68dd).
 
 | The assignment asks for | Where it is |
 |---|---|
 | A company and a task that saves time | Section 1 |
-| Search in company documents (RAG) | Sections 2 and 5 |
+| Search in company documents (RAG [3]) | Sections 2 and 5 |
 | An autonomous action | `save_brief` writes the checked draft to `var/briefs/`. Sections 4 and 5 |
 | Traces in an observability platform | Langfuse. Sections 5 and 7 |
 | Use of NLP, and why it is useful here | Sections 2 and 3 |
@@ -45,8 +45,8 @@ explain what several people say about letting AI agents work without supervision
 | Go back to check that the text does not say more than the source | Each claim was already checked against its evidence |
 | | **The person reads the draft, opens the doubtful moments, and approves or rejects** |
 
-Searching, reading, writing and checking text is the slow part, and the agent does it in 10 to 30 seconds. Deciding stays
-with the person. The total time saved, review included, has not been measured.
+Searching, reading, writing and checking text is the slow part, and the agent usually does it in 10 to 30 seconds,
+and sometimes in a minute. Deciding stays with the person. The total time saved, review included, has not been measured.
 
 **Why these are company documents.** The summaries *are* TuberIA's product: the company writes and stores them,
 and access to them is what its plans offer. They are its knowledge base, as manuals or support tickets are for another
@@ -66,6 +66,13 @@ company with recorded meetings, training or support calls.
 
 ## 2. Where natural language processing is used
 
+Natural language processing (NLP) is the set of techniques that let a computer work with human language: **understanding** it
+(classify, extract, search, compare meanings) and **generating** it (write, summarise, translate). It is hard because one idea
+has many wordings, the same words can mean different things, and what is meant depends on the context.
+
+This agent uses three generations of it. Steps 3, 4, 5 and 8 are classic methods that count words. Steps 6 and 7 turn text
+into vectors with a neural network. Steps 1, 2 and 9 to 12 use a language model or a decision model.
+
 | Step | Task and technique | Why it needs language processing | Where | How it was measured |
 |---|---|---|---|---|
 | 1. Routing (intent classification) | The language model reads the request and picks the tool for that kind of answer | "Where do they mention X?" wants minutes. "What do they say about X?" wants a brief | `agent/prompt.py`, tool descriptions | Right kind in 24 of 24 held-out attempts |
@@ -73,9 +80,9 @@ company with recorded meetings, training or support calls.
 | 3. Tokenization | Split text into words for the word search, and subwords for the embedding model | Both searches need units. The embedding model ignores what follows 128 tokens | `library/words.py`, `data/embedding.py` | The longest input has 124 tokens, so none is cut |
 | 4. Normalization and light stemming | Lowercase, remove accents and plural endings | "Movies" must match "movie" in the word search | `library/words.py` | Through the word search |
 | 5. Language identification | Count very common words of six languages, with no model | The brief must be in the language the person chose, and the writer model sometimes ignored it | `domain/language.py` | The brief was in the right language in all 50 final attempts of the agent tasks |
-| 6. Embeddings | Each of 605 text pieces becomes a vector of 384 numbers with a multilingual sentence model | Two sentences can mean the same without sharing a word | `data/embedding.py`, `data/gold.py` | Through step 7 |
+| 6. Embeddings | Each of 605 text pieces becomes a vector of 384 numbers with a multilingual sentence model [4] | Two sentences can mean the same without sharing a word | `data/embedding.py`, `data/gold.py` | Through step 7 |
 | 7. Cross-lingual semantic search | Cosine similarity between question and pieces | A Spanish question must find an English summary | `library/meaning.py` | Right video first for 15 of 17 Spanish questions. Word search: 7 of 17 |
-| 8. Lexical ranking | BM25: rare words count more, long texts count less | Names and exact terms, and a fallback if the embedding model does not load | `library/words.py` | Right video first for 34 of 52 questions |
+| 8. Lexical ranking | BM25 [5]: rare words count more, long texts count less | Names and exact terms, and a fallback if the embedding model does not load | `library/words.py` | Right video first for 34 of 52 questions |
 | 9. Query writing | The language model splits the request into facts and writes searches in English | "Compare these two" is not a search. It must become several | `agent/skills/`, `agent/tools.py` | Not on its own. Only through the agent tasks |
 | 10. Multi-document synthesis | The model joins passages of several videos into short claims, grouped by side or topic | The same idea has different words in each video | `agent/skills/` | The task suite checks that each expected video is cited. It does not judge usefulness |
 | 11. Grounded generation | The model fills a fixed form. Each claim must carry one to three evidence numbers | Writes in the reader's language from English sources | `domain/brief.py`, `research/ledger.py` | Code rejects a number that was not shown in this run |
@@ -83,15 +90,16 @@ company with recorded meetings, training or support calls.
 
 All paths are inside `src/tuberia_agent/`.
 
-**Step 12 is close to textual entailment**, the classic task of deciding whether a text implies a sentence.
+**Step 12 is close to textual entailment** [7], the classic task of deciding whether a text implies a sentence, which is also
+used to find errors in summaries [8].
 `supported` is entailment. `unsupported` joins "not stated" and "contradicted". `partial` is added because the usual
 mistake of a language model is to write a little more than the source says. The judge is Jev, a decision model: it
 returns a probability for each label instead of writing text. Its *confidence* summarises how concentrated those
-probabilities are. The project accepts a claim only with `supported` **and** confidence of at least 0.80.
+probabilities are [9]. The project accepts a claim only with `supported` **and** confidence of at least 0.80.
 
 **Steps that use no model, on purpose:**
 
-- merging the two rankings, numbering the evidence and building the time links;
+- merging the two rankings by position (reciprocal rank fusion [6]), numbering the evidence and building the time links;
 - checking that a citation exists, that its moment is inside the video, and that a quote was verified;
 - applying the threshold, counting limits, saving, and deciding how the run ended;
 - recognising a YouTube address, showing lists, and sending a change that a person confirmed.
@@ -227,18 +235,19 @@ Run on 14 December 2026 with the final version. Each link opens without an accou
 
 | Request | What the trace shows | Result |
 |---|---|---|
-| "Compare what Karpathy and Kurzgesagt say about letting AI work without supervision." | [Trace 1](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/4fd542d6dd39e9605354e28b9fe97539). Two searches and two summaries, one per side. **One claim failed the check twice**, the agent removed it, and the third check passed | 4 claims, saved. 8 model calls, 68 s, $0.0019 |
-| "Prepárame un informe en español sobre Jev: precio, puntos fuertes y fallos." | [Trace 2](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/8a561effa510a8fcdd44f7acb31688cd). Four searches in English for a brief in Spanish. **Two claims failed the first check** and were repaired | 7 claims, saved. 7 model calls, 26 s, $0.0019 |
-| "Where do the videos talk about dark energy?" | [Trace 3](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/3f841ea652d3e0f51a0ca3323a98db59). One model call that picks another tool, `show_moments`. No brief is needed | 5 moments of one video. 1 model call, 5 s, less than $0.0001 |
+| "Compare what Karpathy and Kurzgesagt say about letting AI work without supervision." | [Trace 1](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/bb14a489f5737d8e047527ca37c5ae90). Three searches and two summaries. **One claim of 7 failed the first check**: the judge said `supported`, but with confidence 0.79, under the limit of 0.80. The agent wrote it closer to its source, and it passed with 0.94 | 7 claims, saved. 8 model calls, 16 s, $0.0023 |
+| "Prepárame un informe en español sobre Jev: precio, puntos fuertes y fallos." | [Trace 2](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/76d53173edfbca7e52a9904e39e2e389). Four searches in English for a brief in Spanish. The 8 claims passed the first check, with confidence from 0.82 to 1.00 | 8 claims, saved. 6 model calls, 13 s, $0.0016 |
+| "Where do the videos talk about dark energy?" | [Trace 3](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/94671851bacdb967b7e3b833843d68dd). One model call that picks another tool, `show_moments`. No brief is needed | 5 moments of one video. 1 model call, 2 s, less than $0.0001 |
 
-In each trace, `search_library` and `get_summary` contain the MCP calls they made, and `check_brief` contains one
-`judge-claim` per claim, with the claim, its evidence, the label and the confidence. `save_brief` is the autonomous action.
+In the first two, `search_library` and `get_summary` contain the MCP calls they made. `check_brief` contains one `judge-claim`
+for each claim it has not judged before, with the claim, its evidence, the label and the confidence. A later check only judges
+what changed. `save_brief` is the autonomous action.
 
-**One repair.** In a later run the agent wrote, in Spanish, that Jev cost 0.0046 against 0.015 for another
+**One repair.** In another run, without a public trace, the agent wrote, in Spanish, that Jev cost 0.0046 against 0.015 for another
 model *and* that the other one is "about three times more expensive". The passage it cited gave only the two costs. The
 judge answered `partial`, with confidence 0.33. The agent cut the claim to what the passage says, and the judge answered
 `supported`, 0.97. This also shows the price of the check: "about three times" is true, and another passage says it. The
-agent deleted the fact instead of citing the right passage.
+agent deleted the fact instead of citing the right passage. In other runs it cites that passage, and the same fact passes.
 
 ### Search
 
@@ -298,7 +307,8 @@ the fairer test: ten tasks written after the first fixes and committed before th
 claim that the judge was not sure about could cost the whole brief, so before the last check the agent is told to delete
 it. Two held-out tasks were read to understand this, so they are not fully unseen any more. One attempt more or less is
 chance. Two details changed after the final runs of these tasks: a quick answer is refused once library text was read, and a second
-answer in the same turn is named as not done. No recorded run reached either case.
+answer in the same turn is named as not done. No recorded run reached either case. Later, the list of moments stopped showing
+videos that do not name the topic. That changes the list, not which tool the agent chooses.
 
 ## 9. Limits
 

@@ -98,11 +98,11 @@ If something changes without Confirm, or the cost is not the one on the page, st
 
 | Limit | Default | Setting |
 | --- | --- | --- |
-| Runs in a browser session | 3 | |
+| Runs in a browser session | 6 | |
 | Runs for each connected key in a day | 10 | `RUNS_PER_ACCOUNT_PER_DAY` |
 | Runs of the whole app in a day | 100 | `RUNS_PER_DAY` |
 
-Every request counts as a run, also a list. Confirming a change does not. The limits are counted in memory, so a restart starts them again, and a new session gets 3 new runs. The credit limit on the key is the real protection.
+Every request counts as a run, also a list. Confirming a change does not. The limits are counted in memory, so a restart starts them again, and a new session gets 6 new runs. The credit limit on the key is the real protection.
 
 ## Public traces
 
@@ -138,7 +138,8 @@ Before a demonstration, open the app 15 minutes early and run one question. This
 | The app is over its resource limits | Open **Manage app** and reboot it. If it happens again, add `SEMANTIC_SEARCH = "false"` to the secrets. Search then uses words only and needs much less memory, but it is weak for questions in Spanish |
 | The page has no demo | `APP_ACCESS_CODE` is missing or empty. Add it and reboot the app |
 | In the demo, results say that search by meaning failed | The model is still downloading. Wait a minute and ask again |
-| A run ends without a brief | Read the reason on the page. If the key has no credit left, every run stops early |
+| "The model key of this app was refused or has no credit" | Correct `OPENROUTER_API_KEY` in the secrets, or add credit, and reboot the app. Trying again does not help |
+| A run ends without a brief | Read the reason on the page |
 | "Your key does not have the permission" | The visitor creates a key with the permission that the page names and connects again |
 | "TuberIA gave no clear answer" | The change may have worked. Look in TuberIA before you ask again |
 | Earlier briefs are gone | Treat the disk of the host as temporary. Download the briefs you want to keep |
