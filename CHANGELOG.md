@@ -52,6 +52,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- On Streamlit Community Cloud, a link to a claim or to the decision moved the whole page to a new address and lost the session, so a connected key had to be pasted again. These links now move within the page and leave the address as it is.
+- The icons of the host bar are visible again.
 - A public trace now shows what is inside each step to visitors without an account. Before, they only saw the steps.
 
 [Unreleased]: https://github.com/obezeq/tuberia-agent/commits/main
