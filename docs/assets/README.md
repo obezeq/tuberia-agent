@@ -2,7 +2,7 @@
 
 | File | Use |
 | --- | --- |
-| `cover-light.svg`, `cover-dark.svg` | Animated cover for the main README, one per GitHub theme. CSS animation only: a 14 s scene that plays twice, then stays on the finished picture. With reduced motion it shows that picture at once. |
+| `cover-light.svg`, `cover-dark.svg` | Animated cover for the main README, one per GitHub theme. CSS animation only, a 14 s loop. With reduced motion it shows the finished picture. |
 | `social-preview.png` | 1280x640 image for link previews. Upload it in the repository settings, under Social preview. |
 | `social-preview.svg` | Source of the PNG. Render it again at 1280x640 after a change. |
 
