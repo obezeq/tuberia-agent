@@ -9,7 +9,7 @@ every claim cites the moment of a video. A second model checks each claim agains
 fails. **Without being asked at each step, it then saves the checked draft as a file. That is its autonomous action.** A
 person opens the evidence and approves or rejects the draft. The agent has no tool to approve it.
 
-**Links:** [repository](https://github.com/obezeq/tuberia-agent), and public traces of
+**Links:** [the app](https://tuberia-research.streamlit.app) (the demo opens with the access code given in the hand-in), [repository](https://github.com/obezeq/tuberia-agent), and public traces of
 [a comparison](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/bb14a489f5737d8e047527ca37c5ae90), [a report in Spanish](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/76d53173edfbca7e52a9904e39e2e389) and [a search for moments](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/94671851bacdb967b7e3b833843d68dd).
 
 | The assignment asks for | Where it is |

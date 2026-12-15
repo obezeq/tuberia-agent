@@ -14,6 +14,8 @@
 
 An agent that researches a library of video summaries, checks each claim it writes against the passages it cites, and leaves a brief that a person approves or rejects. It also looks things up, and it can propose a change to your TuberIA account, which happens only if you confirm it.
 
+**Try it:** [https://tuberia-research.streamlit.app](https://tuberia-research.streamlit.app). The demo opens with a code from the author. Without one, you can connect your own TuberIA.
+
 See it work: public traces of [a comparison](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/bb14a489f5737d8e047527ca37c5ae90), [a report in Spanish](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/76d53173edfbca7e52a9904e39e2e389) and [a search for moments](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/94671851bacdb967b7e3b833843d68dd). The course document is the [project report](docs/project-report.md).
 
 ![A finished brief: two video timelines with the cited moments in red, and a claim beside its evidence](docs/assets/app-brief.png)
