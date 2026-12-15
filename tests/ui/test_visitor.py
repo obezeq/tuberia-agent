@@ -314,6 +314,21 @@ def test_disconnecting_forgets_the_runs_on_the_account_and_keeps_the_demo(world:
     assert CONNECT in labels(at)
 
 
+def test_the_way_out_is_on_every_page_while_connected_and_says_what_it_did(world: pytest.MonkeyPatch) -> None:
+    at = ask(connect(start(), ANA), "How is bread made at home?")
+    assert "What the bread says" in page(at)
+    assert "Connected to your TuberIA" in page(at)
+    assert "Disconnect" in labels(at), "also on the page of a result, not only on the page that asks"
+
+    at = press(at, "Disconnect")
+    assert "Disconnected. This page no longer holds your key." in page(at)
+    assert "delete it in TuberIA" in page(at)
+    assert "Connected to your TuberIA" not in page(at)
+    assert "Disconnect" not in labels(at)
+
+    assert "Disconnected." not in page(connect(at, ANA)), "said once, until the next connection"
+
+
 def test_a_connection_that_ends_by_itself_is_explained_and_the_draft_can_be_read(
     world: pytest.MonkeyPatch,
 ) -> None:

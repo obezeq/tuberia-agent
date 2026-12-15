@@ -128,6 +128,8 @@ class Session:
     offers: int = 0
     refused: ConnectionRefused | None = None
     connected: str | None = None
+    disconnected: bool = False
+    """The visitor pressed Disconnect. Said once on the page that asks, until the next run or connection."""
     """The id of the connection this session made, to notice when it ended by itself."""
 
     @property

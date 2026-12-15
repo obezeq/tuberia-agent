@@ -76,7 +76,7 @@
 
 /* ---- Top of the page */
 .stHtml .tr-scripted { background: var(--surface-2); padding: .625rem var(--gutter); font-size: var(--sm); line-height: 1.45; }
-.tr-bar { padding: 1.125rem var(--gutter); }
+.tr-bar { display: flex; padding: 1.125rem var(--gutter); }
 .stHtml .tr-logo { display: inline-flex; align-items: center; gap: .4rem; font-size: 1.25rem; line-height: 1.4; letter-spacing: -.03em; }
 .tr-logo i { width: 1.75rem; height: 1.75rem; margin-right: .1rem; background: var(--accent); mask: var(--icon-logo) center / contain no-repeat; }
 .stHtml .tr-logo strong { font-weight: 860; letter-spacing: -.045em; }
@@ -87,6 +87,20 @@
 .st-key-home button { opacity: 0; cursor: pointer; }
 .st-key-logo:has(button:hover) .tr-logo { opacity: .72; }
 .st-key-logo:has(button:focus-visible) .tr-logo { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* While a key is in use, the account sits beside the logo on every page, and under it on a narrow screen.
+   The picture drawn during a run and the bar with buttons have the same shape, so nothing moves between them. */
+.tr-masthead, .st-key-masthead { display: flex; flex-flow: row wrap; align-items: flex-start; gap: 0; }
+.st-key-masthead > * { width: auto !important; flex: none; }
+.stHtml .tr-account { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.25rem; font-size: var(--sm); line-height: 1.3; color: var(--muted); }
+.tr-account i { flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 .1875rem var(--success-soft); }
+.tr-masthead > .tr-account, .st-key-account { margin: -.5rem 0 0; padding: 0 var(--gutter) .875rem; }
+.st-key-account { flex-flow: row nowrap !important; align-items: center; gap: .875rem; }
+.st-key-account > * { width: auto !important; }
+[data-testid="stMain"] .st-key-account button { min-height: 2.25rem; padding: 0 .25rem; }
+[data-testid="stMain"] .st-key-account button p { font-size: var(--sm); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ink) 40%, transparent); text-decoration-thickness: .07em; text-underline-offset: .18em; }
+[data-testid="stMain"] .st-key-account button:hover p { text-decoration-color: currentColor; }
+/* Beside the logo, centred on it: the bar has 1.125rem above a logo 1.75rem high. */
+@media (min-width: 40rem) { .tr-masthead > .tr-account, .st-key-account { margin-top: .875rem; padding: 0; } }
 
 /* ---- Type */
 .stHtml .tr-head { font-size: var(--head); line-height: 1.04; letter-spacing: -.032em; font-weight: 860; }

@@ -67,7 +67,7 @@ def disconnect_button(app: App, session: Session) -> None:
             "Disconnect",
             key="disconnect",
             type="tertiary",
-            help="Forgets your key and the runs on your library",
+            help="Forgets your key here and the runs on your library",
             on_click=_disconnect,
             args=(app.account(), session),
         )
@@ -84,6 +84,7 @@ def _back(session: Session) -> None:
 def _disconnect(account: Account, session: Session) -> None:
     account.disconnect()
     session.connected, session.opened, session.question = None, None, ""
+    session.connecting, session.disconnected = False, True
     session.finished = [item for item in session.finished if item.space == DEMO]
     st.session_state.pop("question", None)
 
@@ -180,7 +181,7 @@ def connecting_view(session: Session, account: Account, key: SecretStr) -> None:
         session.refused = ConnectionRefused(Reason.UNREACHABLE)
     else:
         session.connected = connection.id
-        session.connecting, session.refused = False, None
+        session.connecting, session.refused, session.disconnected = False, None, False
         session.opened, session.question = None, ""
         st.session_state.pop("question", None)
     st.rerun()
