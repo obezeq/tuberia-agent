@@ -33,6 +33,31 @@
     clock = timer;
   };
 
+  // A link to a place in the page moves there without changing the address. On Streamlit Community Cloud a new
+  // address is copied to the page around the app, which then loses the visitor's session and their key.
+  document.addEventListener(
+    "click",
+    (event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      let place = null;
+      try {
+        place = document.getElementById(decodeURIComponent(link.getAttribute("href").slice(1)));
+      } catch {
+        return;
+      }
+      if (!place) return;
+      event.preventDefault();
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      place.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+      if (!place.hasAttribute("tabindex")) place.setAttribute("tabindex", "-1");
+      place.focus({ preventScroll: true });
+      document.querySelectorAll(".tr-here").forEach((old) => old.classList.remove("tr-here"));
+      place.classList.add("tr-here");
+    },
+    true,
+  );
+
   new MutationObserver(look).observe(document.body, { childList: true, subtree: true, characterData: true });
   look();
   setInterval(() => {

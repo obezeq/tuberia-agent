@@ -47,7 +47,8 @@
 [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"],
 [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"] { gap: 0; }
 /* The bar of the host lies over the whole top, also over the logo. Only its own controls take a click. */
-[data-testid="stHeader"], [data-testid="stHeader"] * { background: none; pointer-events: none; }
+[data-testid="stHeader"] { background: none; }
+[data-testid="stHeader"], [data-testid="stHeader"] * { pointer-events: none; }
 [data-testid="stHeader"] :is(button, a, [role="button"]) { pointer-events: auto; }
 [data-testid="stMain"] { scroll-padding-top: 1.5rem; }
 /* The page shows its own progress, and stopping the script would leave a run half drawn. */
@@ -300,7 +301,7 @@
 .tr-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem clamp(2rem, 5vw, 5rem); scroll-margin-top: 1.5rem; }
 .stHtml section > .tr-row { margin-top: 1.75rem; }
 .tr-row:focus { outline: none; }
-.tr-row:target .tr-claim > span { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: .125rem; text-underline-offset: .2em; }
+.tr-row:is(:target, .tr-here) .tr-claim > span { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: .125rem; text-underline-offset: .2em; }
 .stHtml .tr-claim { font: 400 var(--lead)/1.5 var(--reading); max-width: 36em; }
 .stHtml .tr-cite { display: inline-block; font: 540 .72em/1.3 var(--sans); color: var(--muted); text-decoration: none; padding: .15em .35em; border-radius: 9rem; }
 .stHtml a.tr-cite:hover { background: var(--surface-2); color: var(--ink); }
