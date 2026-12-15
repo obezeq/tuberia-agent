@@ -57,7 +57,7 @@ speaker is right, or that the summary is.
 - The library holds summaries, short quotes, times and links. It has no video, audio or transcript.
 - Videos, titles and quoted words belong to their creators. Quotes are limited to 3 per video and 200 characters.
 - Two videos were left out for editorial reasons.
-- To ask for an entry to be removed, send a private report. [data.md](data.md) has the link and the details.
+- To ask for an entry to be removed, send a private report. [Data](data.md) has the link and the details.
 - The library names public people and reports their opinions. A brief must say who said something, and must not turn an
   opinion into a fact. The agent is told to do so, and the person has to check it.
 

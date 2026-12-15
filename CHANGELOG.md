@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Documentation: the README opens with what the project is and where each course requirement is; every diagram has a text alternative; abbreviations are spelled out; tables have headers; links name their target; and the cover plays twice, then stops on the finished picture.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

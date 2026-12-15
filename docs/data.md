@@ -7,7 +7,7 @@ This page follows the idea of a datasheet: what is inside, what was left out and
 
 ## At a glance
 
-| | |
+| Item | Value |
 |---|---|
 | Videos | 12 public YouTube videos, 43,389 seconds in total (about 12 h 3 min) |
 | Channels | 9 |
@@ -39,6 +39,8 @@ Chunks by kind: 412 section, 77 takeaway, 51 chapter, 35 quote, 18 open question
 
 ```mermaid
 flowchart LR
+    accTitle: How the snapshot is built
+    accDescr: export_bronze copies only the allowed fields of the summary files, which are not in this repository, into bronze: one JSON file for each of the 12 videos. build_silver validates them, splits them by citation and removes repeats, which gives 12 videos and 580 passages. build_gold applies the size limit and adds deep links, which gives 605 chunks, and the embedder turns them into 605 vectors of 384 numbers. check_quality reads all four with DuckDB. With no defects it writes manifest.json with the counts and sha256 hashes. With any defect the build stops.
     S["Summary files<br/>(not in this repository)"] -->|"export_bronze<br/>allowlist"| B["Bronze<br/>data/bronze/*.json<br/>12 videos"]
     B -->|"build_silver<br/>validate, split by citation, remove repeats"| V["Silver<br/>videos.parquet: 12<br/>passages.parquet: 580"]
     V -->|"build_gold<br/>size limit, deep links"| C["Gold<br/>chunks.parquet: 605"]
@@ -104,7 +106,7 @@ These were the options:
 
 The limit is in characters so that chunks can be rebuilt without downloading the model. `build_gold` counts real
 tokens and fails if any input is over the model's limit. The effect of
-the chunk size on search has not been measured. [evaluation.md](evaluation.md) measures search with this size.
+the chunk size on search has not been measured. [Evaluation](evaluation.md) measures search with this size.
 
 ## Quality checks
 

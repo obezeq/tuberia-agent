@@ -15,10 +15,10 @@ person opens the evidence and approves or rejects the draft. The agent has no to
 | The assignment asks for | Where it is |
 |---|---|
 | A company and a task that saves time | Section 1 |
-| Search in company documents (RAG [3]) | Sections 2 and 5 |
+| Search in company documents (retrieval-augmented generation, RAG [3]) | Sections 2 and 5 |
 | An autonomous action | `save_brief` writes the checked draft to `var/briefs/`. Sections 4 and 5 |
 | Traces in an observability platform | Langfuse. Sections 5 and 7 |
-| Use of NLP, and why it is useful here | Sections 2 and 3 |
+| Use of natural language processing (NLP), and why it is useful here | Sections 2 and 3 |
 | Architecture diagram and technical details | Section 5 |
 | Decisions that stay with a person | Section 6 |
 | An interface | Section 5 |
@@ -31,7 +31,7 @@ new video, with links to the moments where things are said.
 | Existed before this project | New in this project |
 |---|---|
 | The TuberIA product and its summaries | The agent, its 14 tools, its limits and its instructions |
-| The interface TuberIA offers to other programs (an MCP contract) | A fixed copy of 12 summaries, served through the same contract |
+| The interface TuberIA offers to other programs (a Model Context Protocol, or MCP, contract) | A fixed copy of 12 summaries, served through the same contract |
 | 45 of the 85 search questions used for testing | The claim check, the review and confirmation steps, traces, web page, 40 search questions, 25 agent tasks, 24 requests, 31 labelled claims |
 
 **The task, and who saves time.** Take a customer of TuberIA who writes a weekly note for their team. On Monday they must
@@ -43,7 +43,7 @@ explain what several people say about letting AI agents work without supervision
 | Read them, take notes, and write down where each thing was said | It reads the relevant ones, and every claim arrives with its link to the second |
 | Compare the positions and write the text | It writes a draft with the positions side by side |
 | Go back to check that the text does not say more than the source | Each claim was already checked against its evidence |
-| | **The person reads the draft, opens the doubtful moments, and approves or rejects** |
+| Decide | **The person reads the draft, opens the doubtful moments, and approves or rejects** |
 
 Searching, reading, writing and checking text is the slow part, and the agent usually does it in 10 to 30 seconds,
 and sometimes in a minute. Deciding stays with the person. The total time saved, review included, has not been measured.
@@ -51,7 +51,7 @@ and sometimes in a minute. Deciding stays with the person. The total time saved,
 **Why these are company documents.** The summaries *are* TuberIA's product: the company writes and stores them,
 and access to them is what its plans offer. They are its knowledge base, as manuals or support tickets are for another
 company, and its customers are the users of this agent. The bundled copy has 12 of them, from 9 channels, in English. They
-come from the set that TuberIA used to evaluate its summaries, so the topics are mixed. There are no transcripts ([data.md](data.md)). The same design would work for any
+come from the set that TuberIA used to evaluate its summaries, so the topics are mixed. There are no transcripts ([Data](data.md)). The same design would work for any
 company with recorded meetings, training or support calls.
 
 **What a person can ask.** The demo is the fixed copy. An account is the person's own TuberIA.
@@ -62,7 +62,7 @@ company with recorded meetings, training or support calls.
 | "Which channels?", "what is new?", one summary, "where do they say it?" | A list taken from the library by code | No |
 | "Quick answer: ..." | The answer of TuberIA, marked as not checked by this agent | Yes |
 | "Follow @channel", "summarize this link" | A proposal. The person confirms or cancels | Yes |
-| "Unfollow", "cancel my plan" | An explanation: that is done in TuberIA itself | |
+| "Unfollow", "cancel my plan" | An explanation: that is done in TuberIA itself | Not possible here, with or without an account |
 
 ## 2. Where natural language processing is used
 
@@ -151,6 +151,8 @@ The agent never makes the change. Code outside it sends what was confirmed, once
 
 ```mermaid
 flowchart LR
+    accTitle: Architecture of the agent, and who decides each step
+    accDescr: A person asks. The agent model picks a tool, and searches and reads through the evidence list and the MCP client, which reaches the bundled copy of 12 summaries or, optionally, a TuberIA account. A draft goes to the code rules, then to the judge model, then to the 0.80 threshold. Claims to repair go back to the agent. When all pass, the draft is saved as a file, and a person approves or rejects it. The show_ tools return a list, a summary or moments. The propose_ tools make a proposal with addresses from the request only. A person confirms or cancels it, and a confirmed change is sent once to the account. Every agent step, the judge and the person's decision go to Langfuse traces.
     ASK(["Person asks"]) --> AGENT{{"Agent model<br/>picks a tool, searches,<br/>writes, repairs"}}
     AGENT -->|"draft"| RULES["Code rules<br/>real ids, valid moments"]
     RULES --> JUDGE{{"Judge model<br/>label and confidence"}}
@@ -180,7 +182,7 @@ flowchart LR
     class SNAP,LIVE,DRAFT,TRACE store
 ```
 
-Orange: a model decides. Blue: code decides. Green: a person decides. Grey: stored data. Around the agent, a run loop in
+Hexagons, in orange: a model decides. Rectangles, in blue: code decides. Rounded ends, in green: a person decides. Cylinders, in grey: stored data. Around the agent, a run loop in
 code sets the limits and decides how the run ended.
 
 | Part | Choice |
@@ -192,7 +194,7 @@ code sets the limits and decides how the run ended.
 | Tools for a brief | `search_library`, `get_summary`, `list_recent`, `check_brief`, `save_brief`, and `read_file` for its own instructions only |
 | Tools that end a request | `show_channels`, `show_latest`, `show_summary`, `show_moments`, `ask_tuberia`, `propose_follow`, `propose_summary`, `explain_limit` |
 | Data source | Only TuberIA summaries, through MCP. No web search. If the library has no answer, the brief says so |
-| Observability | Langfuse, when its keys are set: one trace per run of the demo, with every model call, tool, verdict and cost, and the person's decision ([details](observability.md)) |
+| Observability | Langfuse, when its keys are set: one trace per run of the demo, with every model call, tool, verdict and cost, and the person's decision ([Observability](observability.md) has the details) |
 | Interface and code | Streamlit, prepared for Streamlit Community Cloud. Python 3.12, strict types, tests without network or keys |
 
 **Why these models.**
@@ -223,7 +225,7 @@ The brief marks in red the moments it cites, and puts the evidence beside each c
 Added on 14 December 2026. A visitor can also paste a TuberIA key, and the agent then works on that person's library. There it
 can **propose** to follow a channel or to summarize a video. Code outside the agent sends the change, once, and only after the
 person confirms it. This was tested only against a local server with invented accounts, never with the real service. These
-changes are off by default in the code, and on in the live app. More in [architecture.md](architecture.md).
+changes are off by default in the code, and on in the live app. More in [Architecture](architecture.md).
 
 ## 6. What stays with a person
 
@@ -273,7 +275,7 @@ agent deleted the fact instead of citing the right passage. In other runs it cit
 
 Merging did **not** beat search by meaning. It is kept because the agent still finds something when one search fails.
 With 12 videos, finding the video is easy. Finding the exact moment is much harder, and for 9 of the 52 questions no
-passage is near enough, so the best possible score is 0.83. Intervals and method are in [evaluation.md](evaluation.md).
+passage is near enough, so the best possible score is 0.83. Intervals and method are in [Evaluation](evaluation.md).
 
 ### Kind of answer
 
@@ -315,7 +317,7 @@ the agent, and measure again.
 
 The first column is on the tasks that showed the defects, so it proves that they are gone and little more. The second is
 the fairer test: ten tasks written after the first fixes and committed before they were run. Two rounds in between, in
-[evaluation.md](evaluation.md), showed two more defects. The agent sometimes stopped with a sentence instead of a result, so code now asks it once to finish. And one
+[Evaluation](evaluation.md), showed two more defects. The agent sometimes stopped with a sentence instead of a result, so code now asks it once to finish. And one
 claim that the judge was not sure about could cost the whole brief, so before the last check the agent is told to delete
 it. Two held-out tasks were read to understand this, so they are not fully unseen any more. One attempt more or less is
 chance. Two details changed after the final runs of these tasks: a quick answer is refused once library text was read, and a second
@@ -363,4 +365,4 @@ the two ways into the app, and approved each version. The agent itself uses the 
 8. Laban et al., [SummaC](https://arxiv.org/abs/2111.09525), 2021. Entailment used to find errors in summaries.
 9. TypeSafe, [Confidence](https://docs.typesafe.ai/confidence.md). How Jev turns probabilities into confidence.
 
-See also [responsible-ai.md](responsible-ai.md).
+See also [Responsible use](responsible-ai.md).

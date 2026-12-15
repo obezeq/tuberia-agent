@@ -6,6 +6,8 @@ One agent, one skill, 14 tools, and a boundary: the model proposes, code decides
 
 ```mermaid
 flowchart LR
+    accTitle: Context of TuberIA Research
+    accDescr: A person sends a request and a decision to the web app or the command line. The app reads the snapshot of 12 summaries over MCP inside the process, and, optionally, a TuberIA server over MCP and HTTP with a visitor's key. It calls OpenRouter for the chat model and the judge, sends traces to Langfuse when that is configured, and writes one JSON file per brief to var/briefs, never for a visitor's account.
     person(["Person"]) -->|"request, decision"| app["TuberIA Research<br/>web app or command line"]
     app -->|"MCP, inside the process"| snap[("Snapshot<br/>12 summaries in data/")]
     app -.->|"MCP over HTTP, with the<br/>key of a visitor, optional"| live["TuberIA server"]
@@ -14,12 +16,14 @@ flowchart LR
     app -->|"one JSON file per brief,<br/>never for a visitor's account"| files[("var/briefs")]
 ```
 
-Dashed lines are off until their keys are set. The request, the passages the agent reads and the claims leave the machine for OpenRouter, and for Langfuse when tracing is on and the run is on the bundled summaries. On a connected account, searches, quick questions and confirmed changes go to the TuberIA server. The search model runs locally.
+MCP is the Model Context Protocol, the interface TuberIA offers to other programs. Dashed lines are off until their keys are set. The request, the passages the agent reads and the claims leave the machine for OpenRouter, and for Langfuse when tracing is on and the run is on the bundled summaries. On a connected account, searches, quick questions and confirmed changes go to the TuberIA server. The search model runs locally.
 
 ## Layers
 
 ```mermaid
 flowchart TD
+    accTitle: Layers of the code
+    accDescr: streamlit_app.py and cli.py call bootstrap.py, which connects the adapters, the agent and the desk in actions/confirmations.py. The agent uses research and actions/addresses.py. The adapters use research. Research and the desk depend on ports.py, and ports.py depends on the domain. Imports point down, never up.
     entry["streamlit_app.py and cli.py"] --> boot["bootstrap.py<br/>chooses and connects the concrete classes"]
     boot --> adapters["Adapters<br/>library, judges, storage, observability, ui"]
     boot --> agent["agent<br/>tools, prompt, limits, run loop"]
@@ -51,7 +55,7 @@ flowchart TD
 
 ## Two ways into the web app
 
-| | Demo | Connected |
+| Aspect | Demo | Connected |
 | --- | --- | --- |
 | Library | The 12 bundled summaries | The channels and summaries of the visitor's own TuberIA |
 | What opens it | A code from the settings. Without one it is closed | A TuberIA key that the visitor pastes |
@@ -64,6 +68,8 @@ The chat model and the judge client are built once and used by every agent. They
 
 ```mermaid
 flowchart LR
+    accTitle: What belongs to one browser session
+    accDescr: A pasted key opens an Account, one per browser session. The Account uses the Connector, one per process, which holds no visitor. The Connector opens a Connection with its MCP session, agent, desk and briefs in memory. The Connection reaches the TuberIA server at the address from the settings.
     key(["Pasted key"]) --> account["Account<br/>one per browser session"]
     account --> connector["Connector<br/>one per process, holds no visitor"]
     connector --> connection["Connection<br/>MCP session, agent, desk, briefs in memory"]
@@ -84,7 +90,7 @@ The page knows none of this: it receives an `App` with a door for the demo, an a
 
 ## How a request ends
 
-The model reads the request and chooses a tool. The rule is in the system prompt and in the description of each tool: when to use it, and which tool is its neighbour. No separate step sorts the request, and a tool that fails lets the model try another. The evidence for this choice is in [0012](decisions/0012-one-agent-and-one-skill.md).
+The model reads the request and chooses a tool. The rule is in the system prompt and in the description of each tool: when to use it, and which tool is its neighbour. No separate step sorts the request, and a tool that fails lets the model try another. The evidence for this choice is in [decision 0012](decisions/0012-one-agent-and-one-skill.md).
 
 | The request | Tool | What the person sees |
 | --- | --- | --- |
@@ -102,6 +108,8 @@ Except for a brief, the first answer ends the run: the run loop stops before the
 
 ```mermaid
 sequenceDiagram
+    accTitle: A run that writes a brief
+    accDescr: The person sends a question to the run loop. The run loop reads the channels from the library and gives the agent model the question, the channels and the language. The model reads the research-brief skill, then searches and reads summaries until it has enough or reaches a limit, and gets numbered evidence back. Up to 3 times, it sends a draft to check_brief. Code checks ids, times and quotes, the judge gives each claim a label and a confidence, and the model gets a pass or the claims to repair. The model saves the draft by its id, the run loop returns the outcome and the brief, and the person approves or rejects it.
     actor P as Person
     participant R as Run loop
     participant M as Agent model
@@ -180,6 +188,8 @@ The agent can only propose. The change happens later, in another object, after a
 
 ```mermaid
 sequenceDiagram
+    accTitle: A change to an account
+    accDescr: The person asks the page to follow two channels. The agent run lists the addresses in the request, the model calls propose_follow, and code accepts only addresses from that list. The run ends with a proposal, and the page shows the addresses, the cost and what follows. On Cancel, the desk sends nothing. On Confirm, the desk sends follow_channel once for each channel, one after the other. When an answer is not clear, it reads list_followed_channels, which shows the channel or leaves the result unknown. The page then shows what happened to each channel.
     actor P as Person
     participant W as Page
     participant A as Agent run
@@ -220,7 +230,7 @@ sequenceDiagram
 - **A limit stops the rest.** After an error that the next channel would also meet, such as a plan limit, the others are marked as not tried.
 - **New summaries.** TuberIA may hold the answer up to 25 seconds. If the summary is not ready, the page looks again by itself for about 4 minutes, and later the person asks with "Check again". The video is never sent a second time. Before a proposal, `propose_summary` looks for an existing summary and shows that one instead, at no cost.
 
-Why it works this way: [0010](decisions/0010-proposals-confirmed-outside-the-agent.md) and [0011](decisions/0011-a-change-is-sent-once-and-read-back.md).
+Why it works this way: [decision 0010](decisions/0010-proposals-confirmed-outside-the-agent.md) and [decision 0011](decisions/0011-a-change-is-sent-once-and-read-back.md).
 
 ## The evidence ledger
 
@@ -302,7 +312,7 @@ The code uses eight tools of the TuberIA [MCP](https://modelcontextprotocol.io) 
 | `follow_channel` | Only the desk, after Confirm | `channels:write` |
 | `summarize_video` | Only the desk, after Confirm | `summaries:create` |
 
-| | Snapshot | Live |
+| Aspect | Snapshot | Live |
 | --- | --- | --- |
 | Server | In the same process, over `data/` | A TuberIA server, over HTTP with a key |
 | Turn it on | Default | Command line: set `TUBERIA_API_KEY`. Web app: the visitor pastes a key |

@@ -12,5 +12,6 @@ Start with the [README](../README.md) in the root of the repository. It says wha
 | [Observability](observability.md) | Record runs in Langfuse, read a trace and share one |
 | [Responsible use](responsible-ai.md) | Know what the agent may do, how it can be wrong and when not to use it |
 | [Project report](project-report.md) | Read the university report: the task, the language processing and the results |
+| [Assets](assets/README.md) | Know where the cover and the screenshots come from, and how to make them again |
 
-To change the code, read [Contributing](../CONTRIBUTING.md). To report a vulnerability, read the [security policy](../SECURITY.md).
+To change the code, read [Contributing](../CONTRIBUTING.md) and the [code of conduct](../CODE_OF_CONDUCT.md). To report a vulnerability, read the [security policy](../SECURITY.md). For help, read [Support](../SUPPORT.md). The [changelog](../CHANGELOG.md) lists what changed, and [NOTICE](../NOTICE.md) says what the license does not cover.
