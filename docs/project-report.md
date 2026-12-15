@@ -1,7 +1,7 @@
 # TuberIA Research: project report
 
 Course project, option A (individual): an agent for a company and a concrete task. Written on 13 December 2026 and
-updated on 14 December.
+updated on 15 December.
 
 **In one paragraph.** Someone who follows many YouTube channels has to prepare a topic for other people. They ask this
 agent. It searches the company's library of video summaries, reads the ones it needs and writes a short brief in which
@@ -210,8 +210,8 @@ The brief marks in red the moments it cites, and puts the evidence beside each c
 
 Added on 14 December 2026. A visitor can also paste a TuberIA key, and the agent then works on that person's library. There it
 can **propose** to follow a channel or to summarize a video. Code outside the agent sends the change, once, and only after the
-person confirms it. This was tested only against a local server with invented accounts, never with the real service, so these
-changes are switched off by default. More in [architecture.md](architecture.md).
+person confirms it. This was tested only against a local server with invented accounts, never with the real service. These
+changes are off by default in the code, and on in the live app. More in [architecture.md](architecture.md).
 
 ## 6. What stays with a person
 
@@ -307,8 +307,8 @@ the fairer test: ten tasks written after the first fixes and committed before th
 claim that the judge was not sure about could cost the whole brief, so before the last check the agent is told to delete
 it. Two held-out tasks were read to understand this, so they are not fully unseen any more. One attempt more or less is
 chance. Two details changed after the final runs of these tasks: a quick answer is refused once library text was read, and a second
-answer in the same turn is named as not done. No recorded run reached either case. Later, the list of moments stopped showing
-videos that do not name the topic. That changes the list, not which tool the agent chooses.
+answer in the same turn is named as not done. No recorded run reached either case. Later, the list of moments kept only the videos that name
+the topic, and when none does it says so and shows at most two near videos. That changes the list, not which tool the agent chooses.
 
 ## 9. Limits
 

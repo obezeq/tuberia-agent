@@ -87,7 +87,7 @@ With that key nothing in the account can change. A visitor who also wants to fol
 **All of this has been tested only against a local server with invented accounts.** Before you announce it, try one real account yourself, in this order:
 
 1. With a read-only key, ask which channels you follow and compare the number with TuberIA.
-2. With the same key, confirm a follow. It must be refused, name `channels:write` and change nothing.
+2. With the same key, confirm a follow. It must be refused, name the permission "Follow and unfollow channels" and change nothing.
 3. With a key that can write, follow one channel, press Confirm twice, and look in TuberIA: it must be there once.
 4. Summarize one short video that you want, and compare the credits before and after.
 5. Delete both keys in TuberIA.

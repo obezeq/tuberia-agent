@@ -27,7 +27,7 @@ Dependencies point inwards. An inner layer never imports an outer one.
 | `src/tuberia_agent/library/` | MCP client, quick answers and changes of an account (`account.py`), and the MCP server over the bundled snapshot |
 | `src/tuberia_agent/judges/`, `storage/`, `observability/` | Adapters: claim judges, brief stores, Langfuse |
 | `src/tuberia_agent/data/` | Bronze, silver and gold layers of the snapshot |
-| `src/tuberia_agent/evals/` | Retrieval, judge and agent evaluation |
+| `src/tuberia_agent/evals/` | Retrieval, judge, agent and routing evaluation |
 | `src/tuberia_agent/connection.py` | The account of one visitor: its library, its agent and its desk. Forgets all of it on disconnect |
 | `src/tuberia_agent/budget.py` | The runs allowed in a day, for each key and for the whole web app |
 | `src/tuberia_agent/bootstrap.py` | The composition root: the only module that picks concrete classes |

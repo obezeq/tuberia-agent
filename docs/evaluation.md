@@ -5,7 +5,7 @@ Four questions, each with its own data and its own command:
 | Question | Data | Status |
 |---|---|---|
 | Does search find the right video and the right moment? | [`retrieval.json`](../data/evals/retrieval.json), 85 questions | **Measured**, results below |
-| Does the agent do what a task asks? | [`tasks.json`](../data/evals/tasks.json), 15 tasks, and [`tasks-held_out.json`](../data/evals/tasks-held_out.json), 10 more | **Measured**, 26 of 30 before and 30 of 30 after fixes, 19 of 20 on the tasks held out |
+| Does the agent do what a task asks? | [`tasks.json`](../data/evals/tasks.json), 15 tasks, and [`tasks-held_out.json`](../data/evals/tasks-held_out.json), 10 more | **Measured**, 26 of 30 before the fixes, then 30 of 30 and 19 of 20 held out in the first complete version, and 30 of 30 and 20 of 20 in the final version |
 | Does each request get the right kind of answer? | [`routing.json`](../data/evals/routing.json) and [`routing-held_out.json`](../data/evals/routing-held_out.json), 24 requests | **Measured**, 24 of 24 attempts on the held-out half |
 | Can the judge be trusted, and with which threshold? | [`claims.json`](../data/evals/claims.json), 31 labelled pairs | **Measured**, no wrong claim accepted at any threshold tried |
 
@@ -163,7 +163,7 @@ adds lists, quick answers and proposals. Version 4 fixes two defects that the ea
 
 | Version | 15 tasks | 10 held-out tasks |
 |---|---|---|
-| 1. First release | 30 of 30 | 19 of 20 |
+| 1. First complete version | 30 of 30 | 19 of 20 |
 | 2. Connect an account | 30 of 30 | 18 of 20 |
 | 3. Lists and proposals | 28 of 30 | 19 of 20 |
 | 4. Two fixes | 30 of 30 | 20 of 20 |
@@ -174,7 +174,7 @@ The two defects, read from the traces:
 - **One claim cost the whole brief** (both attempts of the Eastern Roman Empire task in version 3, and one held-out task). The
   judge called the claim supported, but below the 0.80 threshold, and the agent rewrote it until no checks were left. Before
   the last check it is now told to delete the claims that still fail. The threshold did not change. That task then passed 6 of 6
-  more attempts, and briefs kept their length: 4.2 claims on average, against 4.3 in the first release.
+  more attempts, and briefs kept their length: 4.2 claims on average, against 4.3 in the first complete version.
 
 Two held-out tasks (marathon and Jared Diamond's careers) were read to understand these defects, so they no longer count as
 fully unseen. With this many attempts, one run more or less between versions is chance.
@@ -244,8 +244,8 @@ and 8 in the demo. The account is invented and records what is asked of it. One 
 ### Results
 
 Every request twice, on 14 December 2026. Nothing was adjusted between the two halves. The whole set ran again on the last
-version of the code, with the same result, and those are the files kept. After that, the list of moments stopped showing videos
-that do not name the topic. The choice of tool did not change.
+version of the code, with the same result, and those are the files kept. After that, the list of moments shows only the videos that name the topic, and when none does it says so and shows at most two
+near videos. The choice of tool did not change.
 
 | | With an account | Demo |
 |---|---|---|
