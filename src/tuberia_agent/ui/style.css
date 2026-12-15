@@ -46,8 +46,9 @@
 [data-testid="stMainBlockContainer"] { padding: 0; max-width: none; }
 [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"],
 [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"] { gap: 0; }
-[data-testid="stHeader"] { background: none; pointer-events: none; }
-[data-testid="stHeader"] button { pointer-events: auto; }
+/* The bar of the host lies over the whole top, also over the logo. Only its own controls take a click. */
+[data-testid="stHeader"], [data-testid="stHeader"] * { background: none; pointer-events: none; }
+[data-testid="stHeader"] :is(button, a, [role="button"]) { pointer-events: auto; }
 [data-testid="stMain"] { scroll-padding-top: 1.5rem; }
 /* The page shows its own progress, and stopping the script would leave a run half drawn. */
 [data-testid="stStatusWidget"] { display: none; }
