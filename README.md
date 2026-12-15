@@ -86,7 +86,15 @@ flowchart LR
 - **Code** keeps the list of passages, runs the check, limits the run and decides how it ended. The judge is a second model, [Jev](https://openrouter.ai/typesafe/jev-1.14), which only labels a claim as supported, partly supported or unsupported. If it fails or does not answer, the claim does not pass.
 - **A person** makes the final decision. The agent has no tool that approves a brief, and none that changes an account.
 
-[Architecture](docs/architecture.md) explains each part, and the [decision records](docs/decisions/README.md) say why it is built this way.
+| Part | Choice |
+| --- | --- |
+| Agent | `openai/gpt-6-luna` through OpenRouter, on [Deep Agents](https://github.com/langchain-ai/deepagents) and LangGraph |
+| Judge | [`typesafe/jev-1.14`](https://openrouter.ai/typesafe/jev-1.14), a decision model. A claim passes with `supported` and confidence of at least 0.80 |
+| Search | BM25 by words and `paraphrase-multilingual-MiniLM-L12-v2` by meaning, on the local processor, merged by reciprocal rank fusion |
+| Traces | Langfuse |
+| Interface | Streamlit |
+
+[Architecture](docs/architecture.md) explains each part, the [project report](docs/project-report.md#5-architecture-and-technical-details) why these models, and the [decision records](docs/decisions/README.md) why it is built this way.
 
 ## Quick start
 

@@ -134,7 +134,7 @@ Many runs do follow the same order (search, read, write, check, save), and the f
 calls, 24 tool calls and 3 checks. A lookup needs none of this, and usually ends after one model call.
 
 **One agent, not several.** The model routes the request by choosing a tool. A separate model call to sort requests
-would add a step to every brief. The method for a brief is the only skill, a text that the agent reads when it needs it
+would add a step to every brief. The method for a brief is the only skill, `research-brief`, a text that the agent reads when it needs it
 ([decision 0012](decisions/0012-one-agent-and-one-skill.md)).
 
 **Against a question-and-answer chat.** A chat answers one message and waits. This agent receives a goal, works
@@ -194,6 +194,18 @@ code sets the limits and decides how the run ended.
 | Data source | Only TuberIA summaries, through MCP. No web search. If the library has no answer, the brief says so |
 | Observability | Langfuse, when its keys are set: one trace per run of the demo, with every model call, tool, verdict and cost, and the person's decision ([details](observability.md)) |
 | Interface and code | Streamlit, prepared for Streamlit Community Cloud. Python 3.12, strict types, tests without network or keys |
+
+**Why these models.**
+
+- **Agent:** cheap (about $0.002 a brief), fast, reliable at calling tools, and available through OpenRouter, the key of the course.
+  Low reasoning effort was enough for the 25 tasks.
+- **Judge:** a decision model returns the probability of each label instead of text, so a threshold can be set and measured
+  (section 7). It is the kind of model the course suggests for reviewing answers, and one call costs a fraction of a chat model's.
+- **Embeddings:** small, free and run on the server itself, so no text leaves it for a search. It is multilingual, so a question
+  in Spanish finds summaries in English, and it fits in the memory of the free host.
+
+Each was measured where it is used (section 7). None was compared with another model: not the agent, not the embeddings, and not
+the judge against a chat model. That comparison is a next step.
 
 ### The interface
 
@@ -313,7 +325,10 @@ the topic, and when none does it says so and shows at most two near videos. That
 ## 9. Limits
 
 - **A summary is not the video.** AI wrote the summaries, AI writes the brief and AI checks it, so a claim can match a summary
-  that is wrong. That is why every claim opens the video at its moment, and why a person decides.
+  that is wrong. That is why every claim opens the video at its moment, and why a person decides. The agent works on summaries,
+  not transcripts, by choice: the summaries are what the company publishes, they carry the exact second, and the demo library
+  can ship in a public repository, while a transcript is the creator's own words. TuberIA itself already searches and cites
+  transcripts inside its app.
 - **The judge is Jev, and one demo question is about Jev.** It only compares sentences with their evidence, but it is worth knowing.
 - **Only claims are judged.** No judge reads the title, the headings or the list of what was not found.
 - **Supported does not mean useful.** Nothing automatic says whether the brief answers the question well.
@@ -333,6 +348,8 @@ the two ways into the app, and approved each version. The agent itself uses the 
 1. One session with a real account: look things up, follow one channel, summarize one short video, compare the credits.
 2. Labels from a second person, and a larger set of claims that cite two sources.
 3. The comparison with one long prompt, and the time saved, review included.
+4. Check each claim against what is said at that minute of the video, not only against the summary.
+5. Compare other models for the agent, the judge and the embeddings on the same tasks.
 
 ## Sources
 
