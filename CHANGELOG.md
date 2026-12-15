@@ -36,6 +36,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- While an account is connected, the top bar says so on every page, with Disconnect beside it. Before, Disconnect was only on the page that asks. After it, the page says that the key is forgotten here and how to delete it in TuberIA.
 - The logo goes back to the start page, without losing the code, the connection or the runs.
 - The steps to connect an account name the permissions as the settings page of TuberIA shows them.
 - A browser session allows 6 requests instead of 3, and the page says how to continue when they are used.

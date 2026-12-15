@@ -67,6 +67,8 @@ _LOGO = (
     '<div class="tr-bar"><p class="tr-logo" translate="no"><i aria-hidden="true"></i>'
     "<strong>TuberIA</strong> <span>Research</span></p></div>"
 )
+_CONNECTED = '<p class="tr-account"><i aria-hidden="true"></i>Connected to your TuberIA</p>'
+"""Beside the logo on every page while a key is in use, so the way out is always in reach."""
 HOME = "TuberIA Research, start page"
 
 _log = logging.getLogger(__name__)
@@ -86,8 +88,10 @@ def render_page(app: App) -> None:
             "and times, the briefs and the verdicts are scripted. The videos and the passages are real. A "
             "request without a script of its own gets the brief about supervision.</p>"
         )
+    connected = bool(app.account and app.account().connection)
     bar = st.empty()
-    bar.html(_LOGO)
+    # A picture first. The buttons come only when nothing runs: touching one during a run would stop it.
+    bar.html(f'<div class="tr-masthead">{_LOGO}{_CONNECTED if connected else ""}</div>')
     view = st.empty()
     account = app.account() if app.account else None
     if account and session.offered is not None:
@@ -98,6 +102,7 @@ def render_page(app: App) -> None:
     space = current_space(app, session)
     if session.pending is not None:
         asked, session.pending = session.pending, None
+        session.disconnected = False
         session.question = asked.question
         # An account can be gone by now, and its question must not reach the demo, which may be traced.
         if space and space.id == asked.space and _may_start(app, session, space):
@@ -111,9 +116,14 @@ def render_page(app: App) -> None:
         _confirming(app, item)
         return
     # Only now: during a run or a change, touching a button would restart the script.
-    with bar.container(), st.container(key="logo"):
-        st.html(_LOGO)
-        st.button(HOME, key="home", on_click=_go_home, args=(session,))
+    with bar.container(), st.container(key="masthead"):
+        with st.container(key="logo"):
+            st.html(_LOGO)
+            st.button(HOME, key="home", on_click=_go_home, args=(session,))
+        if connected:
+            with st.container(key="account"):
+                st.html(_CONNECTED)
+                disconnect_button(app, session)
     with view.container():
         if account and session.connecting:
             connect_view(app, session, account)
@@ -156,9 +166,7 @@ def _show_library(app: App, session: Session, space: Space | None) -> None:
             return
         with st.container(key="library-top", horizontal=True, vertical_alignment="top"):
             top = st.empty()
-            if space and space.connection:
-                disconnect_button(app, session)
-            elif space and app.account:
+            if space and app.account and not space.connection:
                 connect_button(session, key="connect-quiet", kind="tertiary")
         bars = st.empty()
         if not session.library_shown:
@@ -195,6 +203,12 @@ def _ask(app: App, session: Session, space: Space | None) -> None:
                 _notice(
                     "The run stopped because of an error, and nothing came back.",
                     "Your request is still here, so you can send it again." if session.runs_left else "",
+                )
+            if session.disconnected:
+                _notice(
+                    "Disconnected. This page no longer holds your key.",
+                    "To stop the key working anywhere, delete it in TuberIA, under Settings, Developer.",
+                    kind="plain",
                 )
             if session.connected and not (space and space.connection):
                 _notice(
