@@ -6,10 +6,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Changed
-
-- Documentation: the README opens with what the project is and where each course requirement is; every diagram has a text alternative; abbreviations are spelled out; tables have headers; links name their target.
-
 ## [0.1.0] - 2026-12-15
 
 ### Added
@@ -42,6 +38,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Documentation: the README opens with what the project is and where each course requirement is; every diagram has a text alternative; abbreviations are spelled out; tables have headers; links name their target.
 - While an account is connected, the top bar says so on every page, with Disconnect beside it. Before, Disconnect was only on the page that asks. After it, the page says that the key is forgotten here and how to delete it in TuberIA.
 - The logo goes back to the start page, without losing the code, the connection or the runs.
 - The steps to connect an account name the permissions as the settings page of TuberIA shows them.
