@@ -2,7 +2,7 @@
 
 The web app runs on [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud), which is free and needs no container. A laptop is the fallback.
 
-**Status on 13 December 2026:** not deployed yet. The steps follow the host's documentation, and the app was started locally. Correct this page after the first deployment.
+**Status on 15 December 2026:** deployed at [https://tuberia-research.streamlit.app](https://tuberia-research.streamlit.app), from `main`, with Python 3.12. The demo asks for a code, and changes to a connected account are on. Checked in a browser at 1440 and 390 px: the code screen, a wrong code, the connection page and the logo.
 
 ## Keys you need
 
