@@ -10,13 +10,13 @@
 [![Python 3.12 or 3.13](https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB)](pyproject.toml)
 [![Code license: MIT](https://img.shields.io/badge/code%20license-MIT-555555)](LICENSE)
 
-**TuberIA Research** is the app. This repository, `tuberia-agent`, is the agent behind it.
+**TuberIA Research** is an AI agent that answers questions from a library of YouTube video summaries. It writes a short brief, checks each claim against the passages it cites, and leaves the brief for a person to approve or reject. It also looks things up, and it can propose a change to your TuberIA account, which happens only if you confirm it.
 
-An agent that researches a library of video summaries, checks each claim it writes against the passages it cites, and leaves a brief that a person approves or rejects. It also looks things up, and it can propose a change to your TuberIA account, which happens only if you confirm it.
+[TuberIA](#relation-to-tuberia) is the author's earlier product, which summarizes YouTube videos. This repository, `tuberia-agent`, is the agent behind the app. It is a university project.
 
-**Try it:** [https://tuberia-research.streamlit.app](https://tuberia-research.streamlit.app). The demo opens with a code from the author. Without one, you can connect your own TuberIA.
+**Try it:** [TuberIA Research, live on Streamlit](https://tuberia-research.streamlit.app). The demo opens with a code from the author. Without one, you can connect your own TuberIA.
 
-See it work: public traces of [a comparison](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/bb14a489f5737d8e047527ca37c5ae90), [a report in Spanish](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/76d53173edfbca7e52a9904e39e2e389) and [a search for moments](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/94671851bacdb967b7e3b833843d68dd). The course document is the [project report](docs/project-report.md).
+See it work: public traces of [a comparison](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/bb14a489f5737d8e047527ca37c5ae90), [a report in Spanish](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/76d53173edfbca7e52a9904e39e2e389) and [a search for moments](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/94671851bacdb967b7e3b833843d68dd). **For the course (option A):** the [project report](docs/project-report.md) maps each requirement to a section: search in company documents (retrieval-augmented generation, RAG), [where natural language processing is used](docs/project-report.md#2-where-natural-language-processing-is-used), the autonomous action (the agent saves the checked draft), the [architecture](docs/project-report.md#5-architecture-and-technical-details) and the [results](docs/project-report.md#7-the-verification-loop-and-the-results).
 
 ![A finished brief: two video timelines with the cited moments in red, and a claim beside its evidence](docs/assets/app-brief.png)
 
@@ -42,11 +42,13 @@ When it is not clear what you want, the agent writes a brief.
 
 A new summary spends credits, following a channel starts a summary for each of its new videos, and neither can be undone from here. A model can misread a request, so it only proposes. The page shows the exact addresses, the cost and what will follow. You press **Confirm** or **Cancel**, and code outside the agent sends that change once. Code also takes every address from your own message, so a sentence inside a video can not choose one.
 
+![A scripted replay of a proposal to follow 2 invented channels: the request, both channel addresses in full, what happens if you confirm, including that each summary uses credits and that it can not be undone here, and the Confirm and Cancel buttons](docs/assets/app-confirm.png)
+
 ## A brief
 
 The agent searches the library, reads the summaries it needs and writes a short brief. Each claim links to the moments of the videos behind it, or to the whole video when it rests on the overview. A claim that its evidence does not support goes back to the agent, and a draft that never passes is not saved.
 
-This is part of a brief from a real run on 13 December 2026, with the first version of the agent. The request was *"Prepárame un informe en español sobre Jev: precio, puntos fuertes y fallos"* (a report in Spanish on Jev, an AI model that makes decisions: price, strengths and failures). It shows 3 of its 9 claims, translated here from Spanish.
+This is part of a brief from a real run on 13 December 2026, with the first complete version of the agent. That run has no public trace. The [traced run](https://cloud.langfuse.com/project/cmxm61y7u0293ad0elx5w6lsz/traces/76d53173edfbca7e52a9904e39e2e389) of the same request is from 14 December, with the final version, and all 8 of its claims passed the first check. The request was *"Prepárame un informe en español sobre Jev: precio, puntos fuertes y fallos"* (a report in Spanish on Jev, an AI model that makes decisions: price, strengths and failures). It shows 3 of its 9 claims, translated here from Spanish.
 
 > **Jev: price, strengths and limitations**<br>
 > Draft, not reviewed
@@ -67,6 +69,8 @@ In that run two claims failed the first check. The agent repaired them and the s
 
 ```mermaid
 flowchart LR
+    accTitle: Who decides what in a run
+    accDescr: A request goes to the model, which decides what kind of answer it needs, what to search and read, what to claim and how to repair a claim. The model and code pass drafts, proposals and what to repair back and forth. Code decides what can be cited, whether each claim passed, what is saved, which addresses are yours and how a run ended. Code gives a person a checked draft or an exact proposal, and the person approves or rejects a brief, or confirms or cancels a change.
     ask(["Request"]) --> model
     model["<b>The model decides</b><br/><br/>what kind of answer it needs<br/>what to search and read<br/>what to claim, citing what<br/>how to repair a claim"]
     code["<b>Code decides</b><br/><br/>what can be cited<br/>whether each claim passed<br/>what is saved<br/>which addresses are yours<br/>how a run ended"]
@@ -91,6 +95,7 @@ flowchart LR
 | Agent | `openai/gpt-6-luna` through OpenRouter, on [Deep Agents](https://github.com/langchain-ai/deepagents) and LangGraph |
 | Judge | [`typesafe/jev-1.14`](https://openrouter.ai/typesafe/jev-1.14), a decision model. A claim passes with `supported` and confidence of at least 0.80 |
 | Search | BM25 by words and `paraphrase-multilingual-MiniLM-L12-v2` by meaning, on the local processor, merged by reciprocal rank fusion |
+| Library | The TuberIA [Model Context Protocol (MCP)](https://modelcontextprotocol.io) contract: a fixed copy of 12 summaries served in the same process, or a person's own account |
 | Traces | Langfuse |
 | Interface | Streamlit |
 
@@ -121,6 +126,8 @@ No key? Look at a scripted replay in the web app. It calls no model, and it can 
 TUBERIA_UI_SCRIPTED=1 uv run streamlit run streamlit_app.py
 ```
 
+To run the offline tests, lint and type checks as CI does: `make setup`, then `make check`. They need no key and no network. [Contributing](CONTRIBUTING.md) has the rest.
+
 ### Command line
 
 | Command | What it does |
@@ -130,7 +137,7 @@ TUBERIA_UI_SCRIPTED=1 uv run streamlit run streamlit_app.py
 | `uv run tuberia-agent library --search "words"` | Shows which library is in use and tries a search. Calls no paid model. The first time, the search model (about 220 MB) is still downloading, so run it again after a minute |
 | `uv run tuberia-agent rebuild` | Rebuilds the search data in `data/` from the source files. Needs no key |
 
-`ask` prints the brief on standard output and everything else on standard error, so `ask "question" > brief.md` keeps only the brief. Saved briefs are in `var/briefs/`. The command line can not follow channels, ask for new summaries or get quick answers, also with a live account: those need the web app.
+`ask` prints the brief on standard output and everything else on standard error, so `ask "question" > brief.md` keeps only the brief. Saved briefs are in `var/briefs/`. The command line can not follow channels, ask for new summaries or get quick answers, even with a live account: those need the web app.
 
 ### Web app
 
@@ -138,7 +145,7 @@ TUBERIA_UI_SCRIPTED=1 uv run streamlit run streamlit_app.py
 DEMO_WITHOUT_CODE=true uv run streamlit run streamlit_app.py
 ```
 
-While the agent works, each step says in plain words what it does, and under it which tool it used, which MCP tools that tool really called, and how long it took. When it ends, each of those lines opens to show what the model sent.
+While the agent works, each step says in plain words what it does, and under it which tool it used, which MCP (Model Context Protocol) tools that tool really called, and how long it took. When it ends, each of those lines opens to show what the model sent.
 
 There are two ways in: the **demo**, which opens with a code (`DEMO_WITHOUT_CODE` skips it on your machine), or **your own TuberIA**, with a key that you paste and that a reload forgets.
 
@@ -158,7 +165,7 @@ Ask, watch the steps, open each claim beside its evidence, then approve or rejec
 
 ## Evaluation
 
-Search was measured on 52 questions over the 12 videos of the library. Each question has a known video and a known moment.
+Search was measured on 52 held-out questions over the 12 videos of the library. 33 more were used only for tuning. Each question has a known video and a known moment.
 
 | Search | Right video first | Right video in the first 5 | Right moment in the first 5 passages |
 | --- | --- | --- | --- |
@@ -191,7 +198,7 @@ understand a defect, so they are not fully unseen any more.
 
 The checks do not say whether a brief is useful: a person has to read it. The judge accepted no wrong claim in 31 labelled
 pairs, which the project wrote and labelled itself. Small sets like these show that known defects are gone, not how often
-the agent is right. Method, intermediate versions and limits are in [docs/evaluation.md](docs/evaluation.md).
+the agent is right. Method, intermediate versions and limits are in [Evaluation](docs/evaluation.md).
 
 ## What it never does
 
@@ -259,5 +266,3 @@ tests/             offline tests: no network, no keys
 ## License and data
 
 The code and documentation are under the [MIT License](LICENSE). The contents of `data/` are **not**: the summaries belong to TuberIA, and the videos and the words quoted from them belong to their creators. They are included so that the project can be run and evaluated. There are no transcripts in this repository. [NOTICE](NOTICE.md) says what the license does not cover, and [Data](docs/data.md) what was left out and how to ask for a removal.
-
-This is a university project.

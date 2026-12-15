@@ -2,7 +2,7 @@
 
 The web app runs on [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud), which is free and needs no container. A laptop is the fallback.
 
-**Status on 15 December 2026:** deployed at [https://tuberia-research.streamlit.app](https://tuberia-research.streamlit.app), from `main`, with Python 3.12. The demo asks for a code, and changes to a connected account are on. Checked in a browser at 1440 and 390 px: the code screen, a wrong code, the connection page and the logo.
+**Status on 15 December 2026:** deployed at [tuberia-research.streamlit.app](https://tuberia-research.streamlit.app), from `main`, with Python 3.12. The demo asks for a code, and changes to a connected account are on. Checked in a browser at 1440 and 390 px: the code screen, a wrong code, the connection page and the logo.
 
 ## Keys you need
 
@@ -10,7 +10,7 @@ The web app runs on [Streamlit Community Cloud](https://docs.streamlit.io/deploy
 | --- | --- | --- | --- |
 | OpenRouter | Yes | [Keys page](https://openrouter.ai/settings/keys) | `OPENROUTER_API_KEY` |
 | Langfuse | Only for traces | The settings of your Langfuse project | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` |
-| Streamlit Community Cloud | No key | You sign in with GitHub | |
+| Streamlit Community Cloud | No key | You sign in with GitHub | None |
 | TuberIA | No | Each visitor brings their own key. The web app ignores `TUBERIA_API_KEY` | Leave `TUBERIA_MCP_URL` and `TUBERIA_API_KEY` out |
 
 **Set a credit limit on the OpenRouter key first.** Every run spends from it, in the demo and on a connected account, and the app has no limit in money.
@@ -98,7 +98,7 @@ If something changes without Confirm, or the cost is not the one on the page, st
 
 | Limit | Default | Setting |
 | --- | --- | --- |
-| Runs in a browser session | 6 | |
+| Runs in a browser session | 6 | None. It is fixed in the code |
 | Runs for each connected key in a day | 10 | `RUNS_PER_ACCOUNT_PER_DAY` |
 | Runs of the whole app in a day | 100 | `RUNS_PER_DAY` |
 

@@ -120,7 +120,7 @@ when the committed results no longer belong to the committed library.
 Run on 13 December 2026 with `openai/gpt-6-luna` at low effort, every task twice. The files are in
 [`data/evals/results/`](../data/evals/results).
 
-| | Before the fixes | After the fixes | Held-out tasks, after the fixes |
+| Measure | Before the fixes | After the fixes | Held-out tasks, after the fixes |
 |---|---|---|---|
 | **Attempts that pass every check** | 26 of 30 | 30 of 30 | 19 of 20 |
 | Runs that broke | 0 | 0 | 0 |
@@ -149,7 +149,7 @@ How to read this:
 The language defect was also measured on its own, with four questions asked six times each:
 [`language.json`](../data/evals/results/language.json).
 
-| | Before | After |
+| Language | Before | After |
 |---|---|---|
 | English questions with an English brief | 14 of 17 (one more run saved nothing) | 18 of 18 |
 | Spanish questions with a Spanish brief | 6 of 6 | 6 of 6 |
@@ -247,7 +247,7 @@ Every request twice, on 14 December 2026. Nothing was adjusted between the two h
 version of the code, with the same result, and those are the files kept. After that, the list of moments shows only the videos that name the topic, and when none does it says so and shows at most two
 near videos. The choice of tool did not change.
 
-| | With an account | Demo |
+| Requests | With an account | Demo |
 |---|---|---|
 | First half | 16 of 16 | 8 of 8 |
 | **Held out** | **16 of 16** | **8 of 8** |
@@ -276,7 +276,7 @@ The judge says whether evidence supports a claim and how sure it is. A claim is 
 
 Run on 13 December 2026 with `typesafe/jev-1.14`: [`judge.json`](../data/evals/results/judge.json).
 
-| Label \ judge | supported | partial | unsupported |
+| Label (rows), judge's answer (columns) | supported | partial | unsupported |
 |---|---|---|---|
 | supported | 12 | 0 | 0 |
 | partial | 0 | 7 | 2 |
