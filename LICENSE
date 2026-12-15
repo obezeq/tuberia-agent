@@ -19,21 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
--------------------------------------------------------------------------------
-
-Scope of this license
-
-The MIT License above covers the code and documentation of this repository.
-It does NOT cover the contents of the data/ directory, which are not part of
-the "Software":
-
-- The summaries belong to TuberIA.
-- The videos they describe, and the words quoted from them, belong to their
-  creators.
-
-The two font families in static/ have their own license, the SIL Open Font
-License 1.1. Its text is next to each one.
-
-The data is included so that the project can be run and evaluated. This file
-gives no permission to reuse it for anything else.

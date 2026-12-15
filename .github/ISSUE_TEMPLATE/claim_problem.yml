@@ -1,6 +1,7 @@
 name: Wrong or unsupported claim
 description: A brief says something its cited moments do not support, or a citation points to the wrong place.
 title: "Claim: "
+labels: [bug]
 body:
   - type: textarea
     id: question

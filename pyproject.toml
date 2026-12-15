@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "TuberIA Research: an agent that researches a library of video summaries and leaves a checked, cited brief for a person to approve."
 readme = "README.md"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE.md"]
 requires-python = ">=3.12,<3.14"
 dependencies = [
   "deepagents>=0.7.49,<0.8",

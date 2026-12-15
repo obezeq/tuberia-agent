@@ -170,8 +170,8 @@ language, and whether it admits what it did not find.
 | Attempts that pass every check | 15 tasks | 10 tasks held out |
 | --- | --- | --- |
 | First version, before any fix | 26 of 30 | Not run |
-| First release, 13 December 2026 | 30 of 30 | 19 of 20 |
-| Version with lists and proposals, 14 December 2026 | 30 of 30 | 20 of 20 |
+| First complete version, 13 December 2026 | 30 of 30 | 19 of 20 |
+| Final version, with lists, proposals and two fixes, 14 December 2026 | 30 of 30 | 20 of 20 |
 
 The fixes came from failures on the 15 tasks, so the held-out column is the fairer one. Two of its tasks were read later to
 understand a defect, so they are not fully unseen any more.
@@ -196,7 +196,7 @@ the agent is right. Method, intermediate versions and limits are in [docs/evalua
 
 ## Limits
 
-- **Connected accounts have been tested only against a local server** with the same contract and invented accounts. That includes following, summarizing and quick answers. Nobody has tried them with the real service yet, so following and summarizing are **off by default**. `ACCOUNT_CHANGES=true` turns them on.
+- **Connected accounts have been tested only against a local server** with the same contract and invented accounts. That includes following, summarizing and quick answers. Nobody has tried them with the real service yet. Following and summarizing are **off by default**, and `ACCOUNT_CHANGES=true` turns them on, as the live app does. Read each proposal before you confirm it.
 - **Each request starts from zero.** The agent does not remember the one before, and it does not chat.
 - **A proposal takes 10 channels or 1 video**, by @handle, link or channel id. A name is not enough, because two channels can share it.
 - **"Do not follow @this" depends on the model and on you.** The address is in your message, so code accepts it. Read the addresses before you confirm.
@@ -245,10 +245,11 @@ tests/             offline tests: no network, no keys
 
 - [Architecture](docs/architecture.md), [decisions](docs/decisions/README.md) and [deployment](docs/deployment.md)
 - [Data](docs/data.md), [evaluation](docs/evaluation.md) and [observability](docs/observability.md)
-- [Contributing](CONTRIBUTING.md), [security policy](SECURITY.md), [support](SUPPORT.md) and [changelog](CHANGELOG.md)
+- [Responsible use](docs/responsible-ai.md) and the [project report](docs/project-report.md). Every page is listed in the [documentation index](docs/README.md)
+- [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [security policy](SECURITY.md), [support](SUPPORT.md) and [changelog](CHANGELOG.md)
 
 ## License and data
 
-The code and documentation are under the [MIT License](LICENSE). The contents of `data/` are **not**: the summaries belong to TuberIA, and the videos and the words quoted from them belong to their creators. They are included so that the project can be run and evaluated. There are no transcripts in this repository. [Data](docs/data.md) says what was left out and how to ask for a removal.
+The code and documentation are under the [MIT License](LICENSE). The contents of `data/` are **not**: the summaries belong to TuberIA, and the videos and the words quoted from them belong to their creators. They are included so that the project can be run and evaluated. There are no transcripts in this repository. [NOTICE](NOTICE.md) says what the license does not cover, and [Data](docs/data.md) what was left out and how to ask for a removal.
 
 This is a university project.

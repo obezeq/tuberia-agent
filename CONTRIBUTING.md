@@ -110,7 +110,7 @@ Make choices on the `tuning` questions, and use the held-out ones only to report
 
 ## Data
 
-`data/` holds summaries written by TuberIA, with short attributed quotes, timestamps and links. The [license](LICENSE) does not cover it. Do not add transcripts, personal data or content you have no right to share.
+`data/` holds summaries written by TuberIA, with short attributed quotes, timestamps and links. The [license](LICENSE) does not cover it ([NOTICE](NOTICE.md)). Do not add transcripts, personal data or content you have no right to share.
 
 ## Commits
 

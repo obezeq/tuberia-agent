@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
 ### Added
 
 - Under each step, the page shows the tool of the agent, the MCP tools it really called (also when a call failed or was repeated), the claims that went to the judge, and the time. After the run, each line opens to show what the model sent.
@@ -57,4 +59,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The icons of the host bar are visible again.
 - A public trace now shows what is inside each step to visitors without an account. Before, they only saw the steps.
 
-[Unreleased]: https://github.com/obezeq/tuberia-agent/commits/main
+[Unreleased]: https://github.com/obezeq/tuberia-agent/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/obezeq/tuberia-agent/releases/tag/v0.1.0
